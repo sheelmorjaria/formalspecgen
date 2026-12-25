@@ -205,11 +205,12 @@ class VerificationWorkflowRequest:
         object.__setattr__(self, "language", language)
         object.__setattr__(self, "effective_backend", effective)
 
-    def required_effects(self, interface: WorkflowInterface) -> tuple[str, ...]:
+    def required_effects(self, interface: WorkflowInterface, *,
+                         qualified_native: bool = False) -> tuple[str, ...]:
         effects = ["workspace_read"]
         if not (self.language in {"c", "cpp"} and self.mode != "esc"):
             effects.append("external_execution")
-        if interface is WorkflowInterface.MCP:
+        if interface is WorkflowInterface.MCP or qualified_native:
             effects.append("evidence_publication")
         if self.result_export:
             effects.append("workspace_write_new")
