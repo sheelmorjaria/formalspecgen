@@ -29,8 +29,10 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      CLANG_BIN: clang-18
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +48,8 @@ jobs:
             requirements-dev.txt
             requirements-mcp.txt
             pyproject.toml
+      - name: Install the LLVM fixture compiler
+        run: sudo apt-get update && sudo apt-get install --yes clang-18 && clang-18 --version
       - name: Install development dependencies
         run: python -m pip install --upgrade pip -r requirements-dev.txt -r requirements-mcp.txt -e .
       - name: Run tests with branch coverage gate

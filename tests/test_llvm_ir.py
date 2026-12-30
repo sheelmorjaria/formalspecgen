@@ -11,6 +11,7 @@ four (case, stored-constant) pairs in total.
 """
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -20,6 +21,8 @@ from pipeline.llvm_ir import (
     extract_ir_transitions, find_switches, function_cfg,
     ir_cfg_correspondence, parse_llvm_ir,
 )
+
+CLANG_BIN = os.environ.get("CLANG_BIN", "clang")
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 MACHINE_LL = (FIXTURES / "machine.ll").read_text(encoding="utf-8")
@@ -381,14 +384,14 @@ def _trace_field(function, register):
     return trace(function, register)
 
 
-@pytest.mark.skipif(shutil.which("clang") is None, reason="clang not installed")
+@pytest.mark.skipif(shutil.which(CLANG_BIN) is None, reason="clang not installed")
 def test_clang_roundtrip_extracts_the_same_machine(tmp_path):
     """The committed fixture and a live `clang -S -emit-llvm` run agree."""
     import subprocess
     c_file = tmp_path / "machine.c"
     c_file.write_text(MACHINE_C, encoding="utf-8")
     ll_file = tmp_path / "machine.ll"
-    subprocess.run(["clang", "-S", "-emit-llvm", "-O0",
+    subprocess.run([CLANG_BIN, "-S", "-emit-llvm", "-O0",
                     str(c_file), "-o", str(ll_file)], check=True, timeout=120)
     transitions, notes = extract_ir_transitions(
         parse_llvm_ir(ll_file.read_text(encoding="utf-8"))["functions"][0])
