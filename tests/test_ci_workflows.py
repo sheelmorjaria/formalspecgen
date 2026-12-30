@@ -90,7 +90,7 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
     jobs = data['jobs']
     cache_steps = [step for step in jobs['sandbox-acceptance']['steps']
                    if step.get('uses', '').startswith('actions/cache@')]
-    judges = next(step for step in cache_steps if step['with']['path'] == 'tools/judge-downloads')
+    judges = next(step for step in cache_steps if step['with']['path'] == '${{ runner.temp }}/formalspecgen-judge-downloads')
     assert "hashFiles('environments/judges.lock.json')" in judges['with']['key']
     rust = next(step for step in cache_steps if 'formalspecgen-rustup' in step['with']['path'])
     assert "hashFiles('environments/judges.lock.json')" in rust['with']['key']
@@ -117,3 +117,20 @@ def test_prusti_cold_download_uses_preserved_bytes_without_namespace_collision()
     step = next(step for step in job['steps'] if step.get('name') == 'Install and verify locked judges')
     assert '"prusti=$FSG_PRUSTI_ARCHIVE_URL"' in step['run']
     assert 'viperproject/prusti-dev/releases/download' not in step['run']
+
+
+def test_judge_installation_and_cache_cannot_dirty_the_qualification_checkout():
+    job = workflow('tests.yml')['jobs']['sandbox-acceptance']
+    paths = next(step for step in job['steps'] if step.get('name') == 'Configure runner-local verifier paths')['run']
+    assert 'FSG_JUDGE_PREFIX=$RUNNER_TEMP/formalspecgen-judges' in paths
+    assert '$GITHUB_WORKSPACE/tools/' not in paths
+    assert not any('github.workspace }}/tools/' in str(value) for value in job['env'].values())
+    steps = job['steps']
+    install = next(step for step in steps if step.get('name') == 'Install and verify locked judges')
+    assert '--prefix "$FSG_JUDGE_PREFIX" --cache "$RUNNER_TEMP/formalspecgen-judge-downloads"' in install['run']
+    check = next(step for step in steps if step.get('name') == 'Check committed checkout before qualification')
+    assert check['if'] == 'always()'
+    assert 'git status --short' in check['run'] and 'git status --porcelain' in check['run']
+    qualify = next(step for step in steps if step.get('name') == 'Qualify scoped V2 promotion observations')
+    assert steps.index(install) < steps.index(check) < steps.index(qualify)
+    assert 'git restore' not in check['run'] and 'git clean' not in check['run']
