@@ -105,3 +105,15 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
         for step in job.get('steps', []):
             if step.get('uses', '').startswith('actions/setup-python@'):
                 assert step['with']['cache'] == 'pip', name
+
+
+def test_prusti_cold_download_uses_preserved_bytes_without_namespace_collision():
+    import json
+    spec = json.loads((ROOT / 'environments/judges.lock.json').read_text())['judges']['prusti']
+    assert 'formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/' in spec['url']
+    assert spec['sha256'] == '1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057'
+    job = workflow('tests.yml')['jobs']['sandbox-acceptance']
+    assert not any(key in job['env'] for key in ('PRUSTI_VERSION', 'PRUSTI_SHA256', 'PRUSTI_ARCHIVE_URL'))
+    step = next(step for step in job['steps'] if step.get('name') == 'Install and verify locked judges')
+    assert '"prusti=$FSG_PRUSTI_ARCHIVE_URL"' in step['run']
+    assert 'viperproject/prusti-dev/releases/download' not in step['run']
