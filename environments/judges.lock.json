@@ -2,8 +2,23 @@
   "schema_version": 1,
   "platform": "linux-x86_64",
   "profiles": {
-    "java": ["openjml"],
-    "architecture": ["tlc"]
+    "java": [
+      "openjml"
+    ],
+    "architecture": [
+      "tlc"
+    ],
+    "rust-bundles": [
+      "prusti",
+      "kani"
+    ],
+    "c-cpp": [
+      "frama-c",
+      "esbmc"
+    ],
+    "frama-c": [
+      "frama-c"
+    ]
   },
   "judges": {
     "openjml": {
@@ -12,7 +27,11 @@
       "sha256": "325b93e0133736053cadb536d4dc6c9c6523e104691724135e4e03457188b06d",
       "format": "zip",
       "destination": "openjml-dist",
-      "required_files": ["openjml", "openjml-java", "jdk/bin/java"],
+      "required_files": [
+        "openjml",
+        "openjml-java",
+        "jdk/bin/java"
+      ],
       "max_download_bytes": 600000000,
       "max_expanded_bytes": 1600000000
     },
@@ -25,6 +44,58 @@
       "required_files": [],
       "max_download_bytes": 10000000,
       "max_expanded_bytes": 10000000
+    },
+    "prusti": {
+      "version": "2024-03-26-1504",
+      "url": "https://github.com/viperproject/prusti-dev/releases/download/v-2024-03-26-1504/prusti-release-ubuntu.zip",
+      "sha256": "1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057",
+      "format": "zip",
+      "destination": "prusti",
+      "required_files": [
+        "prusti-rustc",
+        "viper_tools/z3/bin/z3"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 500000000,
+      "rust_toolchain": "nightly-2023-09-15"
+    },
+    "kani": {
+      "version": "0.67.0",
+      "url": "https://github.com/model-checking/kani/releases/download/kani-0.67.0/kani-0.67.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "3b5f7afd3b51603ee720db7bc1bc4fe46b5a4f5d36daad9939c4b4c658b51ac0",
+      "format": "tar.gz",
+      "destination": "kani",
+      "required_files": [
+        "kani-0.67.0/bin/kani-driver",
+        "kani-0.67.0/rust-toolchain-version"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 800000000
+    },
+    "frama-c": {
+      "version": "33.0-Arsenic",
+      "url": "https://www.frama-c.com/download/frama-c-linux-x86-64-33.0-Arsenic.run",
+      "sha256": "c754c31bb32d151acf7db3bcfdc5181b076bdbff813b19049e984f639eba3735",
+      "format": "tar.gz",
+      "destination": "frama-package",
+      "required_files": [
+        "bin/frama-c"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 1100000000,
+      "payload_offset": 16940
+    },
+    "esbmc": {
+      "version": "8.5",
+      "url": "https://github.com/esbmc/esbmc/releases/download/v8.5/esbmc-linux.zip",
+      "sha256": "d8da304dd0dfce6c9f488379f03a72e768bce8598c22478c980e1704247352f1",
+      "format": "zip",
+      "destination": "esbmc",
+      "required_files": [
+        "release/bin/esbmc"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 1000000000
     }
   }
 }

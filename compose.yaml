@@ -39,6 +39,22 @@ services:
       context: .
       target: java
     image: formalspecgen:java-local
+  rust-bundles:
+    <<: *runtime
+    profiles: [rust-bundles]
+    build:
+      context: .
+      target: rust-bundles
+      additional_contexts:
+        prusti-archives: ${FSG_PRUSTI_ARCHIVE_DIR:-./docker/empty-archives}
+    image: formalspecgen:rust-bundles-local
+  c-cpp:
+    <<: *runtime
+    profiles: [c-cpp]
+    build:
+      context: .
+      target: c-cpp
+    image: formalspecgen:c-cpp-local
 
 volumes:
   workspace:

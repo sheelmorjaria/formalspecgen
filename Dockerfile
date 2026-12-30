@@ -59,3 +59,29 @@ RUN --mount=type=cache,target=/var/cache/formalspecgen-judges \
 ENV OPENJML_BIN=/opt/formalspecgen/judges/openjml-dist/openjml \
     OPENJML_HOME=/opt/formalspecgen/judges/openjml-dist
 USER fsg
+
+# Bundle acquisition only: Rust toolchain provisioning remains a separate stage.
+FROM architecture AS rust-bundles
+USER root
+RUN --mount=type=cache,target=/var/cache/formalspecgen-judges \
+    --mount=type=bind,from=prusti-archives,source=prusti-release-ubuntu-2024-03-26-1504.zip,target=/tmp/prusti.zip \
+    python /opt/formalspecgen/source/scripts/install_judges.py \
+      --profile rust-bundles --prefix /opt/formalspecgen/judges --cache /var/cache/formalspecgen-judges \
+      --archive prusti=/tmp/prusti.zip
+USER fsg
+
+FROM base AS c-cpp
+USER root
+RUN snapshot="$(cat /tmp/ubuntu.snapshot)" \
+    && apt-get -o APT::Update::Error-Mode=any update --snapshot "$snapshot" \
+    && apt-get install --yes --no-install-recommends --snapshot "$snapshot" \
+       build-essential clang-18 libgmp10 libmpfr6 libncurses6 libtinfo6 \
+    && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/formalspecgen-judges \
+    python /opt/formalspecgen/source/scripts/install_judges.py \
+      --profile c-cpp --prefix /opt/formalspecgen/judges --cache /var/cache/formalspecgen-judges \
+    && dpkg-query -W > /opt/formalspecgen/system-packages.tsv
+ENV FRAMAC_BIN=/opt/formalspecgen/judges/frama-package/bin/frama-c \
+    PATH=/opt/formalspecgen/judges/esbmc/release/bin:/usr/lib/llvm-18/bin:$PATH \
+    CLANG_BIN=clang-18
+USER fsg

@@ -1,14 +1,16 @@
 # Reproducible dependency environments
 
-This first infrastructure package supports **Linux x86_64 base, Java and TLC
-dependency/discovery environments**. It does not qualify container execution or
-replace the native strict executor. Rust, C/C++, security, foundational and
-core-proof images remain future packages; no `full` profile is advertised.
+This infrastructure package supports **Linux x86_64 base, Java, TLC and C/C++
+dependency/discovery environments**, plus a Rust bundle-acquisition profile.
+It does not qualify container execution or replace the native strict executor.
+Security, foundational and core-proof images remain future packages; no `full`
+profile is advertised.
 
 ## Shared installer
 
 The version-controlled `environments/judges.lock.json` is the source for OpenJML
-21.0.27 and the TLA+ 1.7.4 distribution's download URLs, SHA-256 hashes and size limits.
+21.0.27, Prusti 2024-03-26-1504, Kani 0.67.0, Frama-C 33.0-Arsenic, ESBMC 8.5,
+and the TLA+ 1.7.4 distribution's download URLs, SHA-256 hashes and size limits.
 The latter includes TLC, whose own help banner reports version 2.19. Native Ubuntu,
 CI and Docker use the same standard-library installer:
 
@@ -32,13 +34,49 @@ The prefix and cache must be operator-owned and outside agent write access; run
 one installer per prefix. The lock is trusted configuration. Installation receipts
 record downloaded bytes and are **not** proof or environment qualification.
 
+Additional native bundle profiles:
+
+```bash
+python3 scripts/install_judges.py --profile c-cpp --profile rust-bundles \
+  --prefix "$HOME/.local/share/formalspecgen-native-judges" \
+  --cache "$HOME/.cache/formalspecgen-judges"
+```
+
+The `c-cpp` profile installs `<prefix>/frama-package/bin/frama-c` and
+`<prefix>/esbmc/release/bin/esbmc`. Set `FRAMAC_BIN` to the former and add the
+latter's directory to `PATH`; ESBMC discovery uses `PATH`. The `rust-bundles` profile installs
+`<prefix>/prusti/prusti-rustc` and
+`<prefix>/kani/kani-0.67.0/bin/kani-driver`. `frama-c` selects Frama-C alone for CI.
+ZIP and gzip-compressed tar payloads use bounded extraction without `extractall`.
+For the pinned Frama-C Makeself release, the lock identifies the byte offset of
+its embedded tar payload; the installer never executes its shell preamble.
+Tar symlinks, device files, escaping paths and non-self hardlinks are rejected.
+Frama-C's repeated self-hardlinks are accepted only after the regular file exists.
+
+Rust bundles alone do not provision the Rust runtimes. Prusti needs the lock's
+`nightly-2023-09-15` with `rustc-dev`, `llvm-tools-preview` and `rust-std`, plus Java.
+Kani needs the exact toolchain recorded in its captured `rust-toolchain-version`.
+CI retains its explicit Rustup provisioning and toolchain cache after the shared
+bundle installation. This profile does not change an operator's existing Rustup
+installation. Provision a runtime copy separately if a backend needs to add a
+toolchain link inside its bundle; such a copy no longer matches the pristine
+installation inventory. A repeated installer invocation deliberately rejects it.
+
+The standalone ESBMC 8.5 bundle is the existing locally pinned official release;
+it is not claimed equivalent to the PPA package used by provisioned CI. CI keeps
+that package until a separately reviewed backend migration qualifies the change.
+
 ## Container build and discovery
 
 ```bash
-docker compose build java
+docker compose build java architecture
 docker compose run --rm java formalspecgen doctor
 docker compose run --rm architecture java -cp /opt/formalspecgen/judges/tla2tools.jar tlc2.TLC -help
 docker compose run --rm java python -I -u -m mcp_server
+docker compose build c-cpp
+docker compose run --rm c-cpp formalspecgen doctor
+FSG_PRUSTI_ARCHIVE_DIR=/absolute/path/to/operator-archives \
+  docker compose build rust-bundles
 ```
 
 Profiles can also be selected explicitly with `--profile java`. These services
@@ -88,7 +126,43 @@ Qualify nested execution independently before using containers for production
 verification. The existing provisioned native host remains the strict execution
 deployment. This package makes no host boot, driver or cgroup changes.
 
+The `rust-bundles` image supplies immutable downloaded bundles and the Java runtime,
+not the Rust toolchains. Its default doctor invocation does not advertise those
+backends as ready, because the image does not configure their executable paths.
+
+### Retaining unavailable release archives
+
+The canonical pinned Prusti 2024 release URL returned HTTP 404 during clean build
+testing. Existing local archives still match the lock. No newer release is
+substituted. Retain the exact archive in protected operator storage.
+
+Native installs can import it explicitly without bypassing the digest check:
+
+```bash
+python3 scripts/install_judges.py --profile rust-bundles \
+  --prefix /operator/immutable-bundles --cache /operator/download-cache \
+  --archive prusti=/operator/archives/prusti-release-ubuntu-2024-03-26-1504.zip
+```
+
+The Docker Rust target reads `prusti-release-ubuntu-2024-03-26-1504.zip` from the
+read-only named build context `prusti-archives`; Compose supplies its directory
+from `FSG_PRUSTI_ARCHIVE_DIR`. Use a dedicated directory containing that archive.
+For raw Docker, use `--build-context prusti-archives=/absolute/path/to/operator-archives`.
+Named contexts require a recent Compose/BuildKit installation. The empty default
+directory lets other profiles configure normally but cannot build the Rust target.
+The archive is cached and its extracted judge bytes become part of the image.
+The input archive is outside the main application context; it is not a secret.
+
+An operator-hosted HTTPS mirror can instead be selected with
+`--archive-url prusti=https://operator.example/archives/prusti.zip`. Both local
+imports and mirrors must match the existing locked SHA-256; they cannot change
+versions. `--offline` still prohibits downloading from a mirror. CI accepts the
+repository variable `FSG_PRUSTI_ARCHIVE_URL` for this mirror. **Cold CI installs
+remain blocked until an operator supplies that mirror or populates the verified
+archive cache.** No mirror, GitHub variable or third-party release publication is
+created by this package.
+
 Next packages are a protected native-wheel installation, explicit host provisioning
-and acceptance, additional judge profiles, and environment identity binding in
+and acceptance, Rust runtime provisioning, additional judge profiles, and environment identity binding in
 verification receipts. Package inventories and installer receipts alone do not
 authorize evidence reuse or authenticate a deployment.

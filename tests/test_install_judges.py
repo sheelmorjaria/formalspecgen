@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import tarfile
 from types import SimpleNamespace
 import zipfile
 
@@ -146,7 +147,10 @@ def test_download_hash_limit_and_https_redirect(monkeypatch, tmp_path):
 
 def test_repository_lock_and_cli_fail_closed(tmp_path, monkeypatch):
     lock = installer.load_lock(installer.DEFAULT_LOCK)
-    assert lock["profiles"] == {"java": ["openjml"], "architecture": ["tlc"]}
+    assert lock["profiles"]["java"] == ["openjml"]
+    assert lock["profiles"]["architecture"] == ["tlc"]
+    assert lock["profiles"]["rust-bundles"] == ["prusti", "kani"]
+    assert lock["profiles"]["c-cpp"] == ["frama-c", "esbmc"]
     args = ["--profile", "unknown", "--prefix", str(tmp_path / "tools"), "--cache", str(tmp_path / "cache")]
     with pytest.raises(SystemExit) as error:
         installer.main(args)
@@ -170,3 +174,125 @@ def test_container_configuration_keeps_qualification_boundary():
     assert "FORMALSPECGEN_REQUIRE_QUALIFIED_CLAIM_CORE=1" in dockerfile
     assert "--require-hashes" in dockerfile
     assert "USER fsg" in dockerfile and "--snapshot" in dockerfile
+
+
+def tar_archive(tmp_path, members, prefix=b""):
+    content = io.BytesIO()
+    with tarfile.open(fileobj=content, mode="w:gz") as bundle:
+        for name, kind, link in members:
+            item = tarfile.TarInfo(name)
+            item.type = kind
+            item.mode = 0o755
+            item.linkname = link
+            if kind == tarfile.REGTYPE:
+                item.size = 5
+                bundle.addfile(item, io.BytesIO(b"judge"))
+            else:
+                bundle.addfile(item)
+    path = tmp_path / "fixture.tar.gz"
+    path.write_bytes(prefix + content.getvalue())
+    return path
+
+
+def test_tar_embedded_payload_and_self_hardlink_do_not_execute_preamble(tmp_path):
+    preamble = b"#!/bin/sh\nexit 99 # must never execute\n"
+    archive = tar_archive(tmp_path, [("./", tarfile.DIRTYPE, ""),
+                                   ("./bin/judge", tarfile.REGTYPE, ""),
+                                   ("./bin/judge", tarfile.LNKTYPE, "./bin/judge")], preamble)
+    target = tmp_path / "out"
+    installer.extract_tar(archive, target, 1000, len(preamble))
+    assert (target / "bin/judge").read_bytes() == b"judge"
+    assert (target / "bin/judge").stat().st_mode & 0o111
+
+
+@pytest.mark.parametrize("members", [
+    [("../escape", tarfile.REGTYPE, "")],
+    [("/escape", tarfile.REGTYPE, "")],
+    [("escape", tarfile.SYMTYPE, "../escape")],
+    [("escape", tarfile.LNKTYPE, "other")],
+    [("escape", tarfile.LNKTYPE, "escape")],
+    [("fifo", tarfile.FIFOTYPE, "")],
+    [("a", tarfile.REGTYPE, ""), ("a", tarfile.REGTYPE, "")],
+])
+def test_tar_rejects_unsafe_members(tmp_path, members):
+    archive = tar_archive(tmp_path, members)
+    with pytest.raises(ValueError):
+        installer.extract_tar(archive, tmp_path / "out", 1000)
+    assert not (tmp_path / "escape").exists()
+
+
+def test_tar_expansion_limit_and_installation(tmp_path):
+    archive = tar_archive(tmp_path, [("bin/judge", tarfile.REGTYPE, "")])
+    with pytest.raises(ValueError, match="expansion"):
+        installer.extract_tar(archive, tmp_path / "out", 1)
+    f = fixture_archive(tmp_path)
+    f.spec.update(format="tar.gz", sha256=installer.digest(archive))
+    (f.cache / f.spec["sha256"]).write_bytes(archive.read_bytes())
+    install(f)
+    assert (f.prefix / "judge/bin/judge").read_bytes() == b"judge"
+    assert install(f)["version"] == "test"
+
+
+@pytest.mark.parametrize("offset", [-1, 1.5, True, 9999999999])
+def test_lock_rejects_invalid_embedded_payload_offsets(tmp_path, offset):
+    lock = json.loads(installer.DEFAULT_LOCK.read_text())
+    lock["judges"]["frama-c"]["payload_offset"] = offset
+    path = tmp_path / "lock.json"
+    path.write_text(json.dumps(lock))
+    with pytest.raises(ValueError, match="payload offset"):
+        installer.load_lock(path)
+
+
+def test_local_archive_seed_keeps_hash_and_corrupt_cache_rejection(tmp_path):
+    f = fixture_archive(tmp_path)
+    destination = f.cache / f.spec["sha256"]
+    destination.unlink()
+    installer.seed_archive(f.spec, f.archive, f.cache)
+    assert destination.read_bytes() == f.archive.read_bytes()
+    installer.seed_archive(f.spec, f.archive, f.cache)
+    destination.write_bytes(b"corrupt cache")
+    with pytest.raises(ValueError, match="cached judge digest"):
+        installer.seed_archive(f.spec, f.archive, f.cache)
+    assert destination.read_bytes() == b"corrupt cache"
+
+
+def test_local_archive_seed_rejects_wrong_bytes_and_limit(tmp_path):
+    f = fixture_archive(tmp_path)
+    wrong = tmp_path / "wrong"
+    wrong.write_bytes(b"wrong archive")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        installer.seed_archive(f.spec, wrong, f.cache)
+    f.spec["max_download_bytes"] = 1
+    with pytest.raises(ValueError, match="limit"):
+        installer.seed_archive(f.spec, f.archive, f.cache)
+    with pytest.raises(ValueError, match="regular file"):
+        installer.seed_archive(f.spec, tmp_path, f.cache)
+    assert not list(f.cache.glob("import-*"))
+
+
+@pytest.mark.parametrize("argument", ["judge=http://mirror.invalid/a", "unknown=https://mirror.invalid/a", "no-equals"])
+def test_invalid_mirror_cannot_change_installation(tmp_path, argument):
+    f = fixture_archive(tmp_path)
+    lock = {"schema_version": 1, "platform": "linux-x86_64", "profiles": {"fixture": ["judge"]}, "judges": {"judge": f.spec}}
+    path = tmp_path / "lock.json"
+    path.write_text(json.dumps(lock))
+    with pytest.raises(SystemExit) as error:
+        installer.main(["--lock", str(path), "--profile", "fixture", "--prefix", str(f.prefix),
+                        "--cache", str(f.cache), "--archive-url", argument])
+    assert error.value.code == 1
+    assert not f.prefix.exists()
+
+
+def test_operator_mirror_and_local_import_keep_the_locked_digest(tmp_path, monkeypatch):
+    f = fixture_archive(tmp_path)
+    (f.cache / f.spec["sha256"]).unlink()
+    lock = {"schema_version": 1, "platform": "linux-x86_64", "profiles": {"fixture": ["judge"]}, "judges": {"judge": f.spec}}
+    path = tmp_path / "lock.json"
+    path.write_text(json.dumps(lock))
+    monkeypatch.setattr(installer, "urlopen", lambda *a, **kw: pytest.fail("offline network access"))
+    installer.main(["--lock", str(path), "--profile", "fixture", "--prefix", str(f.prefix),
+                    "--cache", str(f.cache), "--archive-url", "judge=https://mirror.invalid/a",
+                    "--archive", "judge=" + str(f.archive), "--offline"])
+    receipt = json.loads((f.prefix / ".judge-installation.json").read_text())
+    assert receipt["archive_sha256"] == f.spec["sha256"]
+    assert path.read_text() == json.dumps(lock)
