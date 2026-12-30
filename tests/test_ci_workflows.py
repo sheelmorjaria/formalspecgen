@@ -105,3 +105,12 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
         for step in job.get('steps', []):
             if step.get('uses', '').startswith('actions/setup-python@'):
                 assert step['with']['cache'] == 'pip', name
+
+
+def test_prusti_cold_download_uses_preserved_bytes_without_namespace_collision():
+    job = workflow('tests.yml')['jobs']['sandbox-acceptance']
+    assert 'formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/' in job['env']['FSG_PRUSTI_ARCHIVE_URL']
+    assert job['env']['PRUSTI_SHA256'] == '1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057'
+    step = next(step for step in job['steps'] if step.get('name') == 'Download and verify pinned native verifier bundles')
+    assert '"$FSG_PRUSTI_ARCHIVE_URL"' in step['run']
+    assert 'viperproject/prusti-dev/releases/download' not in step['run']
