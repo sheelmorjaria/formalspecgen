@@ -86,9 +86,11 @@ def check_receipt(result, expected, *, source, mode, interface):
             and envelope.get('workflow') == 'verify' and envelope.get('interface') == interface,
             'result envelope mismatch')
     require(envelope.get('request') == request, 'result envelope request mismatch')
+    require(envelope.get('workflow_status') == result['status'], 'result envelope status mismatch')
     require(envelope.get('verification') == {'claim': expected_claim, 'request_satisfied': satisfied},
             'result envelope decision mismatch')
     receipt = result['evidence']
+    require(envelope.get('publication') == receipt, 'result envelope publication mismatch')
     require(receipt.get('publication_status') == 'COMMITTED', 'receipt was not committed')
     path = Path(receipt['manifest_path'])
     require(source.parent in path.parents, 'receipt is outside the test workspace')
@@ -106,6 +108,10 @@ def check_receipt(result, expected, *, source, mode, interface):
     observation, stages = result.get('execution'), result.get('execution_stages')
     require(terminal.get('execution_observation') == observation
             and terminal.get('execution_stages') == stages, 'terminal execution mismatch')
+    snapshot = observation.get('snapshot_manifest_sha256') if isinstance(observation, dict) else None
+    require(terminal.get('source_snapshot_manifest_sha256') == snapshot, 'terminal snapshot mismatch')
+    require(terminal.get('effective_arguments') == (observation.get('command') if observation else None),
+            'terminal effective arguments mismatch')
     if satisfied:
         require(isinstance(observation, dict) and stages and stages[-1] == observation,
                 'successful result lacks retained execution')
@@ -113,6 +119,8 @@ def check_receipt(result, expected, *, source, mode, interface):
                 and observation.get('policy_compliance') == 'ENFORCED'
                 and observation.get('enforced_policy') is not None,
                 'successful result lacks enforced isolation')
+        require('-' + mode in observation.get('command', []), 'execution used the wrong requested mode')
+        require(observation['enforced_policy'].get('network') == 'denied', 'execution did not deny network')
         require(any(item.get('path') in {source.name, 'reviewed/' + source.name}
                     and item.get('sha256') == source_sha for item in observation.get('snapshot_files', [])),
                 'execution does not bind the accepted source')
@@ -143,6 +151,7 @@ def check_receipt(result, expected, *, source, mode, interface):
     require(details.get('request_satisfied') is satisfied and details.get('mode') == mode
             and details.get('workflow_request') == request, 'proof request or satisfaction mismatch')
     for key, value in {'source_path': str(source), 'source_sha256': source_sha,
+                       'source_snapshot_manifest_sha256': snapshot,
                        'claim_core': core, 'execution_observation': observation,
                        'execution_stages': stages, 'backend_exit_code': result['tool_exit_code'],
                        'raw_output_sha256': sha(result.get('output', '').encode('utf-8'))}.items():

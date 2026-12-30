@@ -35,7 +35,7 @@ def receipt_case(tmp_path, request):
         execution_mode='QUALIFIED_NATIVE_CROSSCHECKED', required_native=True,
         required_qualification=True, policy_schema=1, normalization_verified=False,
         workspace_root=str(tmp_path), qualification='OPERATOR_ACCEPTED_PAYLOAD_MATCH')
-    observation = {'policy_compliance': 'ENFORCED', 'enforced_policy': {'network': 'denied'},
+    observation = {'policy_compliance': 'ENFORCED', 'enforced_policy': {'network': 'denied'}, 'command': ['/fixture/openjml', '-' + mode],
         'snapshot_manifest_sha256': 'e' * 64,
         'snapshot_files': [{'path': source.name, 'sha256': sha(source.read_bytes()),
                             'size': source.stat().st_size}]}
@@ -79,6 +79,7 @@ def rewrite(case, *, terminal=None, proof=None):
         previous = item['sha256']
     path.write_text(json.dumps(manifest))
     result['evidence']['manifest_sha256'] = sha(path.read_bytes())
+    result['workflow_result']['publication'] = copy.deepcopy(result['evidence'])
 
 
 def test_consistent_receipt_accepted(receipt_case):
@@ -149,5 +150,25 @@ def test_artifact_traversal_rejected(receipt_case):
     manifest['artifacts'][0]['path'] = '../escape.json'
     path.write_text(json.dumps(manifest))
     result['evidence']['manifest_sha256'] = sha(path.read_bytes())
+    result['workflow_result']['publication'] = copy.deepcopy(result['evidence'])
     with pytest.raises(ValueError, match='unsafe artifact'):
+        validate(receipt_case)
+
+
+@pytest.mark.parametrize('field', ['workflow_status', 'publication'])
+def test_result_envelope_cannot_disagree(receipt_case, field):
+    receipt_case[0]['workflow_result'][field] = 'contradictory'
+    with pytest.raises(ValueError, match='result envelope'):
+        validate(receipt_case)
+
+
+def test_execution_must_match_requested_mode(receipt_case):
+    result = receipt_case[0]
+    result['execution']['command'] = ['/fixture/openjml', '-check']
+    rewrite(receipt_case,
+        terminal=lambda term: term.update(execution_observation=result['execution'],
+            execution_stages=result['execution_stages'], effective_arguments=result['execution']['command']),
+        proof=lambda record: record['evidence'].update(execution_observation=result['execution'],
+            execution_stages=result['execution_stages']))
+    with pytest.raises(ValueError, match='requested mode'):
         validate(receipt_case)
