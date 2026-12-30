@@ -75,8 +75,7 @@ docker compose run --rm architecture java -cp /opt/formalspecgen/judges/tla2tool
 docker compose run --rm java python -I -u -m mcp_server
 docker compose build c-cpp
 docker compose run --rm c-cpp formalspecgen doctor
-FSG_PRUSTI_ARCHIVE_DIR=/absolute/path/to/operator-archives \
-  docker compose build rust-bundles
+docker compose build rust-bundles
 ```
 
 Profiles can also be selected explicitly with `--profile java`. These services
@@ -132,9 +131,15 @@ backends as ready, because the image does not configure their executable paths.
 
 ### Retaining unavailable release archives
 
-The canonical pinned Prusti 2024 release URL returned HTTP 404 during clean build
-testing. Existing local archives still match the lock. No newer release is
-substituted. Retain the exact archive in protected operator storage.
+The canonical Prusti 2024 release was removed upstream. The lock now uses the
+[immutable preserved release](https://github.com/sheelmorjaria/formalspecgen-judge-artifacts/releases/tag/prusti-2024-03-26-1504).
+Its unchanged binary SHA-256 remains
+`1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057`.
+All 11 published asset digests were checked before publication. The release
+includes exact Prusti/Viper source archives, locked Rust dependency sources and
+original license notices. Empty-cache installation and subsequent offline
+reverification succeeded. This establishes availability and identity, not new
+verifier qualification. Retain an independent offline archive as well.
 
 Native installs can import it explicitly without bypassing the digest check:
 
@@ -144,12 +149,16 @@ python3 scripts/install_judges.py --profile rust-bundles \
   --archive prusti=/operator/archives/prusti-release-ubuntu-2024-03-26-1504.zip
 ```
 
-The Docker Rust target reads `prusti-release-ubuntu-2024-03-26-1504.zip` from the
-read-only named build context `prusti-archives`; Compose supplies its directory
-from `FSG_PRUSTI_ARCHIVE_DIR`. Use a dedicated directory containing that archive.
+The Docker Rust target uses the same HTTPS mirror by default. An optional
+`FSG_PRUSTI_ARCHIVE_URL` supplies an alternate HTTPS mirror through the
+`PRUSTI_ARCHIVE_URL` build argument; the locked hash still applies.
+For a retained local copy, it can instead read
+`prusti-release-ubuntu-2024-03-26-1504.zip` from the read-only named build context
+`prusti-archives`; Compose supplies its directory from `FSG_PRUSTI_ARCHIVE_DIR`.
+Use a dedicated directory containing that archive.
 For raw Docker, use `--build-context prusti-archives=/absolute/path/to/operator-archives`.
-Named contexts require a recent Compose/BuildKit installation. The empty default
-directory lets other profiles configure normally but cannot build the Rust target.
+Named contexts require a recent Compose/BuildKit installation. An empty default
+directory selects HTTPS acquisition rather than a local import.
 The archive is cached and its extracted judge bytes become part of the image.
 The input archive is outside the main application context; it is not a secret.
 
@@ -157,10 +166,12 @@ An operator-hosted HTTPS mirror can instead be selected with
 `--archive-url prusti=https://operator.example/archives/prusti.zip`. Both local
 imports and mirrors must match the existing locked SHA-256; they cannot change
 versions. `--offline` still prohibits downloading from a mirror. CI accepts the
-repository variable `FSG_PRUSTI_ARCHIVE_URL` for this mirror. **Cold CI installs
-remain blocked until an operator supplies that mirror or populates the verified
-archive cache.** No mirror, GitHub variable or third-party release publication is
-created by this package.
+repository variable `FSG_PRUSTI_ARCHIVE_URL` for alternate deployment mirrors.
+That variable is configured to the preserved release in the public FormalSpecGen
+repository. The old nightly URL is retained as provenance, not a download fallback.
+Other judge distributions retain their own upstream URLs pending their individual
+source/license preservation reviews. Mirror publication does not authorize an
+upgrade; candidate versions require separate execution acceptance.
 
 Next packages are a protected native-wheel installation, explicit host provisioning
 and acceptance, Rust runtime provisioning, additional judge profiles, and environment identity binding in

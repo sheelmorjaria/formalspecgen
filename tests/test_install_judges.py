@@ -296,3 +296,17 @@ def test_operator_mirror_and_local_import_keep_the_locked_digest(tmp_path, monke
     receipt = json.loads((f.prefix / ".judge-installation.json").read_text())
     assert receipt["archive_sha256"] == f.spec["sha256"]
     assert path.read_text() == json.dumps(lock)
+
+
+def test_preserved_prusti_mirror_and_docker_use_the_same_locked_identity():
+    import yaml
+    lock = installer.load_lock(installer.DEFAULT_LOCK)
+    spec = lock["judges"]["prusti"]
+    assert "/formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/" in spec["url"]
+    assert spec["sha256"] == "1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057"
+    root = installer.DEFAULT_LOCK.parents[1]
+    dockerfile = (root / "Dockerfile").read_text()
+    assert 'if [ -n "$PRUSTI_ARCHIVE_URL" ]' in dockerfile
+    assert '--archive-url "prusti=$PRUSTI_ARCHIVE_URL"' in dockerfile
+    compose = yaml.safe_load((root / "compose.yaml").read_text())
+    assert compose["services"]["rust-bundles"]["build"]["args"]["PRUSTI_ARCHIVE_URL"] == "${FSG_PRUSTI_ARCHIVE_URL:-}"

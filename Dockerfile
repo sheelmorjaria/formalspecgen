@@ -63,11 +63,20 @@ USER fsg
 # Bundle acquisition only: Rust toolchain provisioning remains a separate stage.
 FROM architecture AS rust-bundles
 USER root
-RUN --mount=type=cache,target=/var/cache/formalspecgen-judges \
-    --mount=type=bind,from=prusti-archives,source=prusti-release-ubuntu-2024-03-26-1504.zip,target=/tmp/prusti.zip \
+ARG PRUSTI_ARCHIVE_URL=
+ARG JUDGE_CACHE_ID=formalspecgen-judges-rust
+RUN --mount=type=cache,id=${JUDGE_CACHE_ID},target=/var/cache/formalspecgen-judges \
+    --mount=type=bind,from=prusti-archives,target=/operator-archives \
+    set --; \
+    if [ -f /operator-archives/prusti-release-ubuntu-2024-03-26-1504.zip ]; then \
+      set -- "$@" --archive prusti=/operator-archives/prusti-release-ubuntu-2024-03-26-1504.zip; \
+    fi; \
+    if [ -n "$PRUSTI_ARCHIVE_URL" ]; then \
+      set -- "$@" --archive-url "prusti=$PRUSTI_ARCHIVE_URL"; \
+    fi; \
     python /opt/formalspecgen/source/scripts/install_judges.py \
       --profile rust-bundles --prefix /opt/formalspecgen/judges --cache /var/cache/formalspecgen-judges \
-      --archive prusti=/tmp/prusti.zip
+      "$@"
 USER fsg
 
 FROM base AS c-cpp

@@ -45,6 +45,8 @@ services:
     build:
       context: .
       target: rust-bundles
+      args:
+        PRUSTI_ARCHIVE_URL: ${FSG_PRUSTI_ARCHIVE_URL:-}
       additional_contexts:
         prusti-archives: ${FSG_PRUSTI_ARCHIVE_DIR:-./docker/empty-archives}
     image: formalspecgen:rust-bundles-local

@@ -18,6 +18,9 @@
     ],
     "frama-c": [
       "frama-c"
+    ],
+    "prusti": [
+      "prusti"
     ]
   },
   "judges": {
@@ -47,7 +50,7 @@
     },
     "prusti": {
       "version": "2024-03-26-1504",
-      "url": "https://github.com/viperproject/prusti-dev/releases/download/v-2024-03-26-1504/prusti-release-ubuntu.zip",
+      "url": "https://github.com/sheelmorjaria/formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/prusti-release-ubuntu-2024-03-26-1504.zip",
       "sha256": "1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057",
       "format": "zip",
       "destination": "prusti",
@@ -57,7 +60,8 @@
       ],
       "max_download_bytes": 400000000,
       "max_expanded_bytes": 500000000,
-      "rust_toolchain": "nightly-2023-09-15"
+      "rust_toolchain": "nightly-2023-09-15",
+      "upstream_url": "https://github.com/viperproject/prusti-dev/releases/download/v-2024-03-26-1504/prusti-release-ubuntu.zip"
     },
     "kani": {
       "version": "0.67.0",
