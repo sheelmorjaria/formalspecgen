@@ -16,7 +16,7 @@ import sys
 import yaml
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import WordCompleter
@@ -26,6 +26,9 @@ from rich.markup import escape
 from rich.panel import Panel
 from rich.syntax import Syntax
 from rich.table import Table
+
+if TYPE_CHECKING:
+    from .workflow_contracts import ApplyRefactorWorkflowRequest
 
 from . import __version__, config
 from .cli_output import (CLIOutputError, result_export_path, run_machine_command,

@@ -18,9 +18,13 @@ runs:
   steps:
     - name: Validate changed formal specifications
       shell: bash
+      env:
+        FORMALSPEC_ACTION_BASE: ${{ inputs.base }}
+        FORMALSPEC_ACTION_MODE: ${{ inputs.mode }}
+        FORMALSPEC_ACTION_REPORT: ${{ inputs.report }}
       run: |
         set -euo pipefail
         python3 -m pipeline.ci \
-          --base "${{ inputs.base }}" \
-          --mode "${{ inputs.mode }}" \
-          --report "${{ inputs.report }}"
+          --base "$FORMALSPEC_ACTION_BASE" \
+          --mode "$FORMALSPEC_ACTION_MODE" \
+          --report "$FORMALSPEC_ACTION_REPORT"

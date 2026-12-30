@@ -265,8 +265,7 @@ def test_equivalence_fail_closed_branches(tmp_path):
         {"states": [
             {"baseline_state": {"conn": 0}, "refactored_state": {"mode": 0}},
             {"baseline_state": {"conn": 2}, "refactored_state": {"mode": 2}}]})))
-    assert "absent from the mapping" in successor_gap["reason"] or \
-        "absent from the mapping" in payload.get("reason", "")
+    assert "absent from the mapping" in successor_gap["reason"]
 
 
 def test_cli_dispatches_and_successor_gap_via_cli(tmp_path, monkeypatch):

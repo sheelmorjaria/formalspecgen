@@ -135,25 +135,25 @@ def test_pages_workflow_publishes_only_the_site_directory():
     workflow = yaml.load(workflow_path.read_text(encoding="utf-8"),
                          Loader=yaml.BaseLoader)
 
-    assert workflow["permissions"] == {
-        "contents": "read",
-        "actions": "read",
-        "pages": "write",
-        "id-token": "write",
-    }
+    assert workflow["permissions"] == {"contents": "read"}
+    assert workflow["on"] == {"workflow_dispatch": ""}
+    assert workflow["jobs"]["build"]["permissions"] == {
+        "contents": "read", "pages": "read"}
+    assert workflow["jobs"]["deploy"]["permissions"] == {
+        "actions": "read", "pages": "write", "id-token": "write"}
     steps = workflow["jobs"]["build"]["steps"]
-    action_versions = {step.get("uses") for step in steps if step.get("uses")}
-    assert action_versions == {
-        "actions/checkout@v6",
-        "actions/setup-python@v5",
-        "actions/configure-pages@v6",
-        "actions/upload-pages-artifact@v5",
-    }
+    actions = {step["uses"].split("@", 1)[0] for step in steps if step.get("uses")}
+    assert actions == {
+        "actions/checkout", "actions/setup-python", "actions/configure-pages",
+        "actions/upload-pages-artifact"}
+    for step in steps:
+        if step.get("uses"):
+            assert re.fullmatch(r"[0-9a-f]{40}", step["uses"].split("@", 1)[1])
     upload = next(step for step in steps
-                  if step.get("uses") == "actions/upload-pages-artifact@v5")
+                  if step.get("uses", "").startswith("actions/upload-pages-artifact@"))
     assert upload["with"]["path"] == "site"
-    assert workflow["jobs"]["deploy"]["steps"][0]["uses"] == \
-        "actions/deploy-pages@v4"
+    deploy = workflow["jobs"]["deploy"]["steps"][0]["uses"]
+    assert re.fullmatch(r"actions/deploy-pages@[0-9a-f]{40}", deploy)
 
 
 def test_pages_publication_has_only_deliberate_regular_files():
