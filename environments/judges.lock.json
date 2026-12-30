@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "platform": "linux-x86_64",
+  "profiles": {
+    "java": ["openjml"],
+    "architecture": ["tlc"]
+  },
+  "judges": {
+    "openjml": {
+      "version": "21.0.27",
+      "url": "https://github.com/OpenJML/OpenJML/releases/download/21.0.27/openjml-ubuntu-24.04-21.0.27.zip",
+      "sha256": "325b93e0133736053cadb536d4dc6c9c6523e104691724135e4e03457188b06d",
+      "format": "zip",
+      "destination": "openjml-dist",
+      "required_files": ["openjml", "openjml-java", "jdk/bin/java"],
+      "max_download_bytes": 600000000,
+      "max_expanded_bytes": 1600000000
+    },
+    "tlc": {
+      "version": "1.7.4",
+      "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+      "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+      "format": "file",
+      "destination": "tla2tools.jar",
+      "required_files": [],
+      "max_download_bytes": 10000000,
+      "max_expanded_bytes": 10000000
+    }
+  }
+}

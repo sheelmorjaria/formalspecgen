@@ -1,0 +1,45 @@
+name: formalspecgen
+
+x-runtime: &runtime
+  platform: linux/amd64
+  init: true
+  stdin_open: true
+  read_only: true
+  network_mode: none
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 256
+  mem_limit: 4g
+  cpus: 2
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+  volumes:
+    - workspace:/workspace
+    - evidence:/evidence
+
+services:
+  base:
+    <<: *runtime
+    profiles: [base]
+    build:
+      context: .
+      target: base
+    image: formalspecgen:base-local
+  architecture:
+    <<: *runtime
+    profiles: [architecture]
+    build:
+      context: .
+      target: architecture
+    image: formalspecgen:architecture-local
+  java:
+    <<: *runtime
+    profiles: [java]
+    build:
+      context: .
+      target: java
+    image: formalspecgen:java-local
+
+volumes:
+  workspace:
+  evidence:

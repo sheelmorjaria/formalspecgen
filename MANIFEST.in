@@ -1,0 +1,5 @@
+include Dockerfile compose.yaml .dockerignore
+recursive-include environments *.json *.lock *.in *.snapshot
+recursive-include docker *.sh
+include scripts/install_judges.py
+include docs/CONTAINER_DEPLOYMENT.md

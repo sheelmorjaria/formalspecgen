@@ -90,17 +90,18 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
     jobs = data['jobs']
     cache_steps = [step for step in jobs['sandbox-acceptance']['steps']
                    if step.get('uses', '').startswith('actions/cache@')]
-    tlc = next(step for step in cache_steps if step['with']['path'] == 'tools/tla2tools.jar')
-    assert 'env.TLC_SHA256' in tlc['with']['key']
+    judges = next(step for step in cache_steps if step['with']['path'] == 'tools/judge-downloads')
+    assert "hashFiles('environments/judges.lock.json')" in judges['with']['key']
     native = next(step for step in cache_steps if 'tools/prusti' in step['with']['path'])
     assert all('env.' + name in native['with']['key'] for name in (
         'PRUSTI_SHA256', 'KANI_SHA256', 'FRAMAC_SHA256'))
     assert all('approval' not in step['with']['path'] and 'acceptance' not in step['with']['path']
                for step in cache_steps)
     check = next(step for step in jobs['sandbox-acceptance']['steps']
-                 if step.get('name') == 'Download and verify pinned TLC jar')
-    assert 'if [ ! -f "$TLC_JAR" ]' in check['run']
-    assert 'sha256sum --check --strict' in check['run']
+                 if step.get('name') == 'Install and verify locked Java and TLC judges')
+    assert 'scripts/install_judges.py' in check['run']
+    assert '--profile java --profile architecture' in check['run']
+    assert 'if' not in check  # Verification also runs on warm cache hits.
     for name, job in jobs.items():
         for step in job.get('steps', []):
             if step.get('uses', '').startswith('actions/setup-python@'):
