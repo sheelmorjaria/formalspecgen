@@ -95,7 +95,8 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
                         obligations_complete: bool | None = None,
                         prior_request_satisfied: bool | None = None,
                         prior_tool_completed: bool | None = None,
-                        prior_evidence_consistent: bool | None = None) -> dict[str, Any]:
+                        prior_evidence_consistent: bool | None = None,
+                        workspace_root=None) -> dict[str, Any]:
     """Return a normalized, fail-closed verification decision.
 
     ``exit_code`` says whether the tool process completed.  A proof request is
@@ -189,7 +190,8 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
             completeness=decided_obligations_complete, completed=tool_completed,
             dropped=dropped, consistent=evidence_consistent,
             prior_allows=prior_request_satisfied is not False,
-            backend_no_proof=claim == "NO_PROOF", provenance=core_provenance)
+            backend_no_proof=claim == "NO_PROOF", provenance=core_provenance,
+            workspace_root=workspace_root)
         if native is not None:
             if native != (decided_claim, request_satisfied):
                 raise ValueError("native claim policy disagrees with reference policy")
@@ -215,7 +217,8 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
     ).as_dict()
 
 
-def decide_result(result: Mapping[str, Any], *, tool: str, mode: str) -> dict[str, Any]:
+def decide_result(result: Mapping[str, Any], *, tool: str, mode: str,
+                  workspace_root=None) -> dict[str, Any]:
     """Normalize backend evidence without discarding prior negative evidence.
 
     Reapplying this function for the same request is assurance-idempotent:
@@ -242,6 +245,7 @@ def decide_result(result: Mapping[str, Any], *, tool: str, mode: str) -> dict[st
         prior_request_satisfied=_optional_bool(result, "request_satisfied"),
         prior_tool_completed=_optional_bool(result, "tool_completed"),
         prior_evidence_consistent=prior_consistent,
+        workspace_root=workspace_root,
     )
     return {**result, **decision}
 

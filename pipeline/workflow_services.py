@@ -637,7 +637,8 @@ def run_java_verification(
     payload = {
         **decide_verification(
             tool="openjml", mode=request.mode,
-            exit_code=int(exit_code), output=str(output)),
+            exit_code=int(exit_code), output=str(output),
+            workspace_root=context.workspace_root),
         "exit_code": int(exit_code),
         "mode": request.mode,
         "language": "java",
@@ -675,7 +676,8 @@ def run_verification(
         source, mode=request.mode, backend=request.backend)
     raw = dict(backend_result.payload)
     tool = request.effective_backend
-    decision = decide_result(raw, tool=tool, mode=request.mode)
+    decision = decide_result(raw, tool=tool, mode=request.mode,
+                             workspace_root=context.workspace_root)
     payload = {
         **raw, **decision,
         "exit_code": backend_result.exit_code,
@@ -851,13 +853,15 @@ def run_refactor_verification(
 
     def runner(stage: str, files: tuple[Path, ...], language: str) -> dict:
         if language == "java":
-            result = _run_java_refactor_stage(files, java_executor)
+            result = _run_java_refactor_stage(
+                files, java_executor, workspace_root=context.workspace_root)
         else:
             backend = "prusti" if language == "rust" else request.effective_backend
             detailed = native_executor(files[0], mode="esc", backend=backend)
             tool = {"rust": "prusti", "c": "frama-c", "cpp": "esbmc"}[language]
             result = {
-                **decide_result(detailed.payload, tool=tool, mode="esc"),
+                **decide_result(detailed.payload, tool=tool, mode="esc",
+                                workspace_root=context.workspace_root),
                 "execution": (
                     detailed.observation.as_dict() if detailed.observation else None),
                 "execution_stages": [item.as_dict() for item in detailed.observations],
@@ -1102,15 +1106,15 @@ def _apply_deterministic_transform(
 
 def _run_java_refactor_stage(
         files: tuple[Path, ...],
-        execute: Callable[[tuple[Path, ...], str], VerificationExecutionResult]
-        ) -> dict[str, Any]:
+        execute: Callable[[tuple[Path, ...], str], VerificationExecutionResult],
+        *, workspace_root=None) -> dict[str, Any]:
     observations = []
     check = execute(files, "check")
     if check.observation is not None:
         observations.append(check.observation.as_dict())
     checked = decide_verification(
         tool="openjml", mode="check", exit_code=check.exit_code,
-        output=check.output)
+        output=check.output, workspace_root=workspace_root)
     if not checked["request_satisfied"]:
         return {
             "status": "FAIL", "gate": "check", "claim": "NO_PROOF",
@@ -1123,7 +1127,7 @@ def _run_java_refactor_stage(
         observations.append(esc.observation.as_dict())
     proved = decide_verification(
         tool="openjml", mode="esc", exit_code=esc.exit_code,
-        output=esc.output)
+        output=esc.output, workspace_root=workspace_root)
     if not proved["request_satisfied"]:
         return {
             "status": "FAIL", "gate": "esc", "claim": "NO_PROOF",

@@ -16,12 +16,13 @@ _CLAIMS = ("NO_PROOF", "STATIC_CHECK", "BOUNDED_EVIDENCE", "BOUNDED_CPP_PROOF", 
 
 
 def native_decision(*, tool, mode, status, completeness, completed, dropped,
-                    consistent, prior_allows, backend_no_proof, provenance=None):
+                    consistent, prior_allows, backend_no_proof, provenance=None, workspace_root=None):
     """Return a checked native decision, or None for a Python-only installation.
 
     A present-but-broken core is never treated as absent. Required-native
     deployments also fail closed when the optional extension is missing.
     """
+    workspace = Path(workspace_root).resolve() if workspace_root is not None else Path.cwd().resolve()
     state = provenance if provenance is not None else {}
     receipt = os.environ.get("FORMALSPECGEN_CLAIM_CORE_QUALIFICATION")
     qualified_required = bool(receipt) or os.environ.get("FORMALSPECGEN_REQUIRE_QUALIFIED_CLAIM_CORE") == "1"
@@ -29,6 +30,7 @@ def native_decision(*, tool, mode, status, completeness, completed, dropped,
     state.update({"schema": "formalspecgen-claim-core-provenance-v1",
                   "execution_mode": "NOT_RUN", "required_native": required,
                   "required_qualification": qualified_required, "policy_schema": 1,
+                  "workspace_root": str(workspace),
                   "core_revision": None, "wheel_sha256": None,
                   "qualification": "NOT_CONFIGURED", "normalization_verified": False})
     try:
@@ -36,7 +38,7 @@ def native_decision(*, tool, mode, status, completeness, completed, dropped,
         if qualified_required:
             if not receipt:
                 raise ValueError("qualified-native mode requires an operator deployment receipt")
-            identity, checked = verify_installed(Path(receipt), Path.cwd())
+            identity, checked = verify_installed(Path(receipt), workspace)
             state.update(identity)
         if checked is not None:
             spec = importlib.util.find_spec("fsg_verified_claims")

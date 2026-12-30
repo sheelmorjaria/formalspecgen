@@ -82,3 +82,19 @@ subprocesses with Python `-I`, checks parse and ESC decisions, and independently
 checks both manifest and proof-artifact digests and provenance. Negative-only
 runs are useful deployment diagnostics but explicitly do not satisfy positive
 verifier acceptance. This qualification does not change whole-command parity.
+
+The deployment boundary follows the workflow's captured `workspace_root`, not
+merely the process launch directory. Context-carrying verification services pass
+that root through normalization into native qualification, including when CLI
+verification is launched outside the source directory. Provenance records the
+root used for that check. Direct policy callers without a workflow context
+retain their current-directory default; they must supply `workspace_root` when
+their source boundary differs.
+
+Transport qualification rejects receipts whose hashes are internally correct but
+whose terminal/proof decisions, request, source snapshot, execution observation,
+or native provenance contradict the returned result and independent fixture.
+Successful parse must claim `NO_PROOF`; successful ESC must claim
+`DEDUCTIVE_PROOF` and retain enforced execution. These gates use explicit runtime
+checks, so running Python with optimization cannot disable them. The optional
+`--expected-core-revision` pins the adopted core revision for an acceptance run.
