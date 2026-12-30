@@ -3,15 +3,21 @@
 This infrastructure package supports **Linux x86_64 base, Java, TLC and C/C++
 dependency/discovery environments**, plus a Rust bundle-acquisition profile.
 It does not qualify container execution or replace the native strict executor.
-Security, foundational and core-proof images remain future packages; no `full`
+The security profile uses a separate hash-locked Semgrep runtime. Foundational
+and core-proof images remain future packages; no `full`
 profile is advertised.
+
+These upgraded defaults are a draft qualification candidate. The previously
+qualified versions remain in `environments/judges.baseline.lock.json`; use
+`--lock environments/judges.baseline.lock.json` with a separate prefix to retain
+that environment. See [judge upgrade qualification](JUDGE_UPGRADES.md).
 
 ## Shared installer
 
 The version-controlled `environments/judges.lock.json` is the source for OpenJML
-21.0.27, Prusti 2024-03-26-1504, Kani 0.67.0, Frama-C 33.0-Arsenic, ESBMC 8.5,
-and the TLA+ 1.7.4 distribution's download URLs, SHA-256 hashes and size limits.
-The latter includes TLC, whose own help banner reports version 2.19. Native Ubuntu,
+21.0.30, Prusti 2024-03-26-1504, Kani 0.69.0, Frama-C 34.0-Selenium, ESBMC 9.0.2,
+and the TLA+ 1.8.0 distribution's download URLs, SHA-256 hashes and size limits.
+The latter includes TLC, whose own version is captured during qualification. Native Ubuntu,
 CI and Docker use the same standard-library installer:
 
 ```bash
@@ -46,7 +52,7 @@ The `c-cpp` profile installs `<prefix>/frama-package/bin/frama-c` and
 `<prefix>/esbmc/release/bin/esbmc`. Set `FRAMAC_BIN` to the former and add the
 latter's directory to `PATH`; ESBMC discovery uses `PATH`. The `rust-bundles` profile installs
 `<prefix>/prusti/prusti-rustc` and
-`<prefix>/kani/kani-0.67.0/bin/kani-driver`. `frama-c` selects Frama-C alone for CI.
+`<prefix>/kani/kani-0.69.0/bin/kani-driver`. `frama-c` selects Frama-C alone for CI.
 ZIP and gzip-compressed tar payloads use bounded extraction without `extractall`.
 For the pinned Frama-C Makeself release, the lock identifies the byte offset of
 its embedded tar payload; the installer never executes its shell preamble.
@@ -62,9 +68,8 @@ installation. Provision a runtime copy separately if a backend needs to add a
 toolchain link inside its bundle; such a copy no longer matches the pristine
 installation inventory. A repeated installer invocation deliberately rejects it.
 
-The standalone ESBMC 8.5 bundle is the existing locally pinned official release;
-it is not claimed equivalent to the PPA package used by provisioned CI. CI keeps
-that package until a separately reviewed backend migration qualifies the change.
+The ESBMC 9.0.2 bundle is pinned identically in native, container and CI setup;
+this upgrade branch removes the unpinned CI PPA installation.
 
 ## Container build and discovery
 
@@ -153,7 +158,7 @@ The Docker Rust target uses the same HTTPS mirror by default. An optional
 `FSG_PRUSTI_ARCHIVE_URL` supplies an alternate HTTPS mirror through the
 `PRUSTI_ARCHIVE_URL` build argument; the locked hash still applies.
 For a retained local copy, it can instead read
-`prusti-release-ubuntu-2024-03-26-1504.zip` from the read-only named build context
+the archive named by `PRUSTI_ARCHIVE_NAME` from the read-only named build context
 `prusti-archives`; Compose supplies its directory from `FSG_PRUSTI_ARCHIVE_DIR`.
 Use a dedicated directory containing that archive.
 For raw Docker, use `--build-context prusti-archives=/absolute/path/to/operator-archives`.

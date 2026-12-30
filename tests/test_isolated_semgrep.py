@@ -275,7 +275,9 @@ def test_ci_requires_real_scans_and_retains_observations():
     steps = job["steps"]
     install = next(step for step in steps if step.get("name") == "Install isolated Semgrep acceptance toolchain")
     assert '/usr/bin/python3 -m venv "$RUNNER_TEMP/formalspecgen-semgrep"' in install["run"]
-    assert '"semgrep==1.138.0"' in install["run"]
+    assert '--require-hashes --only-binary=:all: -r environments/security.lock' in install["run"]
+    security_lock = (Path(__file__).parents[1] / 'environments/security.lock').read_text()
+    assert 'semgrep==1.190.0' in security_lock and '--hash=sha256:' in security_lock
     assert any('SEMGREP_BIN=$RUNNER_TEMP/formalspecgen-semgrep/bin/semgrep' in step.get("run", "")
                for step in steps)
     scan = next(step for step in steps if step.get("name") == "Run mandatory real sandbox acceptance")

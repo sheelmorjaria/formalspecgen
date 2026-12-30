@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "platform": "linux-x86_64",
+  "profiles": {
+    "java": [
+      "openjml"
+    ],
+    "architecture": [
+      "tlc"
+    ],
+    "rust-bundles": [
+      "prusti",
+      "kani"
+    ],
+    "c-cpp": [
+      "frama-c",
+      "esbmc"
+    ],
+    "frama-c": [
+      "frama-c"
+    ],
+    "prusti": [
+      "prusti"
+    ]
+  },
+  "judges": {
+    "openjml": {
+      "version": "21.0.30",
+      "url": "https://github.com/OpenJML/OpenJML/releases/download/21.0.30/openjml-ubuntu-24.04-21.0.30.zip",
+      "sha256": "e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a",
+      "format": "zip",
+      "destination": "openjml-dist",
+      "required_files": [
+        "openjml",
+        "openjml-java",
+        "jdk/bin/java"
+      ],
+      "max_download_bytes": 600000000,
+      "max_expanded_bytes": 1600000000,
+      "upstream_digest_origin": "GitHub release asset digest"
+    },
+    "tlc": {
+      "version": "1.8.0",
+      "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+      "sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+      "format": "file",
+      "destination": "tla2tools.jar",
+      "required_files": [],
+      "max_download_bytes": 10000000,
+      "max_expanded_bytes": 10000000,
+      "upstream_digest_origin": "GitHub release asset digest"
+    },
+    "prusti": {
+      "version": "2026-11-27-1309",
+      "url": "https://github.com/sheelmorjaria/formalspecgen-judge-artifacts/releases/download/prusti-2026-11-27-1309/prusti-release-ubuntu-2026-11-27-1309.zip",
+      "sha256": "a76ae301b8184cfaf01e76f36cca858fc45bffa97f7eb22da84061242c104af4",
+      "format": "zip",
+      "destination": "prusti",
+      "required_files": [
+        "prusti-rustc",
+        "viper_tools/z3/bin/z3"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 500000000,
+      "rust_toolchain": "nightly-2026-08-15",
+      "upstream_digest_origin": "GitHub release asset digest",
+      "upstream_url": "https://github.com/prusti/prusti/releases/download/v-2026-11-27-1309/prusti-release-ubuntu-latest.zip"
+    },
+    "kani": {
+      "version": "0.69.0",
+      "url": "https://github.com/model-checking/kani/releases/download/kani-0.69.0/kani-0.69.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "1e1085ea784c153027bc0160b37fc530efbebad31751158f2a8063684de23e35",
+      "format": "tar.gz",
+      "destination": "kani",
+      "required_files": [
+        "kani-0.69.0/bin/kani-driver",
+        "kani-0.69.0/rust-toolchain-version"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 800000000,
+      "upstream_digest_origin": "GitHub release asset digest"
+    },
+    "frama-c": {
+      "version": "34.0-Selenium",
+      "url": "https://www.frama-c.com/download/frama-c-linux-x86-64-34.0-Selenium.run",
+      "sha256": "7769b05cddf61c4f5bb16d99ad0b7fbc2b6e4c02c5948fedf3eacff99f1830d9",
+      "format": "tar.gz",
+      "destination": "frama-package",
+      "required_files": [
+        "bin/frama-c"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 1100000000,
+      "payload_offset": 18683,
+      "upstream_digest_origin": "computed from official HTTPS download; no published sidecar found"
+    },
+    "esbmc": {
+      "version": "9.0.2",
+      "url": "https://github.com/esbmc/esbmc/releases/download/v9.0.2/esbmc-linux.zip",
+      "sha256": "2bbee873a85f4ba41b769365a1832fe37c1ae3f0d35351c6f004f282e7d1d8a3",
+      "format": "zip",
+      "destination": "esbmc",
+      "required_files": [
+        "release/bin/esbmc"
+      ],
+      "max_download_bytes": 400000000,
+      "max_expanded_bytes": 1000000000,
+      "upstream_digest_origin": "GitHub release asset digest"
+    }
+  }
+}

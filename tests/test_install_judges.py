@@ -174,6 +174,7 @@ def test_container_configuration_keeps_qualification_boundary():
     assert "FORMALSPECGEN_REQUIRE_QUALIFIED_CLAIM_CORE=1" in dockerfile
     assert "--require-hashes" in dockerfile
     assert "USER fsg" in dockerfile and "--snapshot" in dockerfile
+    assert 'ENTRYPOINT ["/opt/formalspecgen/source/docker/entrypoint.sh"]' in dockerfile.split("FROM base AS", 1)[0]
 
 
 def tar_archive(tmp_path, members, prefix=b""):
@@ -300,7 +301,7 @@ def test_operator_mirror_and_local_import_keep_the_locked_digest(tmp_path, monke
 
 def test_preserved_prusti_mirror_and_docker_use_the_same_locked_identity():
     import yaml
-    lock = installer.load_lock(installer.DEFAULT_LOCK)
+    lock = installer.load_lock(installer.DEFAULT_LOCK.with_name("judges.baseline.lock.json"))
     spec = lock["judges"]["prusti"]
     assert "/formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/" in spec["url"]
     assert spec["sha256"] == "1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057"
@@ -310,3 +311,8 @@ def test_preserved_prusti_mirror_and_docker_use_the_same_locked_identity():
     assert '--archive-url "prusti=$PRUSTI_ARCHIVE_URL"' in dockerfile
     compose = yaml.safe_load((root / "compose.yaml").read_text())
     assert compose["services"]["rust-bundles"]["build"]["args"]["PRUSTI_ARCHIVE_URL"] == "${FSG_PRUSTI_ARCHIVE_URL:-}"
+    current = installer.load_lock(installer.DEFAULT_LOCK)["judges"]["prusti"]
+    experiment = installer.load_lock(installer.DEFAULT_LOCK.with_name("judges.prusti-0.3.lock.json"))["judges"]["prusti"]
+    assert current["sha256"] == spec["sha256"]
+    assert experiment["sha256"] == "a76ae301b8184cfaf01e76f36cca858fc45bffa97f7eb22da84061242c104af4"
+    assert experiment["rust_toolchain"] == "nightly-2026-08-15"

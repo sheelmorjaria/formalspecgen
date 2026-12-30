@@ -25,9 +25,9 @@
   },
   "judges": {
     "openjml": {
-      "version": "21.0.27",
-      "url": "https://github.com/OpenJML/OpenJML/releases/download/21.0.27/openjml-ubuntu-24.04-21.0.27.zip",
-      "sha256": "325b93e0133736053cadb536d4dc6c9c6523e104691724135e4e03457188b06d",
+      "version": "21.0.30",
+      "url": "https://github.com/OpenJML/OpenJML/releases/download/21.0.30/openjml-ubuntu-24.04-21.0.30.zip",
+      "sha256": "e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a",
       "format": "zip",
       "destination": "openjml-dist",
       "required_files": [
@@ -36,17 +36,19 @@
         "jdk/bin/java"
       ],
       "max_download_bytes": 600000000,
-      "max_expanded_bytes": 1600000000
+      "max_expanded_bytes": 1600000000,
+      "upstream_digest_origin": "GitHub release asset digest"
     },
     "tlc": {
-      "version": "1.7.4",
-      "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
-      "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+      "version": "1.8.0",
+      "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+      "sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
       "format": "file",
       "destination": "tla2tools.jar",
       "required_files": [],
       "max_download_bytes": 10000000,
-      "max_expanded_bytes": 10000000
+      "max_expanded_bytes": 10000000,
+      "upstream_digest_origin": "GitHub release asset digest"
     },
     "prusti": {
       "version": "2024-03-26-1504",
@@ -64,22 +66,23 @@
       "upstream_url": "https://github.com/viperproject/prusti-dev/releases/download/v-2024-03-26-1504/prusti-release-ubuntu.zip"
     },
     "kani": {
-      "version": "0.67.0",
-      "url": "https://github.com/model-checking/kani/releases/download/kani-0.67.0/kani-0.67.0-x86_64-unknown-linux-gnu.tar.gz",
-      "sha256": "3b5f7afd3b51603ee720db7bc1bc4fe46b5a4f5d36daad9939c4b4c658b51ac0",
+      "version": "0.69.0",
+      "url": "https://github.com/model-checking/kani/releases/download/kani-0.69.0/kani-0.69.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "1e1085ea784c153027bc0160b37fc530efbebad31751158f2a8063684de23e35",
       "format": "tar.gz",
       "destination": "kani",
       "required_files": [
-        "kani-0.67.0/bin/kani-driver",
-        "kani-0.67.0/rust-toolchain-version"
+        "kani-0.69.0/bin/kani-driver",
+        "kani-0.69.0/rust-toolchain-version"
       ],
       "max_download_bytes": 400000000,
-      "max_expanded_bytes": 800000000
+      "max_expanded_bytes": 800000000,
+      "upstream_digest_origin": "GitHub release asset digest"
     },
     "frama-c": {
-      "version": "33.0-Arsenic",
-      "url": "https://www.frama-c.com/download/frama-c-linux-x86-64-33.0-Arsenic.run",
-      "sha256": "c754c31bb32d151acf7db3bcfdc5181b076bdbff813b19049e984f639eba3735",
+      "version": "34.0-Selenium",
+      "url": "https://www.frama-c.com/download/frama-c-linux-x86-64-34.0-Selenium.run",
+      "sha256": "7769b05cddf61c4f5bb16d99ad0b7fbc2b6e4c02c5948fedf3eacff99f1830d9",
       "format": "tar.gz",
       "destination": "frama-package",
       "required_files": [
@@ -87,19 +90,21 @@
       ],
       "max_download_bytes": 400000000,
       "max_expanded_bytes": 1100000000,
-      "payload_offset": 16940
+      "payload_offset": 18683,
+      "upstream_digest_origin": "computed from official HTTPS download; no published sidecar found"
     },
     "esbmc": {
-      "version": "8.5",
-      "url": "https://github.com/esbmc/esbmc/releases/download/v8.5/esbmc-linux.zip",
-      "sha256": "d8da304dd0dfce6c9f488379f03a72e768bce8598c22478c980e1704247352f1",
+      "version": "9.0.2",
+      "url": "https://github.com/esbmc/esbmc/releases/download/v9.0.2/esbmc-linux.zip",
+      "sha256": "2bbee873a85f4ba41b769365a1832fe37c1ae3f0d35351c6f004f282e7d1d8a3",
       "format": "zip",
       "destination": "esbmc",
       "required_files": [
         "release/bin/esbmc"
       ],
       "max_download_bytes": 400000000,
-      "max_expanded_bytes": 1000000000
+      "max_expanded_bytes": 1000000000,
+      "upstream_digest_origin": "GitHub release asset digest"
     }
   }
 }

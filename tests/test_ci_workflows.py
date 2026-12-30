@@ -99,7 +99,7 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
     check = next(step for step in jobs['sandbox-acceptance']['steps']
                  if step.get('name') == 'Install and verify locked judges')
     assert 'scripts/install_judges.py' in check['run']
-    assert '--profile java --profile architecture --profile rust-bundles --profile frama-c' in check['run']
+    assert '--profile java --profile architecture --profile rust-bundles --profile c-cpp' in check['run']
     assert 'if' not in check  # Verification also runs on warm cache hits.
     for name, job in jobs.items():
         for step in job.get('steps', []):
@@ -109,7 +109,7 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
 
 def test_prusti_cold_download_uses_preserved_bytes_without_namespace_collision():
     import json
-    spec = json.loads((ROOT / 'environments/judges.lock.json').read_text())['judges']['prusti']
+    spec = json.loads((ROOT / 'environments/judges.baseline.lock.json').read_text())['judges']['prusti']
     assert 'formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/' in spec['url']
     assert spec['sha256'] == '1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057'
     job = workflow('tests.yml')['jobs']['sandbox-acceptance']
