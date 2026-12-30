@@ -329,12 +329,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      OPENJML_BIN: ${{ github.workspace }}/tools/openjml-dist/openjml
-      OPENJML_HOME: ${{ github.workspace }}/tools/openjml-dist
       RUSTC_BIN: /usr/bin/rustc
-      PRUSTI_BIN: ${{ github.workspace }}/tools/prusti/prusti-rustc
       CC_BIN: /usr/bin/gcc
-      TLC_JAR: ${{ github.workspace }}/tools/tla2tools.jar
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -342,13 +338,18 @@ jobs:
       - name: Configure runner-local verifier paths
         run: |
           {
+            echo "FSG_JUDGE_PREFIX=$RUNNER_TEMP/formalspecgen-judges"
+            echo "OPENJML_BIN=$RUNNER_TEMP/formalspecgen-judges/openjml-dist/openjml"
+            echo "OPENJML_HOME=$RUNNER_TEMP/formalspecgen-judges/openjml-dist"
+            echo "PRUSTI_BIN=$RUNNER_TEMP/formalspecgen-judges/prusti/prusti-rustc"
+            echo "TLC_JAR=$RUNNER_TEMP/formalspecgen-judges/tla2tools.jar"
             echo "RUSTUP_HOME=$RUNNER_TEMP/formalspecgen-rustup"
             echo "CARGO_HOME=$RUNNER_TEMP/formalspecgen-cargo"
-            echo "KANI_BIN=$GITHUB_WORKSPACE/tools/kani/$(python3 -c 'import json; print(json.load(open("environments/judges.lock.json"))["judges"]["kani"]["required_files"][0])')"
-            echo "FRAMAC_BIN=$GITHUB_WORKSPACE/tools/frama-package/bin/frama-c"
+            echo "KANI_BIN=$RUNNER_TEMP/formalspecgen-judges/kani/$(python3 -c 'import json; print(json.load(open("environments/judges.lock.json"))["judges"]["kani"]["required_files"][0])')"
+            echo "FRAMAC_BIN=$RUNNER_TEMP/formalspecgen-judges/frama-package/bin/frama-c"
             echo "SEMGREP_BIN=$RUNNER_TEMP/formalspecgen-semgrep/bin/semgrep"
           } >> "$GITHUB_ENV"
-          echo "$GITHUB_WORKSPACE/tools/esbmc/release/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/formalspecgen-judges/esbmc/release/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
@@ -376,7 +377,7 @@ jobs:
       - name: Cache locked judge archives
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: tools/judge-downloads
+          path: ${{ runner.temp }}/formalspecgen-judge-downloads
           key: judges-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environments/judges.lock.json') }}
       - name: Install and verify locked judges
         env:
@@ -389,7 +390,7 @@ jobs:
           fi
           python scripts/install_judges.py \
             --profile java --profile architecture --profile rust-bundles --profile c-cpp \
-            --prefix tools --cache tools/judge-downloads "${mirror[@]}"
+            --prefix "$FSG_JUDGE_PREFIX" --cache "$RUNNER_TEMP/formalspecgen-judge-downloads" "${mirror[@]}"
       - name: Check pinned OpenJML installation
         run: test -x "$OPENJML_BIN" && "$OPENJML_BIN" --version
       - name: Cache pinned Rust toolchains
@@ -468,6 +469,12 @@ jobs:
             tests/test_domain_session_transport.py \
             tests/test_domain_validation_workflow.py \
             tests/test_agentic_transport_acceptance.py
+      - name: Check committed checkout before qualification
+        if: always()
+        run: |
+          git status --short
+          git diff --stat
+          test -z "$(git status --porcelain)"
       - name: Qualify scoped V2 promotion observations
         run: >-
           python -m scripts.qualify_domain_promotion

@@ -316,3 +316,21 @@ def test_preserved_prusti_mirror_and_docker_use_the_same_locked_identity():
     assert current["sha256"] == spec["sha256"]
     assert experiment["sha256"] == "a76ae301b8184cfaf01e76f36cca858fc45bffa97f7eb22da84061242c104af4"
     assert experiment["rust_toolchain"] == "nightly-2026-08-15"
+
+
+def test_real_installer_keeps_a_committed_checkout_clean(tmp_path):
+    import subprocess
+    checkout = tmp_path / 'checkout'
+    subprocess.run(['git', 'init', '--quiet', str(checkout)], check=True)
+    (checkout / 'tracked.txt').write_text('committed source\n')
+    subprocess.run(['git', '-C', str(checkout), 'add', 'tracked.txt'], check=True)
+    subprocess.run(['git', '-C', str(checkout), '-c', 'user.name=Fixture',
+                    '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
+                    '-c', 'core.hooksPath=/dev/null', 'commit', '--quiet', '-m', 'fixture'], check=True)
+    fixture = fixture_archive(tmp_path)
+    before = subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain'])
+    install(fixture)
+    install(fixture)  # Cache-hit verification also leaves source untouched.
+    assert not fixture.prefix.is_relative_to(checkout)
+    assert (fixture.prefix / '.judge-installation.json').is_file()
+    assert subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain']) == before == b''
