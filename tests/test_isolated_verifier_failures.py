@@ -160,9 +160,19 @@ def test_kani_external_toolchain_is_exposed_without_its_parent_home(tmp_path):
     assert tmp_path not in paths
 
 
-def test_prusti_failure_diagnostics_do_not_mint_proof(tmp_path, tools):
+def test_prusti_failure_diagnostics_do_not_mint_proof(tmp_path, tools, monkeypatch):
+    monkeypatch.setenv('JAVA_TOOL_OPTIONS', '-XX:ActiveProcessorCount=128 -Xmx64g')
     source = tmp_path / 'proof.rs'; source.write_text('#[ensures(result == 2)]\nfn f()->i32{1}')
     executor = RecordingExecutor({'prusti': 'verification failed'}, {'prusti': 1})
     result = isolated.execute_isolated_verification(source, executor=executor)
     assert result.payload['status'] == 'VERIFY_FAILED' and result.payload['claim'] == 'NO_PROOF'
     assert result.output == 'verification failed'
+    request = next(item for item in executor.requests if item.tool == 'prusti')
+    assert 'JAVA_TOOL_OPTIONS' not in request.environment
+    import hashlib
+    expected = hashlib.sha256(b'extra_jvm_args = ["-XX:ActiveProcessorCount=2"]\n').hexdigest()
+    assert any(item['path'] == 'Prusti.toml' and item['sha256'] == expected
+               for item in request.snapshot.manifest)
+    assert request.command[:3] == ('/bin/sh', '-eu', '-c')
+    assert request.policy.max_processes == 128
+    assert request.policy.max_memory_bytes == 2 * 1024 * 1024 * 1024

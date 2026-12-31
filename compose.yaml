@@ -57,6 +57,13 @@ services:
       context: .
       target: c-cpp
     image: formalspecgen:c-cpp-local
+  security:
+    <<: *runtime
+    profiles: [security]
+    build:
+      context: .
+      target: security
+    image: formalspecgen:security-local
 
 volumes:
   workspace:

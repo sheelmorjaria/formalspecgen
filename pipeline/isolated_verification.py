@@ -342,9 +342,14 @@ def _verify_rust(
     if rust_environment.get("CARGO_HOME"):
         rust_environment["PATH"] = (
             f"{rust_environment['CARGO_HOME']}/bin:/usr/bin:/bin")
+    # Capture resource tuning as a trusted generated input. Arbitrary JVM
+    # environment options remain forbidden by the executor's allowlist.
     observation = _run(
-        {path.name: code},
-        [str(prusti), "--edition=2021", "--crate-type", "lib", f"/input/{path.name}"],
+        {path.name: code, "Prusti.toml": 'extra_jvm_args = ["-XX:ActiveProcessorCount=2"]\n'},
+        ["/bin/sh", "-eu", "-c",
+         'cp /input/Prusti.toml /work/Prusti.toml; exec "$@"',
+         "formalspecgen-prusti", str(prusti), "--edition=2021",
+         "--crate-type", "lib", f"/input/{path.name}"],
         "prusti", config.PRUSTI_TIMEOUT, executor,
         (*_rust_tool_paths(prusti, rust_environment), *java_paths),
         processes=128, environment=rust_environment)

@@ -34,9 +34,25 @@ RUN pip install --no-deps --no-build-isolation . \
     && chown fsg:fsg /workspace /evidence
 ENV HOME=/home/fsg
 USER fsg
+
 WORKDIR /workspace
 ENTRYPOINT ["/opt/formalspecgen/source/docker/entrypoint.sh"]
 CMD ["formalspecgen", "doctor"]
+
+FROM base AS security
+USER root
+RUN python -m venv /opt/formalspecgen-semgrep
+RUN --mount=type=cache,target=/root/.cache/pip \
+    /opt/formalspecgen-semgrep/bin/pip install --require-hashes --only-binary=:all: \
+      -r /opt/formalspecgen/source/environments/security.lock
+ENV SEMGREP_BIN=/opt/formalspecgen-semgrep/bin/semgrep \
+    XDG_CONFIG_HOME=/tmp \
+    XDG_CACHE_HOME=/tmp \
+    SEMGREP_SETTINGS_FILE=/tmp/formalspecgen-semgrep-settings.yml \
+    SEMGREP_LOG_FILE=/tmp/formalspecgen-semgrep.log \
+    SEMGREP_SEND_METRICS=off \
+    SEMGREP_ENABLE_VERSION_CHECK=0
+USER fsg
 
 FROM base AS architecture
 USER root
@@ -64,12 +80,13 @@ USER fsg
 FROM architecture AS rust-bundles
 USER root
 ARG PRUSTI_ARCHIVE_URL=
+ARG PRUSTI_ARCHIVE_NAME=prusti-release-ubuntu-2024-03-26-1504.zip
 ARG JUDGE_CACHE_ID=formalspecgen-judges-rust
 RUN --mount=type=cache,id=${JUDGE_CACHE_ID},target=/var/cache/formalspecgen-judges \
     --mount=type=bind,from=prusti-archives,target=/operator-archives \
     set --; \
-    if [ -f /operator-archives/prusti-release-ubuntu-2024-03-26-1504.zip ]; then \
-      set -- "$@" --archive prusti=/operator-archives/prusti-release-ubuntu-2024-03-26-1504.zip; \
+    if [ -f "/operator-archives/$PRUSTI_ARCHIVE_NAME" ]; then \
+      set -- "$@" --archive "prusti=/operator-archives/$PRUSTI_ARCHIVE_NAME"; \
     fi; \
     if [ -n "$PRUSTI_ARCHIVE_URL" ]; then \
       set -- "$@" --archive-url "prusti=$PRUSTI_ARCHIVE_URL"; \

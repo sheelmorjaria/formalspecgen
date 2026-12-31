@@ -349,6 +349,7 @@ jobs:
             echo "FRAMAC_BIN=$RUNNER_TEMP/formalspecgen-judges/frama-package/bin/frama-c"
             echo "SEMGREP_BIN=$RUNNER_TEMP/formalspecgen-semgrep/bin/semgrep"
           } >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/formalspecgen-judges/esbmc/release/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
@@ -356,23 +357,21 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            environments/security.lock
             pyproject.toml
       - name: Install sandbox and development dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes software-properties-common
-          sudo add-apt-repository --yes ppa:esbmc/esbmc
-          sudo apt-get update
           sudo apt-get install --yes bubblewrap build-essential default-jdk-headless \
-            esbmc gnupg python3-venv rustc z3
+            gnupg python3-venv rustc z3
           python -m pip install --upgrade pip -r requirements-dev.txt \
             -r requirements-mcp.txt -e .
       - name: Install isolated Semgrep acceptance toolchain
         run: |
           /usr/bin/python3 -m venv "$RUNNER_TEMP/formalspecgen-semgrep"
-          # Semgrep's transitive MCP imports a Pydantic helper removed in newer releases.
+          # Keep the analyzer's hashed dependency graph out of the app environment.
           "$RUNNER_TEMP/formalspecgen-semgrep/bin/python" -m pip install \
-            "semgrep==1.138.0" "pydantic==2.11.7"
+            --require-hashes --only-binary=:all: -r environments/security.lock
           "$RUNNER_TEMP/formalspecgen-semgrep/bin/python" -m pip check
           "$RUNNER_TEMP/formalspecgen-semgrep/bin/semgrep" --version
       - name: Cache locked judge archives
@@ -390,7 +389,7 @@ jobs:
             mirror=(--archive-url "prusti=$FSG_PRUSTI_ARCHIVE_URL")
           fi
           python scripts/install_judges.py \
-            --profile java --profile architecture --profile rust-bundles --profile frama-c \
+            --profile java --profile architecture --profile rust-bundles --profile c-cpp \
             --prefix "$FSG_JUDGE_PREFIX" --cache "$RUNNER_TEMP/formalspecgen-judge-downloads" "${mirror[@]}"
       - name: Check pinned OpenJML installation
         run: test -x "$OPENJML_BIN" && "$OPENJML_BIN" --version
