@@ -5,10 +5,10 @@ Do not edit it by hand.
 
 ## Inventory
 
-- Commands mapped: 47 / 47
-- Argument declarations mapped: 265 / 265
-- Commands with at least one admitted invocation profile: 21 / 47
-- Complete command workflows: 0 / 47
+- Commands mapped: 48 / 48
+- Argument declarations mapped: 271 / 271
+- Commands with at least one admitted invocation profile: 22 / 48
+- Complete command workflows: 0 / 48
 - Inventory drift: none
 - Full workflow parity: in progress
 
@@ -43,6 +43,7 @@ Do not edit it by hand.
 | `promote-domain` | `promote_domain` | `human_approval` | `approval_coordinator_v2_partial` | `incomplete` | 9 |
 | `prove-equivalence` | `prove_equivalence` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 4 |
 | `remediate` | `remediate_code` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 6 |
+| `requirements` | `requirements_workflow` | `direct` | `admitted` | `incomplete` | 6 |
 | `reverify` | `reverify_composition` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 4 |
 | `run` | `get_agent_run` | `direct` | `admitted` | `incomplete` | 3 |
 | `security-exploit` | `security_exploit` | `direct` | `admitted` | `incomplete` | 4 |

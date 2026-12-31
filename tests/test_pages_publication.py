@@ -20,7 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-GUIDE_SHA256 = "de8d5ecd7a711bc8e2b1b197ecd4c7ea7d82487913463b1ce281372121e727f0"
+GUIDE_SHA256 = "ea4130c3e4e2821d2b258086fc1a938b5221ae9d3a4bc488e45dd768813bd507"
 ARCHIVED_GUIDE_SHA256 = \
     "59a55b2d8479014d01c988c79100d2968397c8d49122bba167e993d920ceaf55"
 
@@ -37,13 +37,13 @@ def test_current_guide_and_generated_companions_are_current():
 
     decoded = json.loads(inventory)
     assert decoded["schema"] == "formalspecgen-guide-command-inventory-v2"
-    assert decoded["command_count"] == 47
-    assert decoded["argument_declaration_count"] == 265
-    assert decoded["commands_with_admitted_profile"] == 21
+    assert decoded["command_count"] == 48
+    assert decoded["argument_declaration_count"] == 271
+    assert decoded["commands_with_admitted_profile"] == 22
     assert decoded["commands_complete_without_ci_evidence"] == 0
     strict = json.loads(capabilities)
-    assert strict["capability_count"] == 38
-    assert strict["cli_capability_count"] == 22
+    assert strict["capability_count"] == 39
+    assert strict["cli_capability_count"] == 23
     assert strict["mcp_only_capability_count"] == 16
     assert {"verify_refactor", "apply_refactor", "analyze_codebase"}.issubset({
         item["mcp_tool"] for item in strict["capabilities"]}
@@ -65,10 +65,10 @@ def test_manual_preserves_all_command_recipes_and_current_availability():
     archived = (SITE / "archive/91c6790/index.html").read_text()
     inventory = json.loads((SITE / "command_inventory.json").read_text())
     assert manual == _manual_admission(manual, inventory)
-    assert len(inventory["commands"]) == 47
+    assert len(inventory["commands"]) == 48
     for command in inventory["commands"]:
         name = command["cli_command"]
-        if name in {"evidence", "capabilities", "run", "worker", "project", "contract", "db", "test", "diagram"}:
+        if name in {"evidence", "capabilities", "run", "worker", "project", "contract", "db", "test", "diagram", "requirements"}:
             assert f'<h2 id="{name}">' in manual
             assert f'data-cli-command="{name}"' in manual
             continue

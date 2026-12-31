@@ -47,6 +47,9 @@ def finish_generation(payload, *, request, context, input_identity, workflow, in
         modules = ("diagramming/models.py", "diagramming/views.py", "diagramming/plantuml.py",
                    "diagramming/workflow.py", "diagramming/render.py", "domain_v2.py", "domain_v2_model.py",
                    "db_model.py", "db_schema.py")
+    if workflow == "requirements":
+        modules = ("requirements/models.py", "requirements/example.py", "requirements/lint.py",
+                   "requirements/workflow.py", "llm.py")
     identity = {name: sha256((Path(__file__).parent / name).read_bytes())
                 for name in (*modules, "generation_workflows.py")}
     receipt = {"schema": "formalspecgen-generation-receipt-v1", "workflow": workflow,

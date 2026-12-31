@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "785581653ae228164f0cb455dc244ff9656b8f66b023fbdb35812fa308324558",
+  "plan_sha256": "bf4ee02cee25868f9cf007b707008b7027802b04dc818705228b0295fa13ef0b",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -89,6 +89,7 @@
         "promote-domain",
         "prove-equivalence",
         "remediate",
+        "requirements",
         "reverify",
         "run",
         "security-exploit",
@@ -121,6 +122,131 @@
     },
     "plugins": [],
     "commands": [
+      {
+        "command": "requirements",
+        "origin": "builtin",
+        "plugin_id": null,
+        "handler_id": "pipeline.cli:dispatch:requirements",
+        "human_only": false,
+        "mcp_exposed_intent": false,
+        "help": "candidate requirements, glossary and use cases",
+        "description": null,
+        "arguments": [
+          {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "catalogue JSON, or UTF-8 brief for extraction",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--provider"
+            ],
+            "dest": "provider",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "openai",
+              "ollama",
+              "glm"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--model"
+            ],
+            "dest": "model",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          }
+        ]
+      },
       {
         "command": "diagram",
         "origin": "builtin",
@@ -5371,16 +5497,16 @@
         ]
       }
     ],
-    "command_count": 47,
-    "argument_declaration_count": 265,
-    "sha256": "8e232b46ad948e9939c0fbc17def1081fff06742cb7212cffe377ad9819b9077"
+    "command_count": 48,
+    "argument_declaration_count": 271,
+    "sha256": "34cbadccd6859e56a23e35112bc8a72c01553ab5c7382245e74f041177a42b6e"
   },
   "metrics": {
-    "discovered_commands": 47,
-    "mapped_commands": 47,
-    "discovered_argument_declarations": 265,
-    "mapped_argument_declarations": 265,
-    "commands_with_admitted_profile": 21,
+    "discovered_commands": 48,
+    "mapped_commands": 48,
+    "discovered_argument_declarations": 271,
+    "mapped_argument_declarations": 271,
+    "commands_with_admitted_profile": 22,
     "complete_workflow_commands": 0
   },
   "command_mappings": [
@@ -13239,6 +13365,298 @@
       }
     },
     {
+      "cli_command": "requirements",
+      "target_mcp_tool": "requirements_workflow",
+      "workflow_kind": "direct",
+      "requirements": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+      "origin": "builtin",
+      "plugin_id": null,
+      "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--model"
+            ],
+            "dest": "model",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "model",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--provider"
+            ],
+            "dest": "provider",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "openai",
+              "ollama",
+              "glm"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "provider",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "catalogue JSON, or UTF-8 brief for extraction",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        }
+      ],
+      "adapter": {
+        "status": "admitted",
+        "profiles": [
+          {
+            "name": "requirements-catalogue-v1",
+            "modes": [
+              "example",
+              "lint",
+              "validate"
+            ],
+            "languages": [
+              "requirements"
+            ],
+            "backends": [
+              "builtin-requirements"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "candidate-catalogue-no-proof"
+          },
+          {
+            "name": "requirements-extraction-v1",
+            "modes": [
+              "extract"
+            ],
+            "languages": [
+              "requirements"
+            ],
+            "backends": [
+              "provider-requirements"
+            ],
+            "effects": [
+              "evidence_publication",
+              "provider_access",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [
+              "glm",
+              "ollama",
+              "openai"
+            ],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "candidate-catalogue-no-proof",
+            "required_effects": [
+              "provider_access",
+              "workspace_read"
+            ]
+          }
+        ],
+        "compatibility_aliases": []
+      },
+      "mcp_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "provider",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "model",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "provider",
+          "model",
+          "publish"
+        ]
+      },
+      "workflow_completion": {
+        "status": "incomplete",
+        "complete": false,
+        "mapped_mcp_fields": [
+          "model",
+          "operation",
+          "provider",
+          "publish",
+          "source"
+        ],
+        "observed_mcp_fields": [
+          "model",
+          "operation",
+          "provider",
+          "publish",
+          "source"
+        ],
+        "missing_mcp_fields": [],
+        "unverified_argument_mappings": [],
+        "required_variants": [
+          "example",
+          "extract",
+          "lint",
+          "validate"
+        ],
+        "covered_variants": [],
+        "evidence_revision": null,
+        "acceptance_cases": [],
+        "transport_observation": null,
+        "blockers": [
+          "required_acceptance_cases_not_declared",
+          "runner_acceptance_evidence_missing",
+          "required_acceptance_cases_missing_or_unpassed",
+          "workflow_variants_incomplete"
+        ]
+      }
+    },
+    {
       "cli_command": "reverify",
       "target_mcp_tool": "reverify_composition",
       "workflow_kind": "direct_or_task",
@@ -17636,5 +18054,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "5ff9f6133839976db2b2f640bc1b626f6b1545bb65b5e7fffe874a7bb9313f1e"
+  "sha256": "37be91193fda8f4f1a3788ac22704529eb069125cbc938ef99d319ea965a7a41"
 }

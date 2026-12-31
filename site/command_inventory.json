@@ -3,9 +3,9 @@
   "application_version": "14.0.0",
   "plan_baseline_revision": "91c6790",
   "scope": "Generated live CLI inventory and static admission view; revision-bound completion requires CI acceptance evidence.",
-  "command_count": 47,
-  "argument_declaration_count": 265,
-  "commands_with_admitted_profile": 21,
+  "command_count": 48,
+  "argument_declaration_count": 271,
+  "commands_with_admitted_profile": 22,
   "commands_complete_without_ci_evidence": 0,
   "inventory_complete": true,
   "commands": [
@@ -4422,6 +4422,158 @@
       ]
     },
     {
+      "cli_command": "requirements",
+      "mcp_tool": "requirements_workflow",
+      "workflow_kind": "direct",
+      "admission_status": "admitted",
+      "completion_status": "incomplete",
+      "argument_declarations": [
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--model"
+            ],
+            "dest": "model",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "model",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--provider"
+            ],
+            "dest": "provider",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "openai",
+              "ollama",
+              "glm"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "provider",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "catalogue JSON, or UTF-8 brief for extraction",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim."
+        }
+      ]
+    },
+    {
       "cli_command": "reverify",
       "mcp_tool": "reverify_composition",
       "workflow_kind": "direct_or_task",
@@ -6445,7 +6597,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "8e232b46ad948e9939c0fbc17def1081fff06742cb7212cffe377ad9819b9077",
+    "inventory_sha256": "34cbadccd6859e56a23e35112bc8a72c01553ab5c7382245e74f041177a42b6e",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }

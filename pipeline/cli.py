@@ -1286,7 +1286,10 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
     from .generation_workflows import failure
     from .workflow_contracts import WorkflowContext
     try:
-        if args.command == "diagram":
+        if args.command == "requirements":
+            from .requirements.workflow import RequirementsRequest, run
+            request = RequirementsRequest(args.operation, args.source, args.provider, args.model, args.publish)
+        elif args.command == "diagram":
             from .diagramming.workflow import DiagramRequest, diagram_workflow as run
             request = DiagramRequest(args.operation, args.source, args.view, args.element,
                                      args.max_states, args.max_edges, args.publish, args.expected_input_sha256)
@@ -2532,6 +2535,14 @@ def build_parser(
     )
     common.add_argument("--model")
 
+    requirements = sub.add_parser("requirements", help="candidate requirements, glossary and use cases")
+    requirements.add_argument("operation", choices=["example", "validate", "lint", "extract"])
+    requirements.add_argument("source", nargs="?", help="catalogue JSON, or UTF-8 brief for extraction")
+    requirements.add_argument("--provider", choices=["openai", "ollama", "glm"])
+    requirements.add_argument("--model")
+    requirements.add_argument("--publish", action="store_true")
+    requirements.add_argument("--json", nargs="?", const="-", choices=["-"])
+
     diagram = sub.add_parser("diagram", help="bounded model views, source tracing and isolated SVG export")
     diagram.add_argument("operation", choices=["generate", "validate", "trace", "render"])
     diagram.add_argument("source", help="relational or V2 JSON inside the workspace; no raw PlantUML")
@@ -3279,7 +3290,7 @@ def dispatch(
 def _dispatch(
     args: argparse.Namespace, ui: TerminalUI, store: SessionStore, state: dict[str, Any]
 ) -> int:
-    if args.command in {"db", "test", "diagram"}:
+    if args.command in {"db", "test", "diagram", "requirements"}:
         return command_generation(args, ui)
     if args.command == "contract":
         return command_contract(args, ui)

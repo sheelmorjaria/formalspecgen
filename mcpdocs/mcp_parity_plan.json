@@ -3,8 +3,8 @@
   "status": "implementation_target_not_runtime_policy",
   "baseline_revision": "91c6790",
   "scope": "All built-in CLI commands plus every approved installed command plugin; recompute from target checkout before implementation.",
-  "baseline_command_count": 47,
-  "baseline_argument_declaration_count": 265,
+  "baseline_command_count": 48,
+  "baseline_argument_declaration_count": 271,
   "inventory_count_scope": "Current plan counts; field names retained for schema compatibility. Generated live inventory is authoritative.",
   "historical_baseline_counts": {"revision": "91c6790", "commands": 38, "argument_declarations": 205},
   "inventory_provenance": {
@@ -6382,6 +6382,200 @@
             "variants": [
               "real-render-cli",
               "real-render-mcp"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cli_command": "requirements",
+      "proposed_mcp_tool": "requirements_workflow",
+      "workflow_kind": "direct",
+      "requirements": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+      "baseline_strict_mcp": "New bounded modelling profiles",
+      "implementation_status": "admitted_pending_revision_bound_acceptance",
+      "argument_mappings": [
+        {
+          "cli_flags": [
+            "operation"
+          ],
+          "proposed_mcp_field": "operation",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+          "baseline_declaration": {
+            "flags": [
+              "operation"
+            ],
+            "required": true,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "source"
+          ],
+          "proposed_mcp_field": "source",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+          "baseline_declaration": {
+            "flags": [
+              "source"
+            ],
+            "required": false,
+            "nargs": "?",
+            "default": null,
+            "const": null,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--provider"
+          ],
+          "proposed_mcp_field": "provider",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+          "baseline_declaration": {
+            "flags": [
+              "--provider"
+            ],
+            "required": false,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [
+              "openai",
+              "ollama",
+              "glm"
+            ],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--model"
+          ],
+          "proposed_mcp_field": "model",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+          "baseline_declaration": {
+            "flags": [
+              "--model"
+            ],
+            "required": false,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--publish"
+          ],
+          "proposed_mcp_field": "publish",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+          "baseline_declaration": {
+            "flags": [
+              "--publish"
+            ],
+            "required": false,
+            "nargs": 0,
+            "default": false,
+            "const": true,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--json"
+          ],
+          "proposed_mcp_field": null,
+          "disposition": "structured_response",
+          "implementation_status": "verified",
+          "requirement": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+          "baseline_declaration": {
+            "flags": [
+              "--json"
+            ],
+            "required": false,
+            "nargs": "?",
+            "default": null,
+            "const": "-",
+            "choices": [
+              "-"
+            ],
+            "type": null
+          }
+        }
+      ],
+      "completion_contract": {
+        "schema": "formalspecgen-workflow-completion-v1",
+        "required_environment": "Installed wheel and real MCP transport; provider fixtures only for extraction.",
+        "claim_scope": "Candidate catalogue structure, exact source references and explicit provider extraction; no authenticated review or adequacy claim.",
+        "required_variants": [
+          "example",
+          "validate",
+          "lint",
+          "extract"
+        ],
+        "acceptance_cases": [
+          {
+            "kind": "request_equivalence",
+            "test": "tests/test_requirements_workflow.py::test_requirements_cli_mcp_and_provenance",
+            "variants": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ]
+          },
+          {
+            "kind": "argument_delivery",
+            "test": "tests/test_requirements_workflow.py::test_requirements_cli_mcp_and_provenance",
+            "variants": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_requirements_workflow.py::test_requirements_cli_mcp_and_provenance",
+            "variants": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
+            ]
+          },
+          {
+            "kind": "effect_enforcement",
+            "test": "tests/test_requirements_workflow.py::test_requirements_cli_mcp_and_provenance",
+            "variants": [
+              "example",
+              "validate",
+              "lint",
+              "extract"
             ]
           }
         ]

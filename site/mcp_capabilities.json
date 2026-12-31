@@ -2,8 +2,8 @@
   "schema": "formalspecgen-guide-mcp-capabilities-v1",
   "admission_policy_version": "mcp-admission-v3",
   "scope": "Strict catalogue generated from the capability registry and Python handlers. Runtime MCP discovery is tested separately.",
-  "capability_count": 38,
-  "cli_capability_count": 22,
+  "capability_count": 39,
+  "cli_capability_count": 23,
   "mcp_only_capability_count": 16,
   "capabilities": [
     {
@@ -3695,6 +3695,115 @@
             "workspace_write_new"
           ],
           "profile_sha256": "fed48c547aea6f0be9c073786e0f590d15426dc50954bdd7c937037aa7ce9820"
+        }
+      ]
+    },
+    {
+      "name": "requirements_workflow",
+      "mcp_tool": "requirements_workflow",
+      "cli_command": "requirements",
+      "description": "Candidate requirements, glossary and use cases; bounded optional extraction.",
+      "isolation": "non-executing",
+      "catalogue": "cli-and-mcp",
+      "static_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "provider",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "model",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "provider",
+          "model",
+          "publish"
+        ]
+      },
+      "profiles": [
+        {
+          "name": "requirements-catalogue-v1",
+          "modes": [
+            "example",
+            "lint",
+            "validate"
+          ],
+          "languages": [
+            "requirements"
+          ],
+          "backends": [
+            "builtin-requirements"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "candidate-catalogue-no-proof",
+          "profile_sha256": "a61ca672778cbb2c72c426fd9162dfbbe834f6c07a98409b1e4fbc1f812be378"
+        },
+        {
+          "name": "requirements-extraction-v1",
+          "modes": [
+            "extract"
+          ],
+          "languages": [
+            "requirements"
+          ],
+          "backends": [
+            "provider-requirements"
+          ],
+          "effects": [
+            "evidence_publication",
+            "provider_access",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [
+            "glm",
+            "ollama",
+            "openai"
+          ],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "candidate-catalogue-no-proof",
+          "required_effects": [
+            "provider_access",
+            "workspace_read"
+          ],
+          "profile_sha256": "e9245cea0bc79e752039871693f62eba11f79b90d751df860cc26114a45be663"
         }
       ]
     }
