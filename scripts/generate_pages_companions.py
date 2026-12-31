@@ -25,6 +25,8 @@ from pipeline.project_planning import ProjectWorkflowRequest
 from pipeline.contract_inspection import ContractInspectionRequest
 from pipeline.security_workflow import SecurityAssessmentWorkflowRequest
 from pipeline.architecture_validation_workflow import ArchitectureValidationRequest
+from pipeline.database_workflow import DatabaseRequest
+from pipeline.test_generation_workflow import TestGenerationRequest
 from pipeline.mcp_policy import (
     MCP_ADMISSION_POLICY_VERSION,
     canonical_profile_definition,
@@ -240,6 +242,8 @@ def _guide_validation(
 def _validate_cli_examples(examples: dict[str, str]) -> None:
     from pipeline.cli import build_parser
     expected = {
+        "db-example": "db", "db-normalize": "db", "db-schema": "db", "db-tests": "db",
+        "test-generate": "test",
         "architecture-validation": "validate-architecture",
         "security-assessment": "assess-security",
         "contract-diff": "contract",
@@ -271,6 +275,21 @@ def _validate_cli_examples(examples: dict[str, str]) -> None:
             raise ValueError(f"invalid CLI example: {name}") from exc
         if args.command != expected[name]:
             raise ValueError(f"wrong command for CLI example: {name}")
+        database_examples = {
+            "db-example": DatabaseRequest("example"),
+            "db-normalize": DatabaseRequest("normalize", "model.json"),
+            "db-schema": DatabaseRequest("generate-schema", "model.json", True),
+            "db-tests": DatabaseRequest("generate-tests", "model.json", True),
+        }
+        if name in database_examples:
+            request = DatabaseRequest(args.operation, args.source, args.publish)
+            if request != database_examples[name] or args.json != "-":
+                raise ValueError("database example must preserve its operation, input and publication intent")
+        if name == "test-generate":
+            request = TestGenerationRequest(args.source, args.language, args.provider,
+                                            args.model, args.diagnostics, args.publish)
+            if request != TestGenerationRequest("src/Inventory.java", "java", "openai", publish=True) or args.json != "-":
+                raise ValueError("test generation example must request review-only Java proposals")
         if name == "project-plan":
             request = ProjectWorkflowRequest(args.manifest, args.operation, args.target)
             if request != ProjectWorkflowRequest("project.json", "plan", "app") or args.json != "-":
@@ -385,6 +404,7 @@ def _manual_admission(text: str, inventory: dict) -> str:
 
 def _validate_workflow_examples(examples: dict[str, str]) -> None:
     if set(examples) != {
+            "database-build", "database-tests", "test-generation",
             "architecture-validation",
             "security-assessment",
             "contract-diff",
@@ -395,6 +415,14 @@ def _validate_workflow_examples(examples: dict[str, str]) -> None:
             "guide workflow-example drift: expected project-plan, security-templates, bisimulation, verify-java, analyze-codebase, "
             "worker-artifacts, run-show, capabilities, apply-refactor-java, traceability, evidence-explain, evidence-diff, and evidence-source, found "
             + ", ".join(sorted(examples)))
+    for name, expected in (
+            ("database-build", DatabaseRequest("build", "model.json", True)),
+            ("database-tests", DatabaseRequest("generate-tests", "model.json", True))):
+        if DatabaseRequest(**json.loads(examples[name])) != expected:
+            raise ValueError("database MCP example must preserve its operation and publication intent")
+    generated = TestGenerationRequest(**json.loads(examples["test-generation"]))
+    if generated != TestGenerationRequest("src/Inventory.java", "java", "openai", publish=True):
+        raise ValueError("test generation MCP example must request Java proposals, not execution")
     if ContractInspectionRequest(**json.loads(examples["contract-diff"])) != ContractInspectionRequest("before/Account.java", "diff", "after/Account.java"):
         raise ValueError("contract example must compare Account.java revisions")
     assessment = SecurityAssessmentWorkflowRequest(**json.loads(examples["security-assessment"]))

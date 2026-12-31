@@ -5,21 +5,21 @@ documentation validation, not formal verification or revision-bound acceptance e
 
 ## Checked publication inputs
 
-- `index.html` SHA-256: `a2fd753e72e016fdbf5aacca07609db251d34f2b52c226c81118c7b43be0fcb0`
-- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `1a3ced737f9f46eb8456c73571fbbfad07c144603fc863aebfa41a834eef5ad5`
+- `index.html` SHA-256: `9fc1dcb5c6fb557e8e64da060a8798e7610303cf5680780b1b2ff7b41ec0e1c7`
+- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `ba5aa158877f006894e699e1d2c381a2f0199d0fc3d8ff06cf7595d4e2591806`
 - `command_inventory.json` SHA-256: `aa4653f2996c8eaa84e6771b0d0c0179bd302269aa5ecbcae70b4af2fc900877`
 - `mcp_capabilities.json` SHA-256: `8f79b2fb6f06db65fcd92e557049e15ffc9add9f78e5732d7bf4a22b3f0e6219`
-- Parsed HTML element IDs: 24
-- Same-page fragment links checked: 19
+- Parsed HTML element IDs: 26
+- Same-page fragment links checked: 21
 - Missing same-page targets: none
 - Duplicate element IDs: none
 - Linked publication files: `command_inventory.json`, `mcp_capabilities.json`,
   `VALIDATION.md`, `FORMALSPECGEN_USER_GUIDE.html`, and the archived `91c6790` guide
-- Operating-manual IDs: 208; local links and cross-page fragments checked
+- Operating-manual IDs: 209; local links and cross-page fragments checked
 - All 46 command-reference and index admission labels generated from the live inventory
 - Unexpected relative assets: none
 - Handwritten verification, analysis, refactoring, and traceability MCP payloads validated through application request models
-- Current landing-page CLI examples parsed against the real CLI: 20
+- Current landing-page CLI examples parsed against the real CLI: 25
 
 ## Scope limits
 
