@@ -20,7 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-GUIDE_SHA256 = "565c003e35d7feff8b22b0e5cdf1f4dd4c77f8f2b0fcc0031c2c851fddc50da1"
+GUIDE_SHA256 = "a02529bd1bb99519d7d11ca768080f23d3c94a802f7bfe7c8a277326defe2803"
 ARCHIVED_GUIDE_SHA256 = \
     "59a55b2d8479014d01c988c79100d2968397c8d49122bba167e993d920ceaf55"
 

@@ -1767,6 +1767,9 @@ async def _capabilities_observation() -> dict:
             raise RuntimeError("declared strict catalogue does not match MCP discovery")
         if results[0] != results[1]:
             raise RuntimeError("explicit null must resolve like an omitted name")
+        from pipeline.judge_profiles import registry_document
+        if results[0].get("judge_registry") != registry_document():
+            raise RuntimeError("judge discovery differs from the installed language-bound declarations")
         comparisons = []
         for (variant, arguments, expected_code), result in zip(cases, results):
             satisfied = expected_code is None
@@ -1794,7 +1797,8 @@ async def _capabilities_observation() -> dict:
             raise RuntimeError("capability discovery wrote workspace artifacts")
     observation = _observation(initialized, tools, schema, results, results[-1])
     observation.update(semantic_results=results, cli_comparisons=comparisons, workspace_unchanged=True,
-                       variants=sorted({case[0] for case in cases}), strict_catalogue_matches_discovery=True)
+                       variants=sorted({case[0] for case in cases}), strict_catalogue_matches_discovery=True,
+                       judge_registry_checked=True, judge_registry_sha256=results[0]["judge_registry"]["registry_sha256"])
     return observation
 
 
