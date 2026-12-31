@@ -2870,3 +2870,11 @@ Copyright 2026 Sheel Morjaria. Licensed under the Apache License 2.0; see [LICEN
 V2 requirements-to-candidate workflows are available through
 [resumable domain sessions](docs/DOMAIN_SESSIONS.md), followed by the existing
 `validate_domain` and authenticated human promotion handoff.
+
+### Connected candidate modelling
+
+Requirements Studio, finite decision tables and connected engineering reports share CLI/MCP services. Start with `formalspecgen requirements example --json -`, validate or lint a captured catalogue, then analyse an explicitly bounded rule table with `rules check` or generate unexecuted test specifications with `rules derive-tests`. Optional catalogue links bind exact captured bytes.
+
+`engineering report` connects named use cases, main and alternative scenarios, rule tests and declared database/V2 links. Design Studio adds use-case, activity and sequence views alongside class, ER and sequential state views. Models remain candidates; expectations are declarations; no test or verifier executes in these generation services. Every result remains `NO_PROOF`.
+
+See [Requirements Studio](docs/REQUIREMENTS_STUDIO.md), [Decision tables](docs/DECISION_TABLES.md) and the [connected modelling walkthrough](docs/CONNECTED_MODELLING.md). These admitted profiles await their own exact-revision CI qualification; the evidence-free parity baseline does not claim completion.

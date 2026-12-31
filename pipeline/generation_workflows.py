@@ -45,13 +45,15 @@ def finish_generation(payload, *, request, context, input_identity, workflow, in
                 "limitations.py", "limitations.json"))
     if workflow == "diagramming":
         modules = ("diagramming/models.py", "diagramming/views.py", "diagramming/plantuml.py",
-                   "diagramming/workflow.py", "diagramming/render.py", "domain_v2.py", "domain_v2_model.py",
+                   "diagramming/workflow.py", "diagramming/render.py", "diagramming/requirements.py", "requirements/models.py", "domain_v2.py", "domain_v2_model.py",
                    "db_model.py", "db_schema.py")
     if workflow == "requirements":
         modules = ("requirements/models.py", "requirements/example.py", "requirements/lint.py",
                    "requirements/workflow.py", "llm.py")
     if workflow == "rules":
         modules = ("rules/models.py", "rules/example.py", "rules/analysis.py", "rules/workflow.py", "requirements/models.py")
+    if workflow == "engineering":
+        modules = ("engineering_workflow.py", "requirements/models.py", "rules/models.py", "rules/analysis.py", "rules/workflow.py", "diagramming/models.py", "diagramming/views.py", "diagramming/requirements.py", "diagramming/plantuml.py", "db_model.py", "domain_v2.py")
     identity = {name: sha256((Path(__file__).parent / name).read_bytes())
                 for name in (*modules, "generation_workflows.py")}
     receipt = {"schema": "formalspecgen-generation-receipt-v1", "workflow": workflow,

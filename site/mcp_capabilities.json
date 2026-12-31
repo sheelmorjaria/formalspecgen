@@ -2,8 +2,8 @@
   "schema": "formalspecgen-guide-mcp-capabilities-v1",
   "admission_policy_version": "mcp-admission-v3",
   "scope": "Strict catalogue generated from the capability registry and Python handlers. Runtime MCP discovery is tested separately.",
-  "capability_count": 40,
-  "cli_capability_count": 24,
+  "capability_count": 41,
+  "cli_capability_count": 25,
   "mcp_only_capability_count": 16,
   "capabilities": [
     {
@@ -3628,6 +3628,13 @@
             "default": null,
             "annotation": "str | None",
             "keyword_only": false
+          },
+          {
+            "name": "use_case",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
           }
         ],
         "field_names": [
@@ -3638,7 +3645,8 @@
           "max_states",
           "max_edges",
           "publish",
-          "expected_input_sha256"
+          "expected_input_sha256",
+          "use_case"
         ]
       },
       "profiles": [
@@ -3899,6 +3907,96 @@
           "output_scope": "designated-new-artifacts",
           "evidence": "finite-analysis-no-proof",
           "profile_sha256": "a7d1a7e0e728115138c7fb56f8a7a617acf2705a524e6865d2cd1b700238e082"
+        }
+      ]
+    },
+    {
+      "name": "engineering_workflow",
+      "mcp_tool": "engineering_workflow",
+      "cli_command": "engineering",
+      "description": "Connected candidate tests, traceability and engineering reports.",
+      "isolation": "non-executing",
+      "catalogue": "cli-and-mcp",
+      "static_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "rules",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "database",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "domain",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "rules",
+          "database",
+          "domain",
+          "publish"
+        ]
+      },
+      "profiles": [
+        {
+          "name": "candidate-engineering-v1",
+          "modes": [
+            "report",
+            "tests",
+            "traceability"
+          ],
+          "languages": [
+            "engineering"
+          ],
+          "backends": [
+            "builtin-engineering"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "candidate-report-no-proof",
+          "required_effects": [
+            "workspace_read"
+          ],
+          "profile_sha256": "5a2325da011179c5d3258dfb00759afa7e691d746b34744b3c829c2a274e668f"
         }
       ]
     }

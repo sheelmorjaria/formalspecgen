@@ -151,6 +151,7 @@ def test_every_strict_capability_has_visible_invocation_profiles():
         "diagram_workflow",
         "requirements_workflow",
         "rules_workflow",
+        "engineering_workflow",
         "database_workflow", "generate_tests",
         "implement_code", "draft_canonical_contract", "inspect_evidence", "describe_capabilities", "verify_bisimulation", "security_exploit", "inspect_project", "inspect_contract",
         "verify_code", "inspect_code", "document_code", "assess_security", "validate_architecture", "validate_domain",

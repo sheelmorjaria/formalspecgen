@@ -511,6 +511,25 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
     return {**run(request, context), "mcp_admission": admission.summary()}
 
 
+def engineering_workflow(operation: str, source: str, rules: str | None = None,
+                         database: str | None = None, domain: str | None = None,
+                         publish: bool = False) -> dict[str, Any]:
+    """Connect captured candidate models without executing tests or granting review."""
+    from pipeline.engineering_workflow import EngineeringRequest, run
+    from pipeline.generation_workflows import failure
+    try:
+        request = EngineeringRequest(operation, source, rules, database, domain, publish)
+        admission = authorize_mcp_invocation("engineering_workflow", mode=operation, language="engineering",
+            backend="builtin-engineering", effects=request.required_effects())
+        if not admission.admitted:
+            return admission.rejection()
+        context = WorkflowContext.for_mcp(admission, request.required_effects(),
+            output_root=_designated_mcp_output_root() if publish else None)
+        return {**run(request, context), "mcp_admission": admission.summary()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return failure(exc)
+
+
 def rules_workflow(operation: str, source: str | None = None, catalogue: str | None = None,
                    max_cases: int = 4096, max_evaluations: int = 8000000,
                    max_tests: int = 256, publish: bool = False) -> dict[str, Any]:
@@ -554,12 +573,12 @@ def requirements_workflow(operation: str, source: str | None = None, provider: s
 
 def diagram_workflow(operation: str, source: str, view: str, element: str | None = None,
                      max_states: int = 64, max_edges: int = 256, publish: bool = False,
-                     expected_input_sha256: str | None = None) -> dict[str, Any]:
+                     expected_input_sha256: str | None = None, use_case: str | None = None) -> dict[str, Any]:
     """Generate or trace model-derived views; SVG requires isolated execution and publication."""
     from pipeline.diagramming.workflow import DiagramRequest, diagram_workflow as run
     from pipeline.generation_workflows import failure
     try:
-        request = DiagramRequest(operation, source, view, element, max_states, max_edges, publish, expected_input_sha256)
+        request = DiagramRequest(operation, source, view, element, max_states, max_edges, publish, expected_input_sha256, use_case)
         backend = "plantuml-svg" if operation == "render" else "builtin-diagram"
         admission = authorize_mcp_invocation("diagram_workflow", mode=operation, language="model",
             backend=backend, effects=request.required_effects())

@@ -21,7 +21,13 @@ def exercise(page, url):
         assert page.locator('#diagram svg').count()==1
     ready()
     observed=[]
-    for view in ('class','erd','state'):
+    for index,view in enumerate(('class','erd','state','usecase','activity','sequence')):
+        if index == 3:
+            # Isolate the candidate-catalogue pilot from the relational/V2 pilot,
+            # including Chromium's per-origin automatic-download quota.
+            context=page.context.browser.new_context(accept_downloads=True)
+            page=context.new_page();page.on('pageerror',lambda error:errors.append(str(error)))
+            page.set_default_timeout(60000);page.goto(url);ready()
         page.locator('#view').select_option(view)
         page.locator('#example').click()
         ready()
@@ -70,6 +76,6 @@ if __name__=='__main__':
                             *sorted((root/'pipeline/diagramming').glob('*.py')),
                             *sorted((root/'pipeline/design_web').glob('*.*'))]},
                     'claim':'NO_PROOF','scope':'local-preview-and-navigation-only','observed':observed},indent=2)+'\n')
-            print('Design Studio browser acceptance passed: class, ER, state, source navigation, export, stale-view clearing and database handoff')
+            print('Design Studio browser acceptance passed: class, ER, state, use case, activity, sequence, source navigation, export, stale-view clearing and database handoff')
         finally:
             browser.close();server.shutdown();thread.join(timeout=5)

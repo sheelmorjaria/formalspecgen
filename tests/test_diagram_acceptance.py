@@ -20,6 +20,8 @@ def test_real_diagram_cli_mcp_rendering(tmp_path):
     server=os.environ.get('FORMALSPECGEN_PROMOTION_ACCEPTANCE_SERVER',str(Path(__file__).resolve().parents[1]/'mcp_server.py'))
     workspace=tmp_path/'workspace';workspace.mkdir()
     (workspace/'model.json').write_text(json.dumps(db_model.example()))
+    from pipeline.requirements.example import example
+    (workspace/'requirements.json').write_text(example().model_dump_json())
     (workspace/'state.json').write_bytes((Path(__file__).resolve().parents[1]/'domains/v2/inventory.json').read_bytes())
     environment={k:v for k,v in os.environ.items() if k not in {'PYTHONPATH','PYTHONHOME'}}
     environment.update(FORMALSPECGEN_MCP_OUTPUT_ROOT='output',FORMALSPECGEN_MCP_STRICT_JAVA_ONLY='1')
@@ -47,12 +49,14 @@ def test_real_diagram_cli_mcp_rendering(tmp_path):
         async with stdio_client(StdioServerParameters(command=python,args=['-u',server],env=environment,cwd=str(workspace))) as (reader,writer):
             async with ClientSession(reader,writer) as session:
                 await session.initialize()
-                for view,source in [('class','model.json'),('erd','model.json'),('state','state.json')]:
+                for view,source in [('class','model.json'),('erd','model.json'),('state','state.json'),('usecase','requirements.json'),('activity','requirements.json'),('sequence','requirements.json')]:
                     request={'operation':'render','source':source,'view':view,'publish':True}
+                    selector=['--use-case','UC-RESERVE'] if view in ('activity','sequence') else []
+                    if selector:request['use_case']='UC-RESERVE'
                     remote=await session.call_tool('diagram_workflow',request)
                     assert not remote.isError,remote
                     value=json.loads(remote.content[0].text);check(value,'mcp',view)
-                    proc=subprocess.run([python,'-m','pipeline.cli','diagram','render',source,'--view',view,'--publish','--json','-'],
+                    proc=subprocess.run([python,'-m','pipeline.cli','diagram','render',source,'--view',view,*selector,'--publish','--json','-'],
                         cwd=workspace,env=environment,capture_output=True,text=True,timeout=90)
                     assert proc.returncode==0,proc.stdout+proc.stderr
                     local=json.loads(proc.stdout)['result'];check(local,'cli',view)

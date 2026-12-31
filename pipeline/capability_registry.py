@@ -1534,6 +1534,17 @@ _GENERIC_DATA.append({
         "output_scope": "designated-new-artifacts", "evidence": "finite-analysis-no-proof"},),
 })
 
+_GENERIC_DATA.append({
+    "name": "engineering_workflow", "description": "Connected candidate tests, traceability and engineering reports.",
+    "cli_command": "engineering", "mcp_tool": "engineering_workflow", "mcp_isolation": "non-executing",
+    "epistemic_boundary": "Declared associations and unexecuted test expectations; no semantic equivalence or proof.",
+    "mcp_profiles": ({"name": "candidate-engineering-v1", "modes": ("tests", "traceability", "report"),
+        "languages": ("engineering",), "backends": ("builtin-engineering",),
+        "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+        "required_effects": ("workspace_read",),
+        "output_scope": "designated-new-artifacts", "evidence": "candidate-report-no-proof"},),
+})
+
 CAPABILITIES: tuple[CapabilitySpec, ...] = tuple(
     _capability(item) for item in _GENERIC_DATA
 )

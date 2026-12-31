@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "ffaf148194744dcfe5408bec49690afb821d46910bd1332d719e7d2a9da21c0b",
+  "plan_sha256": "b06cb4eb7b7e12beda3b3e95e13f7883e8e3e15caf1fa3a391d3fc79ca26d8a1",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -78,6 +78,7 @@
         "document-code",
         "domain",
         "draft",
+        "engineering",
         "evidence",
         "generate-traceability-matrix",
         "implement",
@@ -123,6 +124,143 @@
     },
     "plugins": [],
     "commands": [
+      {
+        "command": "engineering",
+        "origin": "builtin",
+        "plugin_id": null,
+        "handler_id": "pipeline.cli:dispatch:engineering",
+        "human_only": false,
+        "mcp_exposed_intent": false,
+        "help": "candidate model tests, traceability and reports",
+        "description": null,
+        "arguments": [
+          {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "tests",
+              "traceability",
+              "report"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--rules"
+            ],
+            "dest": "rules",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--database"
+            ],
+            "dest": "database",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--domain"
+            ],
+            "dest": "domain",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          }
+        ]
+      },
       {
         "command": "rules",
         "origin": "builtin",
@@ -462,7 +600,10 @@
             "choices": [
               "class",
               "erd",
-              "state"
+              "state",
+              "usecase",
+              "activity",
+              "sequence"
             ],
             "nargs": null,
             "const": null,
@@ -486,6 +627,23 @@
             "type": null,
             "action": "store",
             "help": "captured input identity; required for trace",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--use-case"
+            ],
+            "dest": "use_case",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "exact use-case ID; required for activity/sequence",
             "hidden": false,
             "metavar": null
           },
@@ -5652,16 +5810,16 @@
         ]
       }
     ],
-    "command_count": 49,
-    "argument_declaration_count": 279,
-    "sha256": "832457510fb7a4d2dab6891051f775323f753379d54595c5919edb6626700894"
+    "command_count": 50,
+    "argument_declaration_count": 287,
+    "sha256": "ec4615f927dd3f3b3a4a2e5469fe7adba2887556e02c4b97d62ff67f50d4654f"
   },
   "metrics": {
-    "discovered_commands": 49,
-    "mapped_commands": 49,
-    "discovered_argument_declarations": 279,
-    "mapped_argument_declarations": 279,
-    "commands_with_admitted_profile": 23,
+    "discovered_commands": 50,
+    "mapped_commands": 50,
+    "discovered_argument_declarations": 287,
+    "mapped_argument_declarations": 287,
+    "commands_with_admitted_profile": 24,
     "complete_workflow_commands": 0
   },
   "command_mappings": [
@@ -8298,6 +8456,28 @@
         {
           "cli": {
             "flags": [
+              "--use-case"
+            ],
+            "dest": "use_case",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "exact use-case ID; required for activity/sequence",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "use_case",
+          "disposition": "direct",
+          "requirement": "Explicit bounded model selection."
+        },
+        {
+          "cli": {
+            "flags": [
               "--view"
             ],
             "dest": "view",
@@ -8307,7 +8487,10 @@
             "choices": [
               "class",
               "erd",
-              "state"
+              "state",
+              "usecase",
+              "activity",
+              "sequence"
             ],
             "nargs": null,
             "const": null,
@@ -8486,6 +8669,13 @@
             "default": null,
             "annotation": "str | None",
             "keyword_only": false
+          },
+          {
+            "name": "use_case",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
           }
         ],
         "field_names": [
@@ -8496,7 +8686,8 @@
           "max_states",
           "max_edges",
           "publish",
-          "expected_input_sha256"
+          "expected_input_sha256",
+          "use_case"
         ]
       },
       "workflow_completion": {
@@ -8510,6 +8701,7 @@
           "operation",
           "publish",
           "source",
+          "use_case",
           "view"
         ],
         "observed_mcp_fields": [
@@ -8520,6 +8712,7 @@
           "operation",
           "publish",
           "source",
+          "use_case",
           "view"
         ],
         "missing_mcp_fields": [],
@@ -10238,6 +10431,298 @@
           "mcp_input_schema_not_observed",
           "argument_mappings_not_verified",
           "completion_contract_missing"
+        ]
+      }
+    },
+    {
+      "cli_command": "engineering",
+      "target_mcp_tool": "engineering_workflow",
+      "workflow_kind": "direct",
+      "requirements": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim.",
+      "origin": "builtin",
+      "plugin_id": null,
+      "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--database"
+            ],
+            "dest": "database",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "database",
+          "disposition": "direct",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--domain"
+            ],
+            "dest": "domain",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "domain",
+          "disposition": "direct",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--rules"
+            ],
+            "dest": "rules",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "rules",
+          "disposition": "direct",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "tests",
+              "traceability",
+              "report"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        }
+      ],
+      "adapter": {
+        "status": "admitted",
+        "profiles": [
+          {
+            "name": "candidate-engineering-v1",
+            "modes": [
+              "report",
+              "tests",
+              "traceability"
+            ],
+            "languages": [
+              "engineering"
+            ],
+            "backends": [
+              "builtin-engineering"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "candidate-report-no-proof",
+            "required_effects": [
+              "workspace_read"
+            ]
+          }
+        ],
+        "compatibility_aliases": []
+      },
+      "mcp_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "rules",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "database",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "domain",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "rules",
+          "database",
+          "domain",
+          "publish"
+        ]
+      },
+      "workflow_completion": {
+        "status": "incomplete",
+        "complete": false,
+        "mapped_mcp_fields": [
+          "database",
+          "domain",
+          "operation",
+          "publish",
+          "rules",
+          "source"
+        ],
+        "observed_mcp_fields": [
+          "database",
+          "domain",
+          "operation",
+          "publish",
+          "rules",
+          "source"
+        ],
+        "missing_mcp_fields": [],
+        "unverified_argument_mappings": [],
+        "required_variants": [
+          "report",
+          "tests",
+          "traceability"
+        ],
+        "covered_variants": [],
+        "evidence_revision": null,
+        "acceptance_cases": [],
+        "transport_observation": null,
+        "blockers": [
+          "required_acceptance_cases_not_declared",
+          "runner_acceptance_evidence_missing",
+          "required_acceptance_cases_missing_or_unpassed",
+          "workflow_variants_incomplete"
         ]
       }
     },
@@ -18530,5 +19015,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "dd87a311c707e94203beef60a49196234f3b0a712fba5773e572287237b6d6e9"
+  "sha256": "f0fec0109c94779f5e807ec58ecefce4dc1558536b82d78986bcb12d61b000b1"
 }

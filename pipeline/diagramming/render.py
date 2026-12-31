@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Hash-pinned PlantUML inside the existing strict Linux execution boundary."""
 import os
+import json
 from pathlib import Path
 import re
 import shutil
@@ -94,7 +95,12 @@ def render(puml, captured_input, context, *, executor=None):
     try:
         svg = safe_svg(observation.output)
         aliases = re.findall(r" as (n_[a-f0-9]{64})(?: \{)?$", puml, re.M)
-        if any(identifier not in svg for identifier in aliases):
+        if re.search(r'^\(\*\) --> "', puml, re.M):
+            labels = re.findall(r'("(?:[^"\\]|\\.)*") as n_[a-f0-9]{64}', puml)
+            text = "".join(ET.fromstring(svg).itertext())
+            if not labels or any(json.loads(label) not in text for label in labels):
+                raise ValueError("SVG is missing generated activity labels")
+        elif any(identifier not in svg for identifier in aliases):
             raise ValueError("SVG is missing generated node identities")
         return svg, observation.as_dict()
     except (ValueError, ET.ParseError) as exc:
