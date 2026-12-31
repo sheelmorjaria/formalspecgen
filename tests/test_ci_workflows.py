@@ -90,17 +90,17 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
     jobs = data['jobs']
     cache_steps = [step for step in jobs['sandbox-acceptance']['steps']
                    if step.get('uses', '').startswith('actions/cache@')]
-    tlc = next(step for step in cache_steps if step['with']['path'] == 'tools/tla2tools.jar')
-    assert 'env.TLC_SHA256' in tlc['with']['key']
-    native = next(step for step in cache_steps if 'tools/prusti' in step['with']['path'])
-    assert all('env.' + name in native['with']['key'] for name in (
-        'PRUSTI_SHA256', 'KANI_SHA256', 'FRAMAC_SHA256'))
+    judges = next(step for step in cache_steps if step['with']['path'] == '${{ runner.temp }}/formalspecgen-judge-downloads')
+    assert "hashFiles('environments/judges.lock.json')" in judges['with']['key']
+    rust = next(step for step in cache_steps if 'formalspecgen-rustup' in step['with']['path'])
+    assert "hashFiles('environments/judges.lock.json')" in rust['with']['key']
     assert all('approval' not in step['with']['path'] and 'acceptance' not in step['with']['path']
                for step in cache_steps)
     check = next(step for step in jobs['sandbox-acceptance']['steps']
-                 if step.get('name') == 'Download and verify pinned TLC jar')
-    assert 'if [ ! -f "$TLC_JAR" ]' in check['run']
-    assert 'sha256sum --check --strict' in check['run']
+                 if step.get('name') == 'Install and verify locked judges')
+    assert 'scripts/install_judges.py' in check['run']
+    assert '--profile java --profile architecture --profile rust-bundles --profile frama-c' in check['run']
+    assert 'if' not in check  # Verification also runs on warm cache hits.
     for name, job in jobs.items():
         for step in job.get('steps', []):
             if step.get('uses', '').startswith('actions/setup-python@'):
@@ -108,9 +108,29 @@ def test_download_caches_bind_pinned_tool_identities_and_preserve_readonly_input
 
 
 def test_prusti_cold_download_uses_preserved_bytes_without_namespace_collision():
+    import json
+    spec = json.loads((ROOT / 'environments/judges.lock.json').read_text())['judges']['prusti']
+    assert 'formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/' in spec['url']
+    assert spec['sha256'] == '1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057'
     job = workflow('tests.yml')['jobs']['sandbox-acceptance']
-    assert 'formalspecgen-judge-artifacts/releases/download/prusti-2024-03-26-1504/' in job['env']['FSG_PRUSTI_ARCHIVE_URL']
-    assert job['env']['PRUSTI_SHA256'] == '1f504aa6b26169e8438c9e98624f800c20a6193a997df19768b28d8173b35057'
-    step = next(step for step in job['steps'] if step.get('name') == 'Download and verify pinned native verifier bundles')
-    assert '"$FSG_PRUSTI_ARCHIVE_URL"' in step['run']
+    assert not any(key in job['env'] for key in ('PRUSTI_VERSION', 'PRUSTI_SHA256', 'PRUSTI_ARCHIVE_URL'))
+    step = next(step for step in job['steps'] if step.get('name') == 'Install and verify locked judges')
+    assert '"prusti=$FSG_PRUSTI_ARCHIVE_URL"' in step['run']
     assert 'viperproject/prusti-dev/releases/download' not in step['run']
+
+
+def test_judge_installation_and_cache_cannot_dirty_the_qualification_checkout():
+    job = workflow('tests.yml')['jobs']['sandbox-acceptance']
+    paths = next(step for step in job['steps'] if step.get('name') == 'Configure runner-local verifier paths')['run']
+    assert 'FSG_JUDGE_PREFIX=$RUNNER_TEMP/formalspecgen-judges' in paths
+    assert '$GITHUB_WORKSPACE/tools/' not in paths
+    assert not any('github.workspace }}/tools/' in str(value) for value in job['env'].values())
+    steps = job['steps']
+    install = next(step for step in steps if step.get('name') == 'Install and verify locked judges')
+    assert '--prefix "$FSG_JUDGE_PREFIX" --cache "$RUNNER_TEMP/formalspecgen-judge-downloads"' in install['run']
+    check = next(step for step in steps if step.get('name') == 'Check committed checkout before qualification')
+    assert check['if'] == 'always()'
+    assert 'git status --short' in check['run'] and 'git status --porcelain' in check['run']
+    qualify = next(step for step in steps if step.get('name') == 'Qualify scoped V2 promotion observations')
+    assert steps.index(install) < steps.index(check) < steps.index(qualify)
+    assert 'git restore' not in check['run'] and 'git clean' not in check['run']
