@@ -2878,3 +2878,9 @@ Requirements Studio, finite decision tables and connected engineering reports sh
 `engineering report` connects named use cases, main and alternative scenarios, rule tests and declared database/V2 links. Design Studio adds use-case, activity and sequence views alongside class, ER and sequential state views. Models remain candidates; expectations are declarations; no test or verifier executes in these generation services. Every result remains `NO_PROOF`.
 
 See [Requirements Studio](docs/REQUIREMENTS_STUDIO.md), [Decision tables](docs/DECISION_TABLES.md) and the [connected modelling walkthrough](docs/CONNECTED_MODELLING.md). These admitted profiles await their own exact-revision CI qualification; the evidence-free parity baseline does not claim completion.
+
+### Language-aware judge registration
+
+`formalspecgen capabilities verify --json -` and MCP `describe_capabilities` now include a versioned `judge_registry`. It separates nine existing v1 routes from twenty proposed language profiles. Every proposed profile is registration-only, has a `NO_PROOF` ceiling and grants no execution permission. Existing Java, Rust, C and C++ verification and the native claim policy remain unchanged.
+
+The explicit language/backend/mode key prevents an ESBMC Python proposal from inheriting the existing C++ claim. Native Dafny, SPARK, Python, Go and database judges still require separate adapter, dependency, normalization, policy and CI qualification. See [judge profiles and migration boundaries](docs/JUDGE_PROFILES.md).

@@ -6,6 +6,7 @@ import hashlib
 import json
 
 from . import __version__
+from .judge_profiles import registry_document
 from .capability_registry import CAPABILITIES, mcp_capabilities
 from .mcp_policy import MCP_ADMISSION_POLICY_VERSION, canonical_profile_definition
 from .workflow_contracts import WorkflowContext
@@ -57,6 +58,7 @@ def discover_capabilities(request: CapabilityDiscoveryRequest, context: Workflow
         "code": None if satisfied else ("UNKNOWN_CAPABILITY" if not selected else "AMBIGUOUS_CAPABILITY"),
         "application_version": __version__, "policy_version": MCP_ADMISSION_POLICY_VERSION,
         "registry_sha256": hashlib.sha256(encoded).hexdigest(),
+        "judge_registry": registry_document(),
         "registry_count": len(entries), "capabilities": selected if satisfied else [],
         "scope": "installed-builtin-registry", "readiness": "NOT_ASSESSED",
         "workflow_completion": "NOT_ASSESSED", "invocation_authorized": False,

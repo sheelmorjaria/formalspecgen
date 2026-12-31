@@ -899,3 +899,44 @@ print('installed requirements, rules and engineering transport passed')
 '''
     result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=180)
     assert result.returncode==0,(result.stdout+result.stderr)[-8000:]
+
+
+def test_installed_language_bound_judge_discovery(installed_wheel):
+    """Read-only installed CLI/MCP discovery cannot qualify proposed languages."""
+    target,empty,environment=installed_wheel
+    script=r'''
+import asyncio,json,os,subprocess,sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+import pipeline.judge_profiles as registry
+from pipeline.profile_policy import decide_profile_result
+assert Path(registry.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve())
+assert Path(sys.modules['pipeline.profile_policy'].__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve())
+before=set(Path.cwd().iterdir())
+local=subprocess.run([sys.executable,'-m','pipeline.cli','capabilities','verify','--json','-'],capture_output=True,text=True,timeout=30)
+assert local.returncode==0,local.stderr
+local=json.loads(local.stdout)['result']
+async def run():
+ async with stdio_client(StdioServerParameters(command=sys.executable,args=['-u','-m','mcp_server'],env=os.environ.copy())) as (reader,writer):
+  async with ClientSession(reader,writer) as session:
+   await session.initialize()
+   response=await session.call_tool('describe_capabilities',{'name':'verify'})
+   assert not response.isError,response
+   remote=json.loads(response.content[0].text)
+   assert local=={k:v for k,v in remote.items() if k!='mcp_admission'}
+   assert remote['mcp_admission']['granted_effects']==[]
+   catalogue=remote['judge_registry'];assert catalogue==registry.registry_document()
+   assert catalogue['profile_count']==29 and not catalogue['candidate_policy_qualified']
+   for profile in catalogue['profiles']:
+    assert profile['readiness']=='NOT_ASSESSED' and not profile['invocation_authorized']
+    if profile['decision_policy_schema']==2:
+     assert profile['maximum_claim']=='NO_PROOF' and profile['implementation']=='NOT_IMPLEMENTED'
+     result=decide_profile_result({'status':'VERIFIED','exit_code':0,'obligations_complete':True},language=profile['language'],backend=profile['backend'],mode=profile['mode'])
+     assert result['claim']=='NO_PROOF' and not result['request_satisfied']
+asyncio.run(run())
+assert set(Path.cwd().iterdir())==before
+print('installed judge discovery and language binding passed')
+'''
+    result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=90)
+    assert result.returncode==0,(result.stdout+result.stderr)[-6000:]
