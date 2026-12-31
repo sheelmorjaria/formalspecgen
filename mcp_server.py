@@ -511,6 +511,28 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
     return {**run(request, context), "mcp_admission": admission.summary()}
 
 
+def requirements_workflow(operation: str, source: str | None = None, provider: str | None = None,
+                          model: str | None = None, publish: bool = False) -> dict[str, Any]:
+    """Validate candidate catalogues or explicitly request bounded provider extraction."""
+    from pipeline.requirements.workflow import RequirementsRequest, run
+    from pipeline.generation_workflows import failure
+    from pipeline.mcp_provider_policy import resolve_test_generation_model
+    try:
+        request = RequirementsRequest(operation, source, provider, model, publish)
+        backend = "provider-requirements" if operation == "extract" else "builtin-requirements"
+        admission = authorize_mcp_invocation("requirements_workflow", mode=operation, language="requirements",
+            backend=backend, provider=provider, effects=request.required_effects())
+        if not admission.admitted:
+            return admission.rejection()
+        if operation == "extract":
+            resolve_test_generation_model(provider, request.model)
+        context = WorkflowContext.for_mcp(admission, request.required_effects(),
+            output_root=_designated_mcp_output_root() if publish else None)
+        return {**run(request, context), "mcp_admission": admission.summary()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return failure(exc)
+
+
 def diagram_workflow(operation: str, source: str, view: str, element: str | None = None,
                      max_states: int = 64, max_edges: int = 256, publish: bool = False,
                      expected_input_sha256: str | None = None) -> dict[str, Any]:

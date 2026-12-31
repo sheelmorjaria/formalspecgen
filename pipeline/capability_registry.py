@@ -1508,6 +1508,22 @@ _GENERIC_DATA.append({
          "output_scope": "designated-new-artifacts", "evidence": "diagram-rendering-no-proof"},),
 })
 
+_GENERIC_DATA.append({
+    "name": "requirements_workflow", "description": "Candidate requirements, glossary and use cases; bounded optional extraction.",
+    "cli_command": "requirements", "mcp_tool": "requirements_workflow", "mcp_isolation": "non-executing",
+    "epistemic_boundary": "Candidates, exact spans and linguistic findings do not authenticate review or establish adequacy.",
+    "mcp_profiles": (
+        {"name": "requirements-catalogue-v1", "modes": ("example", "validate", "lint"),
+         "languages": ("requirements",), "backends": ("builtin-requirements",),
+         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "output_scope": "designated-new-artifacts", "evidence": "candidate-catalogue-no-proof"},
+        {"name": "requirements-extraction-v1", "modes": ("extract",),
+         "languages": ("requirements",), "backends": ("provider-requirements",),
+         "effects": ("workspace_read", "provider_access", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read", "provider_access"), "providers": ("openai", "ollama", "glm"),
+         "output_scope": "designated-new-artifacts", "evidence": "candidate-catalogue-no-proof"},),
+})
+
 CAPABILITIES: tuple[CapabilitySpec, ...] = tuple(
     _capability(item) for item in _GENERIC_DATA
 )
