@@ -334,3 +334,15 @@ def test_real_installer_keeps_a_committed_checkout_clean(tmp_path):
     assert not fixture.prefix.is_relative_to(checkout)
     assert (fixture.prefix / '.judge-installation.json').is_file()
     assert subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain']) == before == b''
+
+
+@pytest.mark.parametrize("filename", ["judges.lock.json", "judges.prusti-0.3.lock.json"])
+def test_tlc_preserves_qualified_bytes_using_immutable_mirror(filename):
+    lock = installer.load_lock(installer.DEFAULT_LOCK.with_name(filename))
+    tlc = lock["judges"]["tlc"]
+    assert tlc["sha256"] == "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8"
+    assert tlc["url"] == (
+        "https://github.com/sheelmorjaria/formalspecgen-judge-artifacts/"
+        "releases/download/tlc-52a6ba2d8259/tla2tools-52a6ba2d8259.jar")
+    assert tlc["source_revision"] == "52a6ba2d8259ab43c365cc525d4f36e4da2986c9"
+    assert tlc["upstream_url"] == "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"

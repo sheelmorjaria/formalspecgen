@@ -41,14 +41,16 @@
     },
     "tlc": {
       "version": "1.8.0",
-      "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+      "url": "https://github.com/sheelmorjaria/formalspecgen-judge-artifacts/releases/download/tlc-52a6ba2d8259/tla2tools-52a6ba2d8259.jar",
       "sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
       "format": "file",
       "destination": "tla2tools.jar",
       "required_files": [],
       "max_download_bytes": 10000000,
       "max_expanded_bytes": 10000000,
-      "upstream_digest_origin": "GitHub release asset digest"
+      "upstream_digest_origin": "GitHub release asset digest",
+      "upstream_url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+      "source_revision": "52a6ba2d8259ab43c365cc525d4f36e4da2986c9"
     },
     "prusti": {
       "version": "2026-11-27-1309",

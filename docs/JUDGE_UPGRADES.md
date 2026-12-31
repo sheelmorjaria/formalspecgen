@@ -126,3 +126,16 @@ profiles are not advertised as installed or qualified by this upgrade.
 Complete exact-commit CI and retain its artifacts before merging or deploying.
 Keep baseline artifacts available for comparison and rollback; never replace an
 immutable release or relabel local acceptance as trusted CI completion.
+
+## Preserved TLC download identity
+
+On 2026-12-31 upstream replaced `v1.8.0/tla2tools.jar` with different
+bytes at the same URL. The installer correctly rejected the replacement.
+The default and experimental-Prusti locks now use an immutable mirror of
+the previously qualified jar, keeping SHA-256
+`660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8`
+unchanged. Its embedded source revision is
+`52a6ba2d8259ab43c365cc525d4f36e4da2986c9`; the mirror includes that
+source archive and original license notices. The upstream release label
+`1.8.0` alone does not identify the executable bytes. This is an acquisition
+repair, not qualification of the replacement jar.
