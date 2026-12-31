@@ -97,3 +97,16 @@ def test_provider_permission_and_publication(catalogue,monkeypatch):
 @pytest.mark.parametrize('args',[('example','requirements.json',None),('extract','requirements.json',None),('lint','requirements.json','ollama'),('validate',None,None),('unknown',None,None)])
 def test_invalid_request_combinations(args):
     with pytest.raises(ValueError):RequirementsRequest(*args)
+
+
+def test_extraction_input_limits_and_malformed_envelopes(catalogue,monkeypatch):
+    from pipeline.requirements.workflow import extract
+    request=RequirementsRequest('extract','brief.txt','openai')
+    context=WorkflowContext.for_cli(request.required_effects())
+    monkeypatch.setattr(llm,'_chat_fn',lambda *a:pytest.fail('oversize input reached provider'))
+    for text in ('',' '*10,'x'*16001):
+        with pytest.raises(ValueError):extract(text,request,context)
+    with pytest.raises(ValueError):parse({'schema':'formalspecgen-generation-result-v1','result':None})
+    with pytest.raises(ValueError):RequirementsRequest('extract','brief.txt','openai',' ')
+    value=example().model_dump(mode='json');value['assumptions']=['\0invalid']
+    with pytest.raises(ValueError):Catalogue.model_validate(value)

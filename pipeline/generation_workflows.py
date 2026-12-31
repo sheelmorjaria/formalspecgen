@@ -24,9 +24,9 @@ def sha256(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def capture_source(source: str, context: WorkflowContext):
+def capture_source(source: str, context: WorkflowContext, budget: CaptureBudget | None = None):
     path, relative = input_path(source, context)
-    budget = CaptureBudget(min(MAX_INPUT, context.resource_budget.get("max_input_bytes", MAX_INPUT)), 1)
+    budget = budget if budget is not None else CaptureBudget(min(MAX_INPUT, context.resource_budget.get("max_input_bytes", MAX_INPUT)), 1)
     with input_directory(relative, context) as directory:
         content = capture(path.name, directory, context, budget)
     return content, {"path": relative.as_posix(), "sha256": sha256(content), "size": len(content)}
@@ -45,11 +45,15 @@ def finish_generation(payload, *, request, context, input_identity, workflow, in
                 "limitations.py", "limitations.json"))
     if workflow == "diagramming":
         modules = ("diagramming/models.py", "diagramming/views.py", "diagramming/plantuml.py",
-                   "diagramming/workflow.py", "diagramming/render.py", "domain_v2.py", "domain_v2_model.py",
+                   "diagramming/workflow.py", "diagramming/render.py", "diagramming/requirements.py", "requirements/models.py", "domain_v2.py", "domain_v2_model.py",
                    "db_model.py", "db_schema.py")
     if workflow == "requirements":
         modules = ("requirements/models.py", "requirements/example.py", "requirements/lint.py",
                    "requirements/workflow.py", "llm.py")
+    if workflow == "rules":
+        modules = ("rules/models.py", "rules/example.py", "rules/analysis.py", "rules/workflow.py", "requirements/models.py")
+    if workflow == "engineering":
+        modules = ("engineering_workflow.py", "requirements/models.py", "rules/models.py", "rules/analysis.py", "rules/workflow.py", "diagramming/models.py", "diagramming/views.py", "diagramming/requirements.py", "diagramming/plantuml.py", "db_model.py", "domain_v2.py")
     identity = {name: sha256((Path(__file__).parent / name).read_bytes())
                 for name in (*modules, "generation_workflows.py")}
     receipt = {"schema": "formalspecgen-generation-receipt-v1", "workflow": workflow,

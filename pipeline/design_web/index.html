@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FormalSpecGen Design Studio</title><link rel="stylesheet" href="/design.css"></head>
-<body><header><h1>Design Studio</h1><p>Traceable views of relational and sequential behavioural models</p>
+<body><header><h1>Design Studio</h1><p>Traceable views of relational and sequential behavioural models and candidate use cases</p>
 <a id="database" href="/database">Open Database Studio</a></header>
 <main><p class="notice">Model-derived preview · NO_PROOF · Review not authenticated · Formal validation not performed</p>
-<div class="toolbar"><label>View <select id="view"><option value="class">Class</option><option value="erd">ER diagram</option><option value="state">Sequential V2 state transitions</option></select></label>
+<div class="toolbar"><label>View <select id="view"><option value="class">Class</option><option value="erd">ER diagram</option><option value="state">Sequential V2 state transitions</option><option value="usecase">Use cases</option><option value="activity">Activity</option><option value="sequence">Sequence</option></select></label><label>Use-case ID <input id="use-case" value="UC-RESERVE" maxlength="67"></label>
 <button id="example">Load example</button><label class="file">Open JSON <input id="file" type="file" accept=".json,application/json"></label><button id="generate">Generate view</button></div>
 <p id="error" role="alert" hidden></p><p id="status" role="status"></p>
 <div class="layout"><section><h2>Input model</h2><textarea id="source" aria-label="JSON model" spellcheck="false"></textarea>

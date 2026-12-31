@@ -70,11 +70,15 @@ def relational(document, view, identity):
     return graph, associations
 
 
-def state_machine(document, identity, max_states, max_edges):
+def domain_model(document):
     from pipeline.domain_v2_promotion import ReviewedDomainSpecV2
     promoted_fields = set(ReviewedDomainSpecV2.model_fields) - set(DomainSpecV2.model_fields)
     schema = ReviewedDomainSpecV2 if isinstance(document, dict) and promoted_fields.intersection(document) else DomainSpecV2
-    spec = schema.model_validate(document)  # Shape only: promotion metadata is not authenticated here.
+    return schema.model_validate(document)  # Shape only: promotion metadata is not authenticated here.
+
+
+def state_machine(document, identity, max_states, max_edges):
+    spec = domain_model(document)
     if (spec.actors != 1 or spec.concurrency is not None or spec.execution_model is not None
             or any(op.return_type != "void" or op.failure_semantics != "unavailable" for op in spec.operations)):
         raise ValueError("state diagrams support sequential single-actor void/unavailable V2 models only")
@@ -120,8 +124,11 @@ def state_machine(document, identity, max_states, max_edges):
                    nodes=tuple(states.values()), edges=tuple(edges)), []
 
 
-def extract(document, view, identity, max_states=64, max_edges=256):
+def extract(document, view, identity, max_states=64, max_edges=256, use_case=None):
     bounded_document(document)
+    if view in ("usecase", "activity", "sequence"):
+        from .requirements import requirements_view
+        return requirements_view(document, view, identity, use_case)
     return (state_machine(document, identity, max_states, max_edges) if view == "state"
             else relational(document, view, identity))
 

@@ -25,12 +25,14 @@ class Node(StrictRecord):
     id: str = Field(pattern=r"^n_[a-f0-9]{64}$")
     label: str = Field(min_length=1, max_length=512)
     attributes: tuple[Attribute, ...] = Field(default=(), max_length=16)
+    kind: Literal["model", "actor", "usecase", "activity", "start", "end"] = "model"
     initial: bool = Field(default=False, strict=True)
     source_refs: tuple[SourceRef, ...] = Field(min_length=1, max_length=32)
 
 
 class Edge(StrictRecord):
     id: str = Field(pattern=r"^e_[a-f0-9]{64}$")
+    scenario: str | None = Field(default=None, max_length=512)
     source: str
     target: str
     label: str = Field(min_length=1, max_length=512)
@@ -39,7 +41,7 @@ class Edge(StrictRecord):
 
 class Diagram(StrictRecord):
     schema_version: Literal["formalspecgen-diagram-v1"] = "formalspecgen-diagram-v1"
-    view: Literal["class", "erd", "state"]
+    view: Literal["class", "erd", "state", "usecase", "activity", "sequence"]
     title: str = Field(min_length=1, max_length=512)
     input_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     origin: Literal["MODEL_DERIVED"] = "MODEL_DERIVED"

@@ -273,7 +273,7 @@ def test_local_server_reuses_session_authentication_without_provider(inputs,monk
     finally:server.server_close()
     for view in ('class','erd','state'):
         assert design_studio.example(view)
-    with pytest.raises(ValueError):design_studio.example('sequence')
+    with pytest.raises(ValueError):design_studio.example('unsupported')
 
 
 def test_model_schema_rejects_invalid_initial_flags(inputs):

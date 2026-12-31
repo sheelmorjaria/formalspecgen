@@ -1286,13 +1286,20 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
     from .generation_workflows import failure
     from .workflow_contracts import WorkflowContext
     try:
-        if args.command == "requirements":
+        if args.command == "engineering":
+            from .engineering_workflow import EngineeringRequest, run
+            request = EngineeringRequest(args.operation, args.source, args.rules, args.database, args.domain, args.publish)
+        elif args.command == "rules":
+            from .rules.workflow import RulesRequest, run
+            request = RulesRequest(args.operation, args.source, args.catalogue, args.max_cases,
+                                   args.max_evaluations, args.max_tests, args.publish)
+        elif args.command == "requirements":
             from .requirements.workflow import RequirementsRequest, run
             request = RequirementsRequest(args.operation, args.source, args.provider, args.model, args.publish)
         elif args.command == "diagram":
             from .diagramming.workflow import DiagramRequest, diagram_workflow as run
             request = DiagramRequest(args.operation, args.source, args.view, args.element,
-                                     args.max_states, args.max_edges, args.publish, args.expected_input_sha256)
+                                     args.max_states, args.max_edges, args.publish, args.expected_input_sha256, args.use_case)
         elif args.command == "db":
             from .database_workflow import DatabaseRequest, database_workflow as run
             request = DatabaseRequest(args.operation, args.source, args.publish)
@@ -2535,6 +2542,25 @@ def build_parser(
     )
     common.add_argument("--model")
 
+    engineering = sub.add_parser("engineering", help="candidate model tests, traceability and reports")
+    engineering.add_argument("operation", choices=["tests", "traceability", "report"])
+    engineering.add_argument("source")
+    engineering.add_argument("--rules")
+    engineering.add_argument("--database")
+    engineering.add_argument("--domain")
+    engineering.add_argument("--publish", action="store_true")
+    engineering.add_argument("--json", nargs="?", const="-", choices=["-"])
+
+    rules = sub.add_parser("rules", help="finite decision-table analysis and test plans")
+    rules.add_argument("operation", choices=["example", "check", "derive-tests"])
+    rules.add_argument("source", nargs="?")
+    rules.add_argument("--catalogue")
+    rules.add_argument("--max-cases", type=int, default=4096)
+    rules.add_argument("--max-evaluations", type=int, default=8000000)
+    rules.add_argument("--max-tests", type=int, default=256)
+    rules.add_argument("--publish", action="store_true")
+    rules.add_argument("--json", nargs="?", const="-", choices=["-"])
+
     requirements = sub.add_parser("requirements", help="candidate requirements, glossary and use cases")
     requirements.add_argument("operation", choices=["example", "validate", "lint", "extract"])
     requirements.add_argument("source", nargs="?", help="catalogue JSON, or UTF-8 brief for extraction")
@@ -2546,8 +2572,9 @@ def build_parser(
     diagram = sub.add_parser("diagram", help="bounded model views, source tracing and isolated SVG export")
     diagram.add_argument("operation", choices=["generate", "validate", "trace", "render"])
     diagram.add_argument("source", help="relational or V2 JSON inside the workspace; no raw PlantUML")
-    diagram.add_argument("--view", choices=["class", "erd", "state"], required=True)
+    diagram.add_argument("--view", choices=["class", "erd", "state", "usecase", "activity", "sequence"], required=True)
     diagram.add_argument("--expected-input-sha256", help="captured input identity; required for trace")
+    diagram.add_argument("--use-case", help="exact use-case ID; required for activity/sequence")
     diagram.add_argument("--element", help="trace only: exact diagram element identifier")
     diagram.add_argument("--max-states", type=int, default=64)
     diagram.add_argument("--max-edges", type=int, default=256)
@@ -3290,7 +3317,7 @@ def dispatch(
 def _dispatch(
     args: argparse.Namespace, ui: TerminalUI, store: SessionStore, state: dict[str, Any]
 ) -> int:
-    if args.command in {"db", "test", "diagram", "requirements"}:
+    if args.command in {"db", "test", "diagram", "requirements", "rules", "engineering"}:
         return command_generation(args, ui)
     if args.command == "contract":
         return command_contract(args, ui)

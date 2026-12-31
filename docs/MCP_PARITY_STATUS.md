@@ -5,10 +5,10 @@ Do not edit it by hand.
 
 ## Inventory
 
-- Commands mapped: 48 / 48
-- Argument declarations mapped: 271 / 271
-- Commands with at least one admitted invocation profile: 22 / 48
-- Complete command workflows: 0 / 48
+- Commands mapped: 50 / 50
+- Argument declarations mapped: 287 / 287
+- Commands with at least one admitted invocation profile: 24 / 50
+- Complete command workflows: 0 / 50
 - Inventory drift: none
 - Full workflow parity: in progress
 
@@ -26,12 +26,13 @@ Do not edit it by hand.
 | `correct-behavior` | `correct_behavior` | `direct_or_task_with_approval` | `adapter_present_not_admitted` | `incomplete` | 12 |
 | `db` | `database_workflow` | `direct` | `admitted` | `incomplete` | 4 |
 | `design-system` | `design_system` | `resumable` | `adapter_missing` | `incomplete` | 8 |
-| `diagram` | `diagram_workflow` | `direct` | `admitted` | `incomplete` | 9 |
+| `diagram` | `diagram_workflow` | `direct` | `admitted` | `incomplete` | 10 |
 | `discover-algorithms` | `discover_algorithms` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 7 |
 | `doctor` | `doctor_environment` | `direct` | `adapter_present_not_admitted` | `incomplete` | 4 |
 | `document-code` | `document_code` | `direct_or_task` | `admitted` | `incomplete` | 7 |
 | `domain` | `elicit_domain` | `resumable` | `session_adapter_v2_partial` | `incomplete` | 8 |
 | `draft` | `draft_contract` | `resumable` | `reviewed_java_profile_partial` | `incomplete` | 16 |
+| `engineering` | `engineering_workflow` | `direct` | `admitted` | `incomplete` | 7 |
 | `evidence` | `inspect_evidence` | `direct` | `admitted` | `incomplete` | 7 |
 | `generate-traceability-matrix` | `generate_traceability_matrix` | `direct` | `admitted` | `incomplete` | 5 |
 | `implement` | `implement_code` | `direct_or_task` | `reviewed_java_profile_partial` | `incomplete` | 23 |
@@ -45,6 +46,7 @@ Do not edit it by hand.
 | `remediate` | `remediate_code` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 6 |
 | `requirements` | `requirements_workflow` | `direct` | `admitted` | `incomplete` | 6 |
 | `reverify` | `reverify_composition` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 4 |
+| `rules` | `rules_workflow` | `direct` | `admitted` | `incomplete` | 8 |
 | `run` | `get_agent_run` | `direct` | `admitted` | `incomplete` | 3 |
 | `security-exploit` | `security_exploit` | `direct` | `admitted` | `incomplete` | 4 |
 | `security-inspect` | `security_inspect` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 2 |

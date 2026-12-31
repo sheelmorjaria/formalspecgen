@@ -21,10 +21,17 @@ class DiagramRequest:
     publish: bool = False
     expected_input_sha256: str | None = None
 
+    use_case: str | None = None
+
     def __post_init__(self):
         check_path(self.source)
-        if self.operation not in ("generate", "validate", "trace", "render") or self.view not in ("class", "erd", "state"):
+        if self.operation not in ("generate", "validate", "trace", "render") or self.view not in ("class", "erd", "state", "usecase", "activity", "sequence"):
             raise ValueError("unsupported diagram operation or view")
+        if self.view in ("activity", "sequence"):
+            if not isinstance(self.use_case, str) or not re.fullmatch(r"UC-[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", self.use_case):
+                raise ValueError("activity and sequence require an exact use_case identifier")
+        elif self.use_case is not None:
+            raise ValueError("use_case applies only to activity and sequence")
         if self.expected_input_sha256 is not None and (not isinstance(self.expected_input_sha256, str)
                 or not re.fullmatch(r"[a-f0-9]{64}", self.expected_input_sha256)):
             raise ValueError("expected_input_sha256 must be a SHA-256 digest")
@@ -59,7 +66,7 @@ def diagram_workflow(request, context, *, executor=None):
     if request.expected_input_sha256 is not None and identity["sha256"] != request.expected_input_sha256:
         raise ValueError("captured diagram source changed; regenerate the view")
     document = db_model.decode(content)
-    graph, associations = extract(document, request.view, identity["sha256"], request.max_states, request.max_edges)
+    graph, associations = extract(document, request.view, identity["sha256"], request.max_states, request.max_edges, request.use_case)
     puml = generate(graph)
     payload = {"diagram": graph.model_dump(mode="json"), "plantuml": puml,
                "requirement_associations": associations, "claim": "NO_PROOF",

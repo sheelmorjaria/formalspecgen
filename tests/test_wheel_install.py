@@ -829,3 +829,73 @@ print('installed diagram interfaces passed')
 '''
     result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=120)
     assert result.returncode==0,(result.stdout+result.stderr)[-6000:]
+
+
+def test_installed_requirements_rules_engineering_transport(installed_wheel):
+    """Real installed MCP transport preserves three packages and connected views."""
+    target,empty,environment=installed_wheel
+    script=r'''
+import asyncio,json,os,subprocess,sys,threading
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+from pipeline.requirements.example import example
+import pipeline.requirements.workflow,pipeline.rules.workflow,pipeline.engineering_workflow
+for module in (pipeline.requirements.workflow,pipeline.rules.workflow,pipeline.engineering_workflow):
+ assert Path(module.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve())
+class Handler(BaseHTTPRequestHandler):
+ def do_POST(self):
+  request=json.loads(self.rfile.read(int(self.headers['Content-Length'])));assert request['model']=='fixture'
+  text=request['messages'][-1]['content'];value=example().model_dump(mode='json')
+  for r in value['requirements']:r['source_refs']=[{'document_id':'DOC-INPUT','start':0,'end':len(text),'quote':text}]
+  body=json.dumps({'choices':[{'message':{'content':json.dumps(value)},'finish_reason':'stop'}],'model':'fixture','usage':{}}).encode()
+  self.send_response(200);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+env=dict(os.environ,OPENAI_BASE_URL=f'http://127.0.0.1:{server.server_port}/v1',OPENAI_MODEL='fixture',OPENAI_API_KEY='local',FORMALSPECGEN_MCP_STRICT_JAVA_ONLY='1')
+Path('studio-brief.txt').write_text('Reserve available inventory.')
+def local(argv):
+ p=subprocess.run([sys.executable,'-m','pipeline.cli',*argv,'--json','-'],env=env,capture_output=True,text=True,timeout=30)
+ assert p.returncode==0,p.stderr+p.stdout
+ return json.loads(p.stdout)['result']
+async def run():
+ async with stdio_client(StdioServerParameters(command=sys.executable,args=['-u','-m','mcp_server'],env=env)) as (reader,writer):
+  async with ClientSession(reader,writer) as session:
+   await session.initialize();names={t.name for t in (await session.list_tools()).tools}
+   assert {'requirements_workflow','rules_workflow','engineering_workflow'}<=names
+   async def call(name,args,argv=None):
+    response=await session.call_tool(name,args);assert not response.isError,response
+    remote=json.loads(response.content[0].text);assert remote['claim']=='NO_PROOF'
+    if argv:
+     assert remote['request_satisfied'],remote
+     assert local(argv)=={k:v for k,v in remote.items() if k!='mcp_admission'}
+    return remote
+   example_result=await call('requirements_workflow',{'operation':'example'},['requirements','example'])
+   Path('studio-requirements.json').write_text(json.dumps(example_result['result']['catalogue']))
+   for operation in ['validate','lint']:
+    await call('requirements_workflow',{'operation':operation,'source':'studio-requirements.json'},['requirements',operation,'studio-requirements.json'])
+   extracted=await call('requirements_workflow',{'operation':'extract','source':'studio-brief.txt','provider':'openai'},['requirements','extract','studio-brief.txt','--provider','openai'])
+   assert all(r['origin']=='AI_PROPOSED' for r in extracted['result']['catalogue']['requirements'])
+   table=await call('rules_workflow',{'operation':'example','catalogue':'studio-requirements.json'},['rules','example','--catalogue','studio-requirements.json'])
+   Path('studio-rules.json').write_text(json.dumps(table['result']['table']))
+   for operation in ['check','derive-tests']:
+    await call('rules_workflow',{'operation':operation,'source':'studio-rules.json','catalogue':'studio-requirements.json'},['rules',operation,'studio-rules.json','--catalogue','studio-requirements.json'])
+   for operation in ['tests','traceability','report']:
+    result=await call('engineering_workflow',{'operation':operation,'source':'studio-requirements.json','rules':'studio-rules.json'},['engineering',operation,'studio-requirements.json','--rules','studio-rules.json'])
+    assert not result['result']['tests_executed']
+   for view in ['usecase','activity','sequence']:
+    args={'operation':'generate','source':'studio-requirements.json','view':view};argv=['diagram','generate','studio-requirements.json','--view',view]
+    if view!='usecase':args['use_case']='UC-RESERVE';argv+=['--use-case','UC-RESERVE']
+    await call('diagram_workflow',args,argv)
+   assert not (await call('rules_workflow',{'operation':'check','source':'studio-rules.json','catalogue':'studio-requirements.json','max_cases':1}))['request_satisfied']
+   published=await call('engineering_workflow',{'operation':'report','source':'studio-requirements.json','publish':True})
+   assert published['publication']['status']=='COMMITTED'
+   for name in ['requirements_workflow','rules_workflow','engineering_workflow']:
+    assert not (await call(name,{'operation':'validate' if name=='requirements_workflow' else 'check' if name=='rules_workflow' else 'report','source':'../outside.json'}))['request_satisfied']
+try:asyncio.run(run())
+finally:server.shutdown();server.server_close();thread.join(timeout=5)
+print('installed requirements, rules and engineering transport passed')
+'''
+    result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=180)
+    assert result.returncode==0,(result.stdout+result.stderr)[-8000:]

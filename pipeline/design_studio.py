@@ -17,24 +17,27 @@ WEB = Path(__file__).with_name("design_web")
 def example(view="class"):
     if view == "state":
         return config.resource_path("domains", "v2", "inventory.json").read_text()
+    if view in {"usecase", "activity", "sequence"}:
+        from .requirements.example import example as catalogue_example
+        return catalogue_example().model_dump_json(indent=2)
     if view not in {"class", "erd"}:
         raise ValueError("unsupported diagram view")
     import json
     return json.dumps(db_model.example(), indent=2)
 
 
-def preview(source_text, view):
-    if not isinstance(source_text, str) or view not in {"class", "erd", "state"}:
+def preview(source_text, view, use_case=None):
+    if not isinstance(source_text, str) or view not in {"class", "erd", "state", "usecase", "activity", "sequence"}:
         raise ValueError("expected bounded JSON source and a supported view")
     document = db_model.decode(source_text)
-    graph, associations = extract(document, view, sha256(source_text.encode()))
+    graph, associations = extract(document, view, sha256(source_text.encode()), use_case=use_case)
     return {"diagram": graph.model_dump(mode="json"), "plantuml": generate(graph),
             "requirement_associations": associations, "claim": "NO_PROOF",
             "preview_only": True, "durable_publication": False}
 
 
-def trace_element(source_text, view, element):
-    data = preview(source_text, view)
+def trace_element(source_text, view, element, use_case=None):
+    data = preview(source_text, view, use_case)
     from .diagramming.models import Diagram
     return trace(Diagram.model_validate(data["diagram"]), element, db_model.decode(source_text))
 
