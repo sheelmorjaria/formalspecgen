@@ -53,6 +53,24 @@ preserves revision `91c6790`. The current manual adds live interface guidance; t
 generated [MCP parity status](docs/MCP_PARITY_STATUS.md) distinguishes admission
 from revision-bound workflow qualification.
 
+### Design Studio: traceable model views
+
+[Design Studio](docs/DESIGN_STUDIO.md) adds class and ER views of relational
+models and state-transition views of supported sequential V2 domains. Stable
+element IDs link diagrams to exact captured model values. Requirement links are
+caller-declared; diagrams do not authenticate review or establish formal proof.
+
+```bash
+formalspecgen diagram generate model.json --view erd --publish --json -
+formalspecgen diagram generate domains/v2/inventory.json --view state --json -
+formalspecgen-design serve --install-assets
+```
+
+MCP `diagram_workflow` shares typed generation, structural validation, tracing
+and separately authorized isolated SVG rendering. The browser workbench provides
+local previews and a Database Studio handoff. Rendering remains `NO_PROOF`;
+provider generation, semantic editing and additional diagram types are outside M1.
+
 ### Persistence modelling with Database Studio
 
 [Database Studio](docs/DATABASE_STUDIO.md) adds a relational workflow alongside

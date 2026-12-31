@@ -86,9 +86,9 @@ def assets(install=False):
     return files
 
 
-def make_server(port=0, provider=None, install=False):
-    files = assets(install)
-    actions = operations(provider)
+def make_server(port=0, provider=None, install=False, *, asset_files=None, action_table=None):
+    files = assets(install) if asset_files is None else asset_files
+    actions = operations(provider) if action_table is None else action_table
     token = secrets.token_urlsafe(32)
     mime = {".js": "text/javascript", ".css": "text/css", ".html": "text/html",
             ".wasm": "application/wasm", ".data": "application/octet-stream"}

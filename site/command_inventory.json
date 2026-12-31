@@ -3,9 +3,9 @@
   "application_version": "14.0.0",
   "plan_baseline_revision": "91c6790",
   "scope": "Generated live CLI inventory and static admission view; revision-bound completion requires CI acceptance evidence.",
-  "command_count": 46,
-  "argument_declaration_count": 256,
-  "commands_with_admitted_profile": 20,
+  "command_count": 47,
+  "argument_declaration_count": 265,
+  "commands_with_admitted_profile": 21,
   "commands_complete_without_ci_evidence": 0,
   "inventory_complete": true,
   "commands": [
@@ -1362,6 +1362,224 @@
           "mcp_field": "requirement",
           "disposition": "typed_parameter",
           "requirement": "Preserve type, default resolution, choices, requiredness and interactions; resolve permitted semantics in the shared service."
+        }
+      ]
+    },
+    {
+      "cli_command": "diagram",
+      "mcp_tool": "diagram_workflow",
+      "workflow_kind": "direct",
+      "admission_status": "admitted",
+      "completion_status": "incomplete",
+      "argument_declarations": [
+        {
+          "cli": {
+            "flags": [
+              "--element"
+            ],
+            "dest": "element",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "trace only: exact diagram element identifier",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "element",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "dest": "expected_input_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "captured input identity; required for trace",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_input_sha256",
+          "disposition": "direct",
+          "requirement": "Bind tracing to the exact captured source version; reject stale selection."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-edges"
+            ],
+            "dest": "max_edges",
+            "positional": false,
+            "required": false,
+            "default": 256,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_edges",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-states"
+            ],
+            "dest": "max_states",
+            "positional": false,
+            "required": false,
+            "default": 64,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_states",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "immutable output; required for render",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--view"
+            ],
+            "dest": "view",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "class",
+              "erd",
+              "state"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "view",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "generate",
+              "validate",
+              "trace",
+              "render"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "relational or V2 JSON inside the workspace; no raw PlantUML",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
         }
       ]
     },
@@ -6227,7 +6445,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "e06819b2715331df91faa58a37b86bcda7a6434c1aa2356c52f1b0736e5a2766",
+    "inventory_sha256": "8e232b46ad948e9939c0fbc17def1081fff06742cb7212cffe377ad9819b9077",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }

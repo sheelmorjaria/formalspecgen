@@ -5,10 +5,10 @@ Do not edit it by hand.
 
 ## Inventory
 
-- Commands mapped: 46 / 46
-- Argument declarations mapped: 256 / 256
-- Commands with at least one admitted invocation profile: 20 / 46
-- Complete command workflows: 0 / 46
+- Commands mapped: 47 / 47
+- Argument declarations mapped: 265 / 265
+- Commands with at least one admitted invocation profile: 21 / 47
+- Complete command workflows: 0 / 47
 - Inventory drift: none
 - Full workflow parity: in progress
 
@@ -26,6 +26,7 @@ Do not edit it by hand.
 | `correct-behavior` | `correct_behavior` | `direct_or_task_with_approval` | `adapter_present_not_admitted` | `incomplete` | 12 |
 | `db` | `database_workflow` | `direct` | `admitted` | `incomplete` | 4 |
 | `design-system` | `design_system` | `resumable` | `adapter_missing` | `incomplete` | 8 |
+| `diagram` | `diagram_workflow` | `direct` | `admitted` | `incomplete` | 9 |
 | `discover-algorithms` | `discover_algorithms` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 7 |
 | `doctor` | `doctor_environment` | `direct` | `adapter_present_not_admitted` | `incomplete` | 4 |
 | `document-code` | `document_code` | `direct_or_task` | `admitted` | `incomplete` | 7 |

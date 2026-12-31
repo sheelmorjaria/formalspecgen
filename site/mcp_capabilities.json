@@ -2,8 +2,8 @@
   "schema": "formalspecgen-guide-mcp-capabilities-v1",
   "admission_policy_version": "mcp-admission-v3",
   "scope": "Strict catalogue generated from the capability registry and Python handlers. Runtime MCP discovery is tested separately.",
-  "capability_count": 37,
-  "cli_capability_count": 21,
+  "capability_count": 38,
+  "cli_capability_count": 22,
   "mcp_only_capability_count": 16,
   "capabilities": [
     {
@@ -3561,6 +3561,140 @@
             "workspace_read"
           ],
           "profile_sha256": "ca158180f468875aa57a1f5ce83f61291975eb64ce9f82ef5934dab84ce73945"
+        }
+      ]
+    },
+    {
+      "name": "diagram_workflow",
+      "mcp_tool": "diagram_workflow",
+      "cli_command": "diagram",
+      "description": "Bounded Design Studio views and isolated local SVG rendering.",
+      "isolation": "strict-execution",
+      "catalogue": "cli-and-mcp",
+      "static_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "view",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "element",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "max_states",
+            "required": false,
+            "default": 64,
+            "annotation": "int",
+            "keyword_only": false
+          },
+          {
+            "name": "max_edges",
+            "required": false,
+            "default": 256,
+            "annotation": "int",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_input_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "view",
+          "element",
+          "max_states",
+          "max_edges",
+          "publish",
+          "expected_input_sha256"
+        ]
+      },
+      "profiles": [
+        {
+          "name": "diagram-model-views-v1",
+          "modes": [
+            "generate",
+            "trace",
+            "validate"
+          ],
+          "languages": [
+            "model"
+          ],
+          "backends": [
+            "builtin-diagram"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "diagram-model-derived-no-proof",
+          "required_effects": [
+            "workspace_read"
+          ],
+          "profile_sha256": "2dc1be4e51d34f97f040d9dbc450810fc2a08ab104e9e05adfb248ae4ff6498e"
+        },
+        {
+          "name": "diagram-isolated-svg-v1",
+          "modes": [
+            "render"
+          ],
+          "languages": [
+            "model"
+          ],
+          "backends": [
+            "plantuml-svg"
+          ],
+          "effects": [
+            "evidence_publication",
+            "external_execution",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "diagram-rendering-no-proof",
+          "required_effects": [
+            "evidence_publication",
+            "external_execution",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "profile_sha256": "fed48c547aea6f0be9c073786e0f590d15426dc50954bdd7c937037aa7ce9820"
         }
       ]
     }

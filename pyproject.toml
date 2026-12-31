@@ -27,6 +27,7 @@ dependencies = [
 [project.scripts]
 formalspecgen = "pipeline.cli:main"
 formalspecgen-db = "pipeline.db_studio:main"
+formalspecgen-design = "pipeline.design_studio:main"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.0,<2"]
@@ -51,4 +52,4 @@ domains = ["domains/*.yaml"]
 version = { attr = "pipeline.__version__" }
 
 [tool.setuptools.package-data]
-pipeline = ["limitations.json", "db_web/*.html", "db_web/*.css", "db_web/*.js", "db_web/*.json"]
+pipeline = ["limitations.json", "db_web/*.html", "db_web/*.css", "db_web/*.js", "db_web/*.json", "design_web/*.html", "design_web/*.css", "design_web/*.js"]

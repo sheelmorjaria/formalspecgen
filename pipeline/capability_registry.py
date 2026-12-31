@@ -1491,6 +1491,23 @@ _GENERIC_DATA.extend([
          "output_scope": "designated-new-artifacts", "evidence": "generation-only-no-proof"},)},
 ])
 
+_GENERIC_DATA.append({
+    "name": "diagram_workflow", "description": "Bounded Design Studio views and isolated local SVG rendering.",
+    "cli_command": "diagram", "mcp_tool": "diagram_workflow", "mcp_isolation": "strict-execution",
+    "epistemic_boundary": "Diagrams do not authenticate review, validate invariants or establish proof.",
+    "mcp_profiles": (
+        {"name": "diagram-model-views-v1", "modes": ("generate", "validate", "trace"),
+         "languages": ("model",), "backends": ("builtin-diagram",),
+         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read",), "output_scope": "designated-new-artifacts",
+         "evidence": "diagram-model-derived-no-proof"},
+        {"name": "diagram-isolated-svg-v1", "modes": ("render",),
+         "languages": ("model",), "backends": ("plantuml-svg",),
+         "effects": ("workspace_read", "external_execution", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read", "external_execution", "workspace_write_new", "evidence_publication"),
+         "output_scope": "designated-new-artifacts", "evidence": "diagram-rendering-no-proof"},),
+})
+
 CAPABILITIES: tuple[CapabilitySpec, ...] = tuple(
     _capability(item) for item in _GENERIC_DATA
 )
