@@ -3,9 +3,9 @@
   "application_version": "14.0.0",
   "plan_baseline_revision": "91c6790",
   "scope": "Generated live CLI inventory and static admission view; revision-bound completion requires CI acceptance evidence.",
-  "command_count": 48,
-  "argument_declaration_count": 271,
-  "commands_with_admitted_profile": 22,
+  "command_count": 49,
+  "argument_declaration_count": 279,
+  "commands_with_admitted_profile": 23,
   "commands_complete_without_ci_evidence": 0,
   "inventory_complete": true,
   "commands": [
@@ -4671,6 +4671,197 @@
       ]
     },
     {
+      "cli_command": "rules",
+      "mcp_tool": "rules_workflow",
+      "workflow_kind": "direct",
+      "admission_status": "admitted",
+      "completion_status": "incomplete",
+      "argument_declarations": [
+        {
+          "cli": {
+            "flags": [
+              "--catalogue"
+            ],
+            "dest": "catalogue",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "catalogue",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-cases"
+            ],
+            "dest": "max_cases",
+            "positional": false,
+            "required": false,
+            "default": 4096,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_cases",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-evaluations"
+            ],
+            "dest": "max_evaluations",
+            "positional": false,
+            "required": false,
+            "default": 8000000,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_evaluations",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-tests"
+            ],
+            "dest": "max_tests",
+            "positional": false,
+            "required": false,
+            "default": 256,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_tests",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "check",
+              "derive-tests"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Exhaustive finite-domain decision-table analysis and unexecuted test plans only."
+        }
+      ]
+    },
+    {
       "cli_command": "run",
       "mcp_tool": "get_agent_run",
       "workflow_kind": "direct",
@@ -6597,7 +6788,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "34cbadccd6859e56a23e35112bc8a72c01553ab5c7382245e74f041177a42b6e",
+    "inventory_sha256": "832457510fb7a4d2dab6891051f775323f753379d54595c5919edb6626700894",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }

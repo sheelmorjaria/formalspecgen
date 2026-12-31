@@ -1286,7 +1286,11 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
     from .generation_workflows import failure
     from .workflow_contracts import WorkflowContext
     try:
-        if args.command == "requirements":
+        if args.command == "rules":
+            from .rules.workflow import RulesRequest, run
+            request = RulesRequest(args.operation, args.source, args.catalogue, args.max_cases,
+                                   args.max_evaluations, args.max_tests, args.publish)
+        elif args.command == "requirements":
             from .requirements.workflow import RequirementsRequest, run
             request = RequirementsRequest(args.operation, args.source, args.provider, args.model, args.publish)
         elif args.command == "diagram":
@@ -2535,6 +2539,16 @@ def build_parser(
     )
     common.add_argument("--model")
 
+    rules = sub.add_parser("rules", help="finite decision-table analysis and test plans")
+    rules.add_argument("operation", choices=["example", "check", "derive-tests"])
+    rules.add_argument("source", nargs="?")
+    rules.add_argument("--catalogue")
+    rules.add_argument("--max-cases", type=int, default=4096)
+    rules.add_argument("--max-evaluations", type=int, default=8000000)
+    rules.add_argument("--max-tests", type=int, default=256)
+    rules.add_argument("--publish", action="store_true")
+    rules.add_argument("--json", nargs="?", const="-", choices=["-"])
+
     requirements = sub.add_parser("requirements", help="candidate requirements, glossary and use cases")
     requirements.add_argument("operation", choices=["example", "validate", "lint", "extract"])
     requirements.add_argument("source", nargs="?", help="catalogue JSON, or UTF-8 brief for extraction")
@@ -3290,7 +3304,7 @@ def dispatch(
 def _dispatch(
     args: argparse.Namespace, ui: TerminalUI, store: SessionStore, state: dict[str, Any]
 ) -> int:
-    if args.command in {"db", "test", "diagram", "requirements"}:
+    if args.command in {"db", "test", "diagram", "requirements", "rules"}:
         return command_generation(args, ui)
     if args.command == "contract":
         return command_contract(args, ui)

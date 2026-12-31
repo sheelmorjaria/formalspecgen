@@ -24,9 +24,9 @@ def sha256(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def capture_source(source: str, context: WorkflowContext):
+def capture_source(source: str, context: WorkflowContext, budget: CaptureBudget | None = None):
     path, relative = input_path(source, context)
-    budget = CaptureBudget(min(MAX_INPUT, context.resource_budget.get("max_input_bytes", MAX_INPUT)), 1)
+    budget = budget if budget is not None else CaptureBudget(min(MAX_INPUT, context.resource_budget.get("max_input_bytes", MAX_INPUT)), 1)
     with input_directory(relative, context) as directory:
         content = capture(path.name, directory, context, budget)
     return content, {"path": relative.as_posix(), "sha256": sha256(content), "size": len(content)}
@@ -50,6 +50,8 @@ def finish_generation(payload, *, request, context, input_identity, workflow, in
     if workflow == "requirements":
         modules = ("requirements/models.py", "requirements/example.py", "requirements/lint.py",
                    "requirements/workflow.py", "llm.py")
+    if workflow == "rules":
+        modules = ("rules/models.py", "rules/example.py", "rules/analysis.py", "rules/workflow.py", "requirements/models.py")
     identity = {name: sha256((Path(__file__).parent / name).read_bytes())
                 for name in (*modules, "generation_workflows.py")}
     receipt = {"schema": "formalspecgen-generation-receipt-v1", "workflow": workflow,

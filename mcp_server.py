@@ -511,6 +511,25 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
     return {**run(request, context), "mcp_admission": admission.summary()}
 
 
+def rules_workflow(operation: str, source: str | None = None, catalogue: str | None = None,
+                   max_cases: int = 4096, max_evaluations: int = 8000000,
+                   max_tests: int = 256, publish: bool = False) -> dict[str, Any]:
+    """Enumerate declared finite inputs; generate test specifications without execution."""
+    from pipeline.rules.workflow import RulesRequest, run
+    from pipeline.generation_workflows import failure
+    try:
+        request = RulesRequest(operation, source, catalogue, max_cases, max_evaluations, max_tests, publish)
+        admission = authorize_mcp_invocation("rules_workflow", mode=operation, language="rules",
+            backend="builtin-rules", effects=request.required_effects())
+        if not admission.admitted:
+            return admission.rejection()
+        context = WorkflowContext.for_mcp(admission, request.required_effects(),
+            output_root=_designated_mcp_output_root() if publish else None)
+        return {**run(request, context), "mcp_admission": admission.summary()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return failure(exc)
+
+
 def requirements_workflow(operation: str, source: str | None = None, provider: str | None = None,
                           model: str | None = None, publish: bool = False) -> dict[str, Any]:
     """Validate candidate catalogues or explicitly request bounded provider extraction."""
