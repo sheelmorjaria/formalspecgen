@@ -33,18 +33,18 @@ request-level attenuation</a><a href="#a4-interpret-admission-and-evidence-toget
 admission and evidence together</a><a href="#a5-handle-rejections-without-widening-authority" data-nav="a5-handle-rejections-without-widening-authority">A5. Handle
 rejections without widening authority</a><a href="#a6-admit-future-workflows-deliberately" data-nav="a6-admit-future-workflows-deliberately">A6. Admit future
 workflows deliberately</a><a href="#a7-upgrade-a-pilot-from-the-earlier-guide" data-nav="a7-upgrade-a-pilot-from-the-earlier-guide">A7. Upgrade a pilot
-from the earlier guide</a></details><details open class="nav-group"><summary>Command reference</summary><a href="#command-index" data-nav="command-index">Command index</a><a href="#analyze-codebase" data-nav="analyze-codebase">analyze-codebase</a><a href="#apply-refactor" data-nav="apply-refactor">apply-refactor</a><a href="#architecture" data-nav="architecture">architecture</a><a href="#assess-security" data-nav="assess-security">assess-security</a><a href="#compose" data-nav="compose">compose</a><a href="#correct-behavior" data-nav="correct-behavior">correct-behavior</a><a href="#design-system" data-nav="design-system">design-system</a><a href="#discover-algorithms" data-nav="discover-algorithms">discover-algorithms</a><a href="#doctor" data-nav="doctor">doctor</a><a href="#document-code" data-nav="document-code">document-code</a><a href="#domain" data-nav="domain">domain</a><a href="#draft" data-nav="draft">draft</a><a href="#generate-traceability-matrix" data-nav="generate-traceability-matrix">generate-traceability-matrix</a><a href="#implement" data-nav="implement">implement</a><a href="#inspect" data-nav="inspect">inspect</a><a href="#macro-dictionary" data-nav="macro-dictionary">macro-dictionary</a><a href="#manage-trust" data-nav="manage-trust">manage-trust</a><a href="#optimize-algorithm" data-nav="optimize-algorithm">optimize-algorithm</a><a href="#promote-domain" data-nav="promote-domain">promote-domain</a><a href="#prove-equivalence" data-nav="prove-equivalence">prove-equivalence</a><a href="#remediate" data-nav="remediate">remediate</a><a href="#reverify" data-nav="reverify">reverify</a><a href="#security-exploit" data-nav="security-exploit">security-exploit</a><a href="#security-inspect" data-nav="security-inspect">security-inspect</a><a href="#sign-artifact" data-nav="sign-artifact">sign-artifact</a><a href="#system" data-nav="system">system</a><a href="#unified-system" data-nav="unified-system">unified-system</a><a href="#validate-architecture" data-nav="validate-architecture">validate-architecture</a><a href="#validate-domain" data-nav="validate-domain">validate-domain</a><a href="#verify" data-nav="verify">verify</a><a href="#verify-bisimulation" data-nav="verify-bisimulation">verify-bisimulation</a><a href="#verify-distributed" data-nav="verify-distributed">verify-distributed</a><a href="#verify-hal" data-nav="verify-hal">verify-hal</a><a href="#verify-heap" data-nav="verify-heap">verify-heap</a><a href="#verify-linearizability" data-nav="verify-linearizability">verify-linearizability</a><a href="#verify-lockfree" data-nav="verify-lockfree">verify-lockfree</a><a href="#verify-refactor" data-nav="verify-refactor">verify-refactor</a><a href="#verify-unbounded" data-nav="verify-unbounded">verify-unbounded</a><a href="#source-notes" data-nav="source-notes">Source notes</a></details><details open class="nav-group"><summary>Edition history</summary><a href="#edition-11--91c6790--24-september-2026" data-nav="edition-11--91c6790--24-september-2026">Edition 1.1 — 91c6790 — 24 September 2026</a><a href="#edition-10--0487f24--24-september-2026" data-nav="edition-10--0487f24--24-september-2026">Edition 1.0 — 0487f24 — 24 September 2026</a></details></nav><a class="home-link" href="#top">Back to cover ↑</a><small>Offline edition. All styles and navigation are included in this file. Sources open externally; examples and helpers are in the documentation pack.</small></aside>
-<main class="main" id="main-content"><header class="hero" id="top"><div class="eyebrow">Direct CLI / scripted CI / admitted MCP</div><h1>From requirements<br>to reviewed evidence.</h1><p class="lead">A practical user guide to FormalSpecGen for new systems, existing codebases, and supervised agent-assisted verification.</p><div class="chips"><span class="chip">44 CLI commands</span><span class="chip">244 argument declarations</span><span class="chip">Live admission reference</span></div><div class="hero-actions"><a href="index.html#interfaces">Choose CLI / CI or MCP</a><a href="#5-greenfield-requirements-to-implementation">Start greenfield</a><a href="#7-brownfield-understand-and-specify-an-existing-project">Start brownfield</a><a href="#command-reference">Browse all commands</a><a href="#admission-guide">MCP permissions</a></div><div class="meta">Detailed recipes originate at <strong>91c6790</strong>; interface guidance and availability labels are updated from the working registry. Formal example runs are not pre-certified.</div></header><div class="toolbar"><span>Read workflows first; use the reference for exact flags and defaults.</span><button type="button" onclick="window.print()">Print / save PDF</button></div><article id="user-guide-article"><h1 id="user-guide">Operating guide</h1>
+from the earlier guide</a></details><details open class="nav-group"><summary>Persistence and tests</summary><a href="#persistence-workflow" data-nav="persistence-workflow">Worked workflow</a><a href="#db" data-nav="db">db: model persistence</a><a href="#test" data-nav="test">test: generate candidates</a></details><details open class="nav-group"><summary>Command reference</summary><a href="#command-index" data-nav="command-index">Command index</a><a href="#analyze-codebase" data-nav="analyze-codebase">analyze-codebase</a><a href="#apply-refactor" data-nav="apply-refactor">apply-refactor</a><a href="#architecture" data-nav="architecture">architecture</a><a href="#assess-security" data-nav="assess-security">assess-security</a><a href="#compose" data-nav="compose">compose</a><a href="#correct-behavior" data-nav="correct-behavior">correct-behavior</a><a href="#design-system" data-nav="design-system">design-system</a><a href="#discover-algorithms" data-nav="discover-algorithms">discover-algorithms</a><a href="#doctor" data-nav="doctor">doctor</a><a href="#document-code" data-nav="document-code">document-code</a><a href="#domain" data-nav="domain">domain</a><a href="#draft" data-nav="draft">draft</a><a href="#generate-traceability-matrix" data-nav="generate-traceability-matrix">generate-traceability-matrix</a><a href="#implement" data-nav="implement">implement</a><a href="#inspect" data-nav="inspect">inspect</a><a href="#macro-dictionary" data-nav="macro-dictionary">macro-dictionary</a><a href="#manage-trust" data-nav="manage-trust">manage-trust</a><a href="#optimize-algorithm" data-nav="optimize-algorithm">optimize-algorithm</a><a href="#promote-domain" data-nav="promote-domain">promote-domain</a><a href="#prove-equivalence" data-nav="prove-equivalence">prove-equivalence</a><a href="#remediate" data-nav="remediate">remediate</a><a href="#reverify" data-nav="reverify">reverify</a><a href="#security-exploit" data-nav="security-exploit">security-exploit</a><a href="#security-inspect" data-nav="security-inspect">security-inspect</a><a href="#sign-artifact" data-nav="sign-artifact">sign-artifact</a><a href="#system" data-nav="system">system</a><a href="#unified-system" data-nav="unified-system">unified-system</a><a href="#validate-architecture" data-nav="validate-architecture">validate-architecture</a><a href="#validate-domain" data-nav="validate-domain">validate-domain</a><a href="#verify" data-nav="verify">verify</a><a href="#verify-bisimulation" data-nav="verify-bisimulation">verify-bisimulation</a><a href="#verify-distributed" data-nav="verify-distributed">verify-distributed</a><a href="#verify-hal" data-nav="verify-hal">verify-hal</a><a href="#verify-heap" data-nav="verify-heap">verify-heap</a><a href="#verify-linearizability" data-nav="verify-linearizability">verify-linearizability</a><a href="#verify-lockfree" data-nav="verify-lockfree">verify-lockfree</a><a href="#verify-refactor" data-nav="verify-refactor">verify-refactor</a><a href="#verify-unbounded" data-nav="verify-unbounded">verify-unbounded</a><a href="#source-notes" data-nav="source-notes">Source notes</a></details><details open class="nav-group"><summary>Edition history</summary><a href="#edition-11--91c6790--24-september-2026" data-nav="edition-11--91c6790--24-september-2026">Edition 1.1 — 91c6790 — 24 September 2026</a><a href="#edition-10--0487f24--24-september-2026" data-nav="edition-10--0487f24--24-september-2026">Edition 1.0 — 0487f24 — 24 September 2026</a></details></nav><a class="home-link" href="#top">Back to cover ↑</a><small>Offline edition. All styles and navigation are included in this file. Sources open externally; examples and helpers are in the documentation pack.</small></aside>
+<main class="main" id="main-content"><header class="hero" id="top"><div class="eyebrow">Direct CLI / scripted CI / admitted MCP</div><h1>From requirements<br>to reviewed evidence.</h1><p class="lead">A practical user guide to FormalSpecGen for new systems, existing codebases, and supervised agent-assisted verification.</p><div class="chips"><span class="chip">46 CLI commands</span><span class="chip">256 argument declarations</span><span class="chip">Live admission reference</span></div><div class="hero-actions"><a href="index.html#interfaces">Choose CLI / CI or MCP</a><a href="#5-greenfield-requirements-to-implementation">Start greenfield</a><a href="#7-brownfield-understand-and-specify-an-existing-project">Start brownfield</a><a href="#persistence-workflow">Model persistence and tests</a><a href="#command-reference">Browse all commands</a><a href="#admission-guide">MCP permissions</a></div><div class="meta">Detailed recipes originate at <strong>91c6790</strong>; interface guidance and availability labels are updated from the working registry. Formal example runs are not pre-certified.</div></header><div class="toolbar"><span>Read workflows first; use the reference for exact flags and defaults.</span><button type="button" onclick="window.print()">Print / save PDF</button></div><article id="user-guide-article"><h1 id="user-guide">Operating guide</h1>
 <p><strong>Greenfield development · Brownfield adoption · Verification ·
 Review · Evidence</strong></p>
 <div id="integration-notes">
 <p><strong>One guide, two first-class interfaces.</strong> The CLI supports direct operation and scripted automation. MCP exposes the same admitted capabilities for structured client and agent orchestration. Agent-assisted MCP can reduce command-level effort by handling tool selection, argument preparation, and result chaining, while permissions, verification requirements, and human approvals remain enforced.</p>
-<p>Use the <a href="index.html#interfaces">interface decision table</a>, <a href="index.html#cli">current CLI/CI quick starts</a>, and <a href="index.html#catalogue">current MCP catalogue</a> alongside this full manual. All 38 command recipes remain available here; CLI availability does not confer MCP admission.</p>
+<p>Use the <a href="index.html#interfaces">interface decision table</a>, <a href="index.html#cli">current CLI/CI quick starts</a>, and <a href="index.html#catalogue">current MCP catalogue</a> alongside this full manual. All 38 historical command recipes remain available alongside the current command additions; CLI availability does not confer MCP admission.</p>
 <p><strong>Version scope:</strong> detailed recipes, source citations, and teaching fixtures below originate at <code>91c6790</code>. They are retained for manual operation, not relabeled as newly executed acceptance. Current interface guidance and generated command availability supersede that edition's two-tool pilot. Backend implementation notes and source-register links remain pinned historical references; check installed <code>--help</code> and the <a href="command_inventory.json">generated live inventory</a>. The <a href="archive/91c6790/">unchanged original edition</a> remains separately available.</p>
 <p><strong>Publication update:</strong> migrated workflows use bounded shared services and controlled no-replace publication. Give analysis, documentation, refactoring, and traceability fresh output namespaces. An export failure may leave an earlier artifact intact while making the request unsuccessful. Follow returned publication paths and digests; do not delete evidence to force retries.</p>
 <p><strong>Machine-output update:</strong> built-in commands with <code>--json</code> accept <code>--json -</code> for one <code>formalspecgen-cli-result-v1</code> response on stdout; diagnostics go to stderr. The response has <code>command</code>, <code>exit_code</code>, <code>operation_satisfied</code>, the unchanged command payload in <code>result</code>, and <code>error</code>. No result means null, not an invented proof. Parser errors still use stderr and exit 2. File exports retain their existing result shape but now refuse replacement, including negative exports. The shared legacy writer has an 8 MiB export limit; migrated workflows keep their own budgets. This does not change other legacy artifact writers. Stdout does not suppress requested artifacts; traceability still publishes its matrix and default sidecar. Signing needs a real file destination. <code>doctor</code> and <code>evidence</code> accept bare <code>--json</code>; the read-only <code>evidence</code> command supports stdout only, not file export; plugin option semantics are unchanged.</p>
 <p><strong>Approval update:</strong> protected refactor signing has an authenticated continuation. Standalone promotion, trust administration, local signing, and CLI <code>--signing-key</code> remain explicitly human-operated; their presence does not imply an authenticated MCP coordinator exists for each operation. See <a href="index.html#approvals">current approval support</a> before using older signing recipes.</p>
-<p><strong>Examples are templates, not proof receipts.</strong> Supply the referenced project inputs, qualify the toolchain, and evaluate actual outcomes and claim limits. Only the new landing-page CLI examples are parser-checked; preserving a historical recipe does not certify its execution on this revision.</p>
+<p><strong>Examples are templates, not proof receipts.</strong> Supply the referenced project inputs, qualify the toolchain, and evaluate actual outcomes and claim limits. The current landing-page CLI examples are parser-checked and its MCP examples construct typed requests; preserving a historical recipe does not certify its execution on this revision.</p>
 </div>
 <section class="doc-section" data-section-title="Contents"><h2 id="contents">Contents</h2>
 <ol type="1">
@@ -83,6 +83,7 @@ recovery</a></li>
 maintenance, and extension boundaries</a></li>
 <li><a href="#18-source-register">Source register</a></li>
 </ol>
+<p>Current additions: <a href="#persistence-workflow">persistence modelling and test generation</a>, with <a href="#db">database operations</a> and <a href="#test">review-only test proposals</a>.</p>
 <p>The companion <a href="#command-reference">command reference</a>
 gives the syntax, every declared positional argument and option,
 defaults, allowed values, examples, outcomes, and limitations for each
@@ -653,6 +654,41 @@ unsupported-boundary reports. <a class="cite" href="#s06">S06</a> <a class="cite
 <code>REQ-###</code> identifiers, invariants, and source locations is a
 review artifact, not a certificate that every requirement was
 implemented. <a class="cite" href="#s24">S24</a></p>
+</section><section class="doc-section" data-section-title="Persistence and test generation"><h2 id="persistence-workflow">Persistence modelling and test generation</h2>
+<p>This current workflow complements the historical greenfield and brownfield recipes. Reuse stable
+requirement IDs across your design work, while keeping relational models, reviewed behavioural V2
+domains, generated implementations and observed evidence distinct.</p>
+<ol>
+<li><strong>Start from a model.</strong> Run <code>formalspecgen db example --publish --json -</code>.
+Choose the actual <code>generated.json</code> reference in the returned publication, or create a
+supported relational model from reviewed requirements.</li>
+<li><strong>Check and normalize.</strong> Use <code>db validate</code>, <code>db design</code> and
+<code>db normalize</code> on the captured source. Structural validation does not establish that
+functional dependencies fully describe the business rules.</li>
+<li><strong>Generate a schema or complete package.</strong> Use <code>db generate-schema</code> or
+<code>db build</code> with a fresh immutable publication. The built package can be opened in the
+local Studio. Original and normalized DDL are fresh-schema scripts, not sequential migrations.</li>
+<li><strong>Specify constraint tests.</strong> Use <code>db generate-tests</code> for initial-schema
+PK, FK and nullability expectations. Link cases through caller-declared requirement bindings and
+review any unsupported cases.</li>
+<li><strong>Propose source tests separately.</strong> Use <code>test generate</code> only after
+approving source disclosure to the configured provider. Review generated assertions and expected
+results independently of the implementation generator.</li>
+<li><strong>Retain and assess evidence.</strong> Preserve publication and manifest references.
+Generation is <code>NO_PROOF</code>; choose an independently authorized runtime workflow when
+execution is required. Do not treat a successful generation response as a passed test.</li>
+</ol>
+<p>Launch the optional browser with <code>python3 -m pipeline.db_studio serve --install-assets</code>
+once, then omit the asset-install flag on later launches. Open the complete loopback URL printed
+by the command. Manual mode needs no provider or PostgreSQL server. Its PGlite playground is a
+local design environment, not the strict executor; acceptance of its synthetic fixtures does not
+qualify production PostgreSQL or multi-session concurrency.</p>
+<p>MCP uses <code>database_workflow</code> for deterministic relational operations and
+<code>generate_tests</code> for explicitly provider-assisted code proposals. Requests cannot approve
+models or modify a live database. Automatic JML-to-database consistency checking, relational
+promotion, ORM generation, migration application and concurrency testing remain future work.</p>
+<p>See <a href="#db">all database operations and limits</a>, <a href="#test">test-generation flags
+and response fields</a>, and the <a href="index.html#persistence">current CLI/MCP examples</a>.</p>
 </section><section class="doc-section" data-section-title="7.
 Brownfield: understand and specify an existing project"><h2 id="7-brownfield-understand-and-specify-an-existing-project">7.
 Brownfield: understand and specify an existing project</h2>
@@ -1770,6 +1806,8 @@ every backend they reach is migrated to the strict sandbox. Consult the <a href=
 <tr><td><a href="#evidence"><code>evidence</code></a></td><td>Evidence inspection</td><td>New; current REPL supported</td><td data-cli-admission="evidence">Admitted profiles; not a completion claim</td></tr>
 <tr><td><a href="#capabilities"><code>capabilities</code></a></td><td>Capability discovery</td><td>Current REPL supported</td><td data-cli-admission="capabilities">Admitted profiles; not a completion claim</td></tr>
 <tr><td><a href="#run"><code>run</code></a></td><td>Read supervised state</td><td>show only; current REPL supported</td><td data-cli-admission="run">Admitted profiles; not a completion claim</td></tr>
+<tr><td><a href="#db"><code>db</code></a></td><td>Persistence modelling</td><td>Design and generation only; current REPL supported</td><td data-cli-admission="db">Admitted profiles; not a completion claim</td></tr>
+<tr><td><a href="#test"><code>test</code></a></td><td>Review-only test generation</td><td>generate only; current REPL supported</td><td data-cli-admission="test">Admitted profiles; not a completion claim</td></tr>
 <tr><td><a href="#project"><code>project</code></a></td><td>Static project declarations</td><td>validate/plan/impact; current REPL supported</td><td data-cli-admission="project">Admitted profiles; not a completion claim</td></tr>
 <tr><td><a href="#contract"><code>contract</code></a></td><td>Contract surface inspection</td><td>extract/diff; current REPL supported</td><td data-cli-admission="contract">Admitted profiles; not a completion claim</td></tr>
 <tr><td><a href="#worker"><code>worker</code></a></td><td>Read worker references</td><td>artifacts only; current REPL supported</td><td data-cli-admission="worker">Admitted profiles; not a completion claim</td></tr>
@@ -3053,7 +3091,90 @@ translation are successful operations but not source refinement. Review
 proposed macro meanings; --no-verify cannot establish model proof.</p>
 <p><strong>Source:</strong> <a href="https://github.com/sheelmorjaria/formalspecgen/blob/91c6790/pipeline/macro_semantics.py" rel="noopener noreferrer" target="_blank"><code>pipeline/macro_semantics.py</code></a>;
 CLI syntax: <a class="cite" href="#s01">S01</a>.</p>
-</section><section class="doc-section" data-section-title="contract"><h2 id="contract">contract</h2>
+</section><section class="doc-section" data-section-title="db"><h2 id="db">Persistence modelling: <code>db</code></h2>
+<p data-cli-command="db"><strong>Interface availability.</strong> Operator CLI; strict MCP: Admitted profiles; not a completion claim. See <a href="index.html#catalogue">current invocation scope</a> and <a href="index.html#approvals">human approval boundaries</a>.</p>
+<p>Inspect a relational model, normalize supported dependencies, generate PostgreSQL DDL,
+or specify constraint tests. These operations share the main MCP <code>database_workflow</code>
+service and never call a provider, execute SQL or modify a database.</p>
+<pre class="text"><code>formalspecgen db OPERATION [SOURCE] [--publish] [--json [-]]</code></pre>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Argument or option</th><th>Meaning</th><th>Default / allowed values</th></tr></thead><tbody>
+<tr><td><code>operation</code></td><td>Operation to perform</td><td>Required: example, design, validate, normalize, generate-schema, generate-tests, build</td></tr>
+<tr><td><code>source</code></td><td>JSON input inside the current workspace</td><td>Required except for example; example rejects a source</td></tr>
+<tr><td><code>--publish</code></td><td>Retain immutable generation artifacts and a ledger receipt</td><td>False; explicit opt-in</td></tr>
+<tr><td><code>--json</code></td><td>Structured CLI envelope on stdout</td><td>Optional value <code>-</code>; no JSON file-export argument</td></tr>
+</tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Operation</th><th>Generated result</th></tr></thead><tbody>
+<tr><td>example</td><td>A supported structured starter model; no input file is read</td></tr>
+<tr><td>design / validate</td><td>Structural checks, initial diagrams and DDL; no normalization or proof claim</td></tr>
+<tr><td>normalize</td><td>Supported 1NF, 2NF and 3NF snapshots with decisions, diagrams and DDL</td></tr>
+<tr><td>generate-schema</td><td>The final normalized tables, DDL and ER diagram</td></tr>
+<tr><td>generate-tests</td><td>A constraint-test plan for the initial schema, independent of supported normalization</td></tr>
+<tr><td>build</td><td>A complete Studio-compatible design, normalization stages and validated synthetic fixtures</td></tr>
+</tbody></table></div>
+<pre class="bash"><code>formalspecgen db example --publish --json -
+formalspecgen db validate model.json --json -
+formalspecgen db normalize model.json --json -
+formalspecgen db generate-schema model.json --publish --json -
+formalspecgen db generate-tests model.json --publish --json -</code></pre>
+<p>Use the starter's actual returned <code>generated.json</code> path as the source of the next
+operation, or save CLI <code>result.result.model</code> as <code>model.json</code>.
+Never infer the run ID or reconstruct the artifact from prose.</p>
+<p>Inputs accept a bare model, a saved <code>formalspecgen-db-v1</code> Studio report, or an envelope
+containing <code>model</code> and optional <code>requirement_bindings</code>. Captured source is bounded
+to 2 MB and must be a regular, no-follow workspace file. Imported SQL, claims, review notes and
+seed rows are regenerated rather than trusted. Initial models support up to 12 tables and 16
+scalar columns per table; supported normalization produces at most 48 tables. The restricted
+single-candidate-key model rejects unsupported alternate keys and decompositions instead of
+guessing. Foreign keys are acyclic and reference a complete ordered primary key of matching types.</p>
+<p>Requirement bindings contain <code>requirement_id</code>, <code>table</code> and <code>columns</code>.
+IDs start with <code>REQ-</code> and reference initial schema objects. They are caller-declared
+associations; they neither authenticate review nor prove correspondence with behavioural V2
+invariants, and are not silently remapped after decomposition.</p>
+<p>Constraint cases record expected SQLSTATE values: <code>00000</code> for a valid update,
+<code>23505</code> for a duplicate primary key, <code>23503</code> for a missing parent,
+and <code>23502</code> for a non-null violation. A missing parent that cannot be represented in the
+supported fixture domain is recorded as unsupported. Every case remains <code>executed: false</code>.
+A future runner must create a fresh setup for each case and roll back. General CHECK constraints,
+transactions, migrations and concurrency are outside this profile.</p>
+<p>CLI publication uses <code>.formalspecgen/generated</code>; MCP uses the operator-designated
+<code>FORMALSPECGEN_MCP_OUTPUT_ROOT</code>. Returned references identify the generated bytes,
+exact captured input, generation receipt and terminal ledger manifest. Publication failure returns
+an unsuccessful request. Retries create fresh bundles without replacing prior artifacts.
+An in-memory receipt alone is not durable publication. All operations carry <code>NO_PROOF</code>;
+<code>GENERATED</code> means the requested generation completed, not that a design was approved.</p>
+</section><section class="doc-section" data-section-title="test"><h2 id="test">Review-only test generation: <code>test</code></h2>
+<p data-cli-command="test"><strong>Interface availability.</strong> Operator CLI; strict MCP: Admitted profiles; not a completion claim. See <a href="index.html#catalogue">current invocation scope</a> and <a href="index.html#approvals">human approval boundaries</a>.</p>
+<p>Generate unexecuted Java/JUnit, Rust, C or C++ test proposals through an explicitly selected
+provider. MCP <code>generate_tests</code> uses the same typed request and generation core.</p>
+<pre class="text"><code>formalspecgen test generate SOURCE --language LANGUAGE --provider PROVIDER [options]</code></pre>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Argument or option</th><th>Meaning</th><th>Default / allowed values</th></tr></thead><tbody>
+<tr><td><code>operation</code></td><td>Generation only</td><td>Required literal <code>generate</code></td></tr>
+<tr><td><code>source</code></td><td>One captured UTF-8 source in the workspace</td><td>Required; Java requires a public class</td></tr>
+<tr><td><code>--language</code></td><td>Requested harness language</td><td>Required: java, rust, c, cpp</td></tr>
+<tr><td><code>--provider</code></td><td>Explicit source disclosure to the configured provider</td><td>Required: openai, ollama, glm</td></tr>
+<tr><td><code>--model</code></td><td>Provider model identifier</td><td>Configured provider default; strict MCP rejects other models</td></tr>
+<tr><td><code>--diagnostics</code></td><td>Java ESC context for generation</td><td>Empty; Java only, at most 8,000 characters</td></tr>
+<tr><td><code>--publish</code></td><td>Retain new generation artifacts and a receipt</td><td>False</td></tr>
+<tr><td><code>--json</code></td><td>Structured stdout envelope</td><td>Optional value <code>-</code>; no file-export destination</td></tr>
+</tbody></table></div>
+<pre class="bash"><code>formalspecgen test generate src/Inventory.java --language java --provider openai --publish --json -
+formalspecgen test generate src/inventory.rs --language rust --provider openai --json -</code></pre>
+<p>Selecting <code>openai</code> selects the compatible adapter, not a local endpoint. Set
+<code>OPENAI_BASE_URL</code> and <code>OPENAI_MODEL</code> in the trusted launcher for your approved
+local server before invoking it. Keep credentials in the environment. Tool arguments cannot
+select an endpoint or grant provider authority. Source and provider responses are bounded;
+no compiler, test runner, verifier or database is invoked.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Location</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>CLI <code>result.result.test_code</code> / MCP <code>result.test_code</code></td><td>Unexecuted test proposals</td></tr>
+<tr><td>CLI <code>result.receipt</code> / MCP <code>receipt</code></td><td>Input, request, output and generator digests</td></tr>
+<tr><td>CLI <code>result.publication</code> / MCP <code>publication</code></td><td>Null unless requested; successful publication contains actual artifact and manifest references</td></tr>
+</tbody></table></div>
+<p>Every generated result carries <code>NO_PROOF</code> and <code>tests_executed: false</code>.
+Review expected outcomes independently before running them through an authorized runtime
+workflow. Existing <code>implement --assurance-level standard</code> paths retain their runtime
+policies; standalone generation does not satisfy those gates. The strict MCP reviewed-Java
+<code>implement_code</code> profile does not acquire standard-assurance execution authority.
+See the <a href="#persistence-workflow">worked persistence and test-generation workflow</a>.</p></section><section class="doc-section" data-section-title="contract"><h2 id="contract">contract</h2>
 <p data-cli-command="contract"><strong>Interface availability.</strong> Operator CLI; strict MCP: Admitted profiles; not a completion claim. See <a href="index.html#catalogue">current invocation scope</a> and <a href="index.html#approvals">human approval boundaries</a>.</p>
 <pre><code>formalspecgen contract extract src/Account.java --json -
 formalspecgen contract diff before/Account.java --candidate after/Account.java --json -</code></pre>

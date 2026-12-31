@@ -511,6 +511,46 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
     return {**run(request, context), "mcp_admission": admission.summary()}
 
 
+def database_workflow(operation: str = "design", source: str | None = None,
+                      publish: bool = False) -> dict[str, Any]:
+    """Design relational artifacts or constraint-test specifications; never execute SQL."""
+    from pipeline.database_workflow import DatabaseRequest, database_workflow as run
+    from pipeline.generation_workflows import failure
+    try:
+        request = DatabaseRequest(operation, source, publish)
+        admission = authorize_mcp_invocation("database_workflow", mode=operation, language="sql",
+            backend="builtin-relational", effects=request.required_effects())
+        if not admission.admitted:
+            return admission.rejection()
+        context = WorkflowContext.for_mcp(admission, request.required_effects(),
+            output_root=_designated_mcp_output_root() if publish else None)
+        return {**run(request, context), "mcp_admission": admission.summary()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return failure(exc)
+
+
+def generate_tests(source: str, language: str, provider: str, model: str | None = None,
+                   diagnostics: str = "", publish: bool = False) -> dict[str, Any]:
+    """Explicit provider disclosure for review-only test candidates; no test execution."""
+    from pipeline.test_generation_workflow import TestGenerationRequest, generate_tests as run
+    from pipeline.mcp_provider_policy import resolve_test_generation_model
+    from pipeline.generation_workflows import failure
+    try:
+        request = TestGenerationRequest(source, language, provider, model, diagnostics, publish)
+        admission = authorize_mcp_invocation("generate_tests", mode="generate", language=language,
+            backend="provider-test-generation", provider=provider, effects=request.required_effects())
+        if not admission.admitted:
+            return admission.rejection()
+        selected = resolve_test_generation_model(provider, model)
+        from dataclasses import replace
+        request = replace(request, model=selected)
+        context = WorkflowContext.for_mcp(admission, request.required_effects(),
+            output_root=_designated_mcp_output_root() if publish else None)
+        return {**run(request, context), "mcp_admission": admission.summary()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return failure(exc)
+
+
 def describe_capabilities(name: str | None = None) -> dict[str, Any]:
     """Static registry metadata; no probes, provider calls, or authority grants."""
     from pipeline.capability_discovery import CapabilityDiscoveryRequest, discover_capabilities

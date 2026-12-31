@@ -2,8 +2,8 @@
   "schema": "formalspecgen-guide-mcp-capabilities-v1",
   "admission_policy_version": "mcp-admission-v3",
   "scope": "Strict catalogue generated from the capability registry and Python handlers. Runtime MCP discovery is tested separately.",
-  "capability_count": 35,
-  "cli_capability_count": 19,
+  "capability_count": 37,
+  "cli_capability_count": 21,
   "mcp_only_capability_count": 16,
   "capabilities": [
     {
@@ -3397,6 +3397,170 @@
             "workspace_write_new"
           ],
           "profile_sha256": "402c5bd1bd29926750fefe8d78d6fbf643a69811b6d3dbbaf7db26b2729329f2"
+        }
+      ]
+    },
+    {
+      "name": "database_workflow",
+      "mcp_tool": "database_workflow",
+      "cli_command": "db",
+      "description": "Bounded relational design and review-only constraint tests.",
+      "isolation": "non-executing",
+      "catalogue": "cli-and-mcp",
+      "static_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": false,
+            "default": "design",
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "publish"
+        ]
+      },
+      "profiles": [
+        {
+          "name": "deterministic-database-design-v1",
+          "modes": [
+            "build",
+            "design",
+            "example",
+            "generate-schema",
+            "generate-tests",
+            "normalize",
+            "validate"
+          ],
+          "languages": [
+            "sql"
+          ],
+          "backends": [
+            "builtin-relational"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "generation-only-no-proof",
+          "profile_sha256": "db83b13ad056fc66543e74ab652d125569d2dab115cc06bc6c6fe1f63a377fe2"
+        }
+      ]
+    },
+    {
+      "name": "generate_tests",
+      "mcp_tool": "generate_tests",
+      "cli_command": "test",
+      "description": "Generate Java/Rust/C/C++ test candidates without execution.",
+      "isolation": "non-executing",
+      "catalogue": "cli-and-mcp",
+      "static_input_schema": {
+        "fields": [
+          {
+            "name": "source",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "language",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "model",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "diagnostics",
+            "required": false,
+            "default": "",
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "source",
+          "language",
+          "provider",
+          "model",
+          "diagnostics",
+          "publish"
+        ]
+      },
+      "profiles": [
+        {
+          "name": "review-only-test-generation-v1",
+          "modes": [
+            "generate"
+          ],
+          "languages": [
+            "c",
+            "cpp",
+            "java",
+            "rust"
+          ],
+          "backends": [
+            "provider-test-generation"
+          ],
+          "effects": [
+            "evidence_publication",
+            "provider_access",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [
+            "glm",
+            "ollama",
+            "openai"
+          ],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "generation-only-no-proof",
+          "required_effects": [
+            "provider_access",
+            "workspace_read"
+          ],
+          "profile_sha256": "ca158180f468875aa57a1f5ce83f61291975eb64ce9f82ef5934dab84ce73945"
         }
       ]
     }

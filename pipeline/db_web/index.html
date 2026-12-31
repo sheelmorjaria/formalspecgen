@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Database Studio · FormalSpecGen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/uml/viz-global.js"></script>
+<script type="module" src="/studio.js"></script>
+</head>
+<body>
+<div id="studio">
+  <aside>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9 16 2l13 7-13 7L3 9Zm0 7 13 7 13-7M3 23l13 7 13-7"/></svg> FormalSpecGen</div>
+    <div class="kicker">Database studio</div>
+    <nav aria-label="Design steps"></nav>
+    <div class="rail-foot"><div id="provider"></div><p id="provider-help"></p><button data-act="help">Quick guide</button></div>
+  </aside>
+  <main>
+    <header><div class="crumb">Projects <span>/</span> <strong id="project-name"></strong></div>
+      <button data-act="new">New</button>
+      <button data-act="open" title="Open a model or project report">Open JSON</button>
+      <input id="file" type="file" hidden accept=".json,application/json">
+      <button data-act="save" title="Save your current design">Save project</button>
+    </header>
+    <div id="content">
+      <div class="kicker" id="counter"></div>
+      <h1 tabindex="-1"></h1><p class="intro"></p>
+      <div role="alert" hidden id="alert"></div>
+      <section id="space"></section>
+      <footer><button data-act="back">← &nbsp; Back</button><span id="hint"></span><button class="primary" data-act="next"></button></footer>
+    </div>
+  </main>
+</div>
+<div id="status" role="status" hidden></div>
+<dialog><div class="row"><h2 id="dialog-heading"></h2><button data-act="close">Close</button></div><div id="dialog-body"></div></dialog>
+<article id="print"></article>
+</body>
+</html>

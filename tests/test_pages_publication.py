@@ -20,7 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-GUIDE_SHA256 = "76774ae04b707e58c9f2aa3e53c937f67aeb7a60b78df93e2e75594f331db7ea"
+GUIDE_SHA256 = "9fc1dcb5c6fb557e8e64da060a8798e7610303cf5680780b1b2ff7b41ec0e1c7"
 ARCHIVED_GUIDE_SHA256 = \
     "59a55b2d8479014d01c988c79100d2968397c8d49122bba167e993d920ceaf55"
 
@@ -37,13 +37,13 @@ def test_current_guide_and_generated_companions_are_current():
 
     decoded = json.loads(inventory)
     assert decoded["schema"] == "formalspecgen-guide-command-inventory-v2"
-    assert decoded["command_count"] == 44
-    assert decoded["argument_declaration_count"] == 244
-    assert decoded["commands_with_admitted_profile"] == 18
+    assert decoded["command_count"] == 46
+    assert decoded["argument_declaration_count"] == 256
+    assert decoded["commands_with_admitted_profile"] == 20
     assert decoded["commands_complete_without_ci_evidence"] == 0
     strict = json.loads(capabilities)
-    assert strict["capability_count"] == 35
-    assert strict["cli_capability_count"] == 19
+    assert strict["capability_count"] == 37
+    assert strict["cli_capability_count"] == 21
     assert strict["mcp_only_capability_count"] == 16
     assert {"verify_refactor", "apply_refactor", "analyze_codebase"}.issubset({
         item["mcp_tool"] for item in strict["capabilities"]}
@@ -65,10 +65,10 @@ def test_manual_preserves_all_command_recipes_and_current_availability():
     archived = (SITE / "archive/91c6790/index.html").read_text()
     inventory = json.loads((SITE / "command_inventory.json").read_text())
     assert manual == _manual_admission(manual, inventory)
-    assert len(inventory["commands"]) == 44
+    assert len(inventory["commands"]) == 46
     for command in inventory["commands"]:
         name = command["cli_command"]
-        if name in {"evidence", "capabilities", "run", "worker", "project", "contract"}:
+        if name in {"evidence", "capabilities", "run", "worker", "project", "contract", "db", "test"}:
             assert f'<h2 id="{name}">' in manual
             assert f'data-cli-command="{name}"' in manual
             continue
@@ -98,7 +98,7 @@ def test_integrated_pages_have_valid_navigation_and_cli_examples():
     parser = _GuideLinks()
     parser.feed(documents[SITE / "index.html"])
     _validate_cli_examples(parser.cli_examples)
-    assert len(parser.cli_examples) == 20
+    assert len(parser.cli_examples) == 25
     assert 'FORMALSPECGEN_USER_GUIDE.html#command-reference' in parser.hrefs
     assert "scripted automation" in documents[SITE / "index.html"]
     assert "Not yet a universal approval bridge" in documents[SITE / "index.html"]

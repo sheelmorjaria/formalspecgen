@@ -1,0 +1,170 @@
+{
+  "title": "Retail orders",
+  "problem": "Build an order tracker for a small retail chain. Each order belongs to a store and a customer. Track products, their categories, quantities and the price charged for each item. Keep customer names consistent across repeat purchases.",
+  "requirements": [
+    "Record each order’s date, store and customer.",
+    "Identify each order line by order and product. Store the quantity and unit price paid.",
+    "Each product has one current name and category. Store the name and city of each store.",
+    "Update a customer’s name in one place across all purchases."
+  ],
+  "assumptions": [
+    "An order contains at most one line for each product.",
+    "Prices are in one currency. A product’s sale price can vary between orders.",
+    "Each identifier determines its current descriptive fields. Values are atomic."
+  ],
+  "tables": [
+    {
+      "name": "order_line",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "store_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "category_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "ordered_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "product_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric",
+          "nullable": false
+        }
+      ],
+      "pk": [
+        "order_id",
+        "product_id"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "store_id"
+          ],
+          "table": "store",
+          "references": [
+            "store_id"
+          ]
+        },
+        {
+          "columns": [
+            "category_id"
+          ],
+          "table": "category",
+          "references": [
+            "category_id"
+          ]
+        }
+      ],
+      "fds": [
+        {
+          "left": [
+            "order_id"
+          ],
+          "right": [
+            "store_id",
+            "customer_id",
+            "ordered_on"
+          ]
+        },
+        {
+          "left": [
+            "customer_id"
+          ],
+          "right": [
+            "customer_name"
+          ]
+        },
+        {
+          "left": [
+            "product_id"
+          ],
+          "right": [
+            "product_name",
+            "category_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "store",
+      "columns": [
+        {
+          "name": "store_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "store_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "pk": [
+        "store_id"
+      ],
+      "fks": [],
+      "fds": []
+    },
+    {
+      "name": "category",
+      "columns": [
+        {
+          "name": "category_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "category_name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "pk": [
+        "category_id"
+      ],
+      "fks": [],
+      "fds": []
+    }
+  ]
+}

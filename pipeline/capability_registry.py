@@ -1470,6 +1470,27 @@ _GENERIC_DATA.extend([{'name': 'start_domain_session',
                     'evidence': 'unreviewed-domain-session'},),
   'milestone': None}])
 
+# Persistence and test generation have independent, non-executing profiles.
+_GENERIC_DATA.extend([
+    {"name": "database_workflow", "description": "Bounded relational design and review-only constraint tests.",
+     "cli_command": "db", "mcp_tool": "database_workflow", "mcp_isolation": "non-executing",
+     "epistemic_boundary": "Relational design and generated tests establish NO_PROOF, no review or runtime observation.",
+     "mcp_profiles": ({"name": "deterministic-database-design-v1",
+         "modes": ("example", "design", "validate", "normalize", "generate-schema", "generate-tests", "build"),
+         "languages": ("sql",), "backends": ("builtin-relational",),
+         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "output_scope": "designated-new-artifacts", "evidence": "generation-only-no-proof"},)},
+    {"name": "generate_tests", "description": "Generate Java/Rust/C/C++ test candidates without execution.",
+     "cli_command": "test", "mcp_tool": "generate_tests", "mcp_isolation": "non-executing",
+     "epistemic_boundary": "Generated tests and expectations are unreviewed provider proposals, never proof or execution evidence.",
+     "mcp_profiles": ({"name": "review-only-test-generation-v1", "modes": ("generate",),
+         "languages": ("java", "rust", "c", "cpp"), "backends": ("provider-test-generation",),
+         "effects": ("workspace_read", "provider_access", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read", "provider_access"),
+         "providers": ("glm", "openai", "ollama"),
+         "output_scope": "designated-new-artifacts", "evidence": "generation-only-no-proof"},)},
+])
+
 CAPABILITIES: tuple[CapabilitySpec, ...] = tuple(
     _capability(item) for item in _GENERIC_DATA
 )

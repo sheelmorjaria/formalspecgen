@@ -39,7 +39,7 @@
   <h1>FormalSpecGen</h1>
   <p class="lede">Operate directly from the CLI, automate repeatable checks in CI, or use agent-assisted MCP. Choose the interface that fits the task; keep verification evidence and human authority explicit.</p>
   <nav aria-label="Guide sections">
-    <a href="#interfaces">Choose an interface</a><a href="#cli">CLI / CI workflows</a><a href="FORMALSPECGEN_USER_GUIDE.html">Full operating manual</a><a href="#status">Status</a><a href="#catalogue">Strict catalogue</a><a href="#analysis">Analysis</a><a href="#traceability">Traceability</a><a href="#verification">Verification</a><a href="#refactoring">Refactoring</a><a href="#documentation">Documentation</a><a href="#coordination">Coordination</a><a href="#agent">Supervisor</a><a href="#approvals">Human approvals</a><a href="#evidence">Evidence</a>
+    <a href="#interfaces">Choose an interface</a><a href="#cli">CLI / CI workflows</a><a href="FORMALSPECGEN_USER_GUIDE.html">Full operating manual</a><a href="#persistence">Persistence modelling</a><a href="#test-generation">Test generation</a><a href="#status">Status</a><a href="#catalogue">Strict catalogue</a><a href="#analysis">Analysis</a><a href="#traceability">Traceability</a><a href="#verification">Verification</a><a href="#refactoring">Refactoring</a><a href="#documentation">Documentation</a><a href="#coordination">Coordination</a><a href="#agent">Supervisor</a><a href="#approvals">Human approvals</a><a href="#evidence">Evidence</a>
   </nav>
 </header>
 <main>
@@ -90,12 +90,53 @@
     <p>The manual preserves the detailed recipes and their pinned source references from <code>91c6790</code>, with updated interface guidance. Its examples are templates; current admission data and the integration notes take precedence over historical backend or publication descriptions. The original edition remains available unchanged in the archive.</p>
   </section>
 
+  <section id="persistence">
+    <h2>Persistence modelling with Database Studio</h2>
+    <p>Model relational persistence alongside behavioural domains and architecture. The main <code>db</code> CLI and MCP <code>database_workflow</code> share bounded input capture, deterministic schema operations and optional immutable publication. These operations do not call a provider or execute SQL.</p>
+    <div class="grid">
+      <div class="card"><h3>Design and inspect</h3><p>Start from an example or supported structured model. Inspect editable class diagrams, ER relationships, keys, nullability and declared functional dependencies.</p></div>
+      <div class="card"><h3>Normalize and generate</h3><p>Generate supported 1NF/2NF/3NF snapshots, PostgreSQL DDL and synthetic fixtures. Re-import regenerates derived content rather than trusting supplied SQL or claims.</p></div>
+    </div>
+    <pre><code data-cli-example="db-example">formalspecgen db example --json -</code></pre>
+    <p>For a local example, save the model at CLI <code>result.result.model</code> as <code>model.json</code>. Alternatively publish the example and pass the actual returned <code>generated.json</code> artifact path directly to the next operation.</p>
+    <pre><code data-cli-example="db-normalize">formalspecgen db normalize model.json --json -</code></pre>
+    <pre><code data-cli-example="db-schema">formalspecgen db generate-schema model.json --publish --json -</code></pre>
+    <pre><code data-workflow-example="database-build">{"operation":"build","source":"model.json","publish":true}</code></pre>
+    <p>The JSON above is an MCP <code>database_workflow</code> request. Other operations are <code>example</code>, <code>design</code>, <code>validate</code>, <code>normalize</code>, <code>generate-schema</code> and <code>generate-tests</code>. Sources must be regular files inside the authorized workspace; symlink components and excessive inputs are rejected.</p>
+    <h3>Constraint-test specifications and requirement links</h3>
+    <pre><code data-cli-example="db-tests">formalspecgen db generate-tests model.json --publish --json -</code></pre>
+    <pre><code data-workflow-example="database-tests">{"operation":"generate-tests","source":"model.json","publish":true}</code></pre>
+    <p>Plans describe the <strong>initial schema</strong>: valid rows, duplicate primary keys, missing parents and non-null violations. Expected SQLSTATE values are specifications, not observed results; cases remain <code>executed: false</code>. Requirement IDs can be associated with initial tables and columns, but those associations do not establish semantic correspondence or authenticated review.</p>
+    <p><code>--publish</code> / <code>publish: true</code> retains exact input bytes, generated artifacts and digest receipts. CLI uses <code>.formalspecgen/generated</code>; MCP uses its designated output root. Follow returned paths. Publication failure makes the request unsuccessful, and retries create new bundles. All generation results are <code>NO_PROOF</code>.</p>
+    <p>The optional browser Studio offers local diagram editing and a disposable PGlite playground. Install locked browser assets with <code>python3 -m pipeline.db_studio serve --install-assets</code>; subsequent launches omit that flag. It is not the strict verifier sandbox. General CHECK constraints, migrations, live database access and concurrency testing remain outside this admitted profile.</p>
+    <p>See the <a href="FORMALSPECGEN_USER_GUIDE.html#persistence-workflow">worked persistence workflow</a> and <a href="FORMALSPECGEN_USER_GUIDE.html#db">complete command options</a>.</p>
+  </section>
+
+  <section id="test-generation">
+    <h2>Review test candidates before execution</h2>
+    <p>Standalone test generation reuses the existing Java/JUnit, Rust, C and C++ generation core. It proposes code; it does not compile, run tests, or satisfy a standard-assurance execution gate.</p>
+    <pre><code data-cli-example="test-generate">formalspecgen test generate src/Inventory.java --language java --provider openai --publish --json -</code></pre>
+    <pre><code data-workflow-example="test-generation">{"source":"src/Inventory.java","language":"java","provider":"openai","publish":true}</code></pre>
+    <p>The MCP request above calls <code>generate_tests</code>. Provider disclosure is explicit, and strict MCP permits only the provider's operator-configured model. To use your local compatible endpoint, configure <code>OPENAI_BASE_URL</code> and <code>OPENAI_MODEL</code> before selecting <code>openai</code>; that selection alone does not select a local endpoint. Keep credentials in the operator environment.</p>
+    <table><thead><tr><th>Result</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td>Generated source or SQL test plan</td><td><code>NO_PROOF</code>; expected outcomes require review</td></tr>
+      <tr><td><code>tests_executed: false</code></td><td>No runtime result exists for these proposals</td></tr>
+      <tr><td>Published generation receipt</td><td>Input/output and generator identity; no authenticated review or stronger assurance</td></tr>
+      <tr><td>Browser acceptance of fixture tests</td><td>Specific PGlite observations; not production PostgreSQL concurrency qualification</td></tr>
+    </tbody></table>
+    <p>Retrieve code from CLI <code>result.result.test_code</code> or MCP <code>result.test_code</code>. Existing runtime assurance workflows are separate; strict <code>implement_code</code> remains scoped to reviewed critical Java. See the <a href="FORMALSPECGEN_USER_GUIDE.html#test">test command reference</a>.</p>
+  </section>
+
   <section id="status">
     <h2>What is available</h2>
     <div class="notice">
       <strong>Admission is not completion.</strong> The generated registry tells you which invocation profiles the server will admit. A workflow is complete only when revision-bound CI acceptance demonstrates argument, permission, semantic, and real MCP transport parity.
     </div>
-    <p>The live inventory maps 44 CLI commands and 244 argument declarations. Eighteen commands have admitted profiles: <code>inspect</code>, <code>document-code</code>, <code>verify</code>, <code>verify-refactor</code>, <code>apply-refactor</code>, <code>analyze-codebase</code>, <code>generate-traceability-matrix</code>, <code>evidence</code>, <code>capabilities</code>, read-only <code>run show</code>, <code>worker artifacts</code>, <code>verify-bisimulation</code> preflight, review-only <code>security-exploit</code> templates, static <code>project validate/plan/impact</code>, Java/JML <code>contract extract/diff</code>, Java <code>assess-security</code>, bounded <code>validate-architecture</code>, and typed V2 <code>validate-domain</code>. Additional scoped profiles connect V2 sessions and protected promotion to sequential Java contract generation and native ESC; full <code>draft</code>/<code>implement</code> parity remains partial. Revision-bound CI—not this static page—determines which complete-workflow claims passed for a particular commit.</p>
+    <p>The live inventory maps 46 CLI commands and 256 argument declarations. Twenty commands have admitted profiles: <code>inspect</code>, <code>document-code</code>, <code>verify</code>, <code>verify-refactor</code>, <code>apply-refactor</code>, <code>analyze-codebase</code>, <code>generate-traceability-matrix</code>, <code>evidence</code>, <code>capabilities</code>, read-only <code>run show</code>, <code>worker artifacts</code>, <code>verify-bisimulation</code> preflight, review-only <code>security-exploit</code> templates, static <code>project validate/plan/impact</code>, Java/JML <code>contract extract/diff</code>, Java <code>assess-security</code>, bounded <code>validate-architecture</code>, typed V2 <code>validate-domain</code>, deterministic <code>db</code> modelling, and review-only <code>test generate</code>. Additional scoped profiles connect V2 sessions and protected promotion to sequential Java contract generation and native ESC; full <code>draft</code>/<code>implement</code> parity remains partial. Revision-bound CI—not this static page—determines which complete-workflow claims passed for a particular commit.</p>
+    <p>Persistence modelling is available through <code>database_workflow</code> / CLI <code>db</code>.
+    Review-only Java, Rust, C and C++ test generation is available through <code>generate_tests</code> / CLI <code>test generate</code>.
+    These new profiles generate artifacts with <code>NO_PROOF</code>; they do not run SQL or tests, authenticate review, or extend historical qualification counts.
+    See the <a href="FORMALSPECGEN_USER_GUIDE.html#db">persistence workflow</a> and <a href="FORMALSPECGEN_USER_GUIDE.html#test">test generation boundary</a>.</p>
     <p>Use the <a href="command_inventory.json">generated CLI inventory</a> and <a href="mcp_capabilities.json">generated strict capability reference</a> for the exact static catalogue. The <a href="https://github.com/sheelmorjaria/formalspecgen/blob/main/docs/MCP_PARITY_STATUS.md">repository parity report</a> is the human-readable baseline.</p>
     <p><strong>CI-qualified complete: 18/44 at <a href="https://github.com/sheelmorjaria/formalspecgen/commit/cc7ba426dbd8c7bba8c7e021f7effcf7276aac4f">cc7ba42</a>.</strong> Its <a href="https://github.com/sheelmorjaria/formalspecgen/actions/runs/37925860631">revision-bound CI artifact</a> includes domain validation with 12 MCP cases and 11 CLI comparisons. The completion evaluator reproduced that report from downloaded evidence. This historical qualification does not cover later implementation changes; the checked-in current baseline remains evidence-free.</p>
     <p class="muted">The prior Pages manual is retained as the <a href="archive/91c6790/">91c6790 historical edition</a>. It describes the earlier two-tool Java-only pilot and is not current operational guidance.</p>
