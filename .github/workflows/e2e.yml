@@ -10,6 +10,7 @@ permissions:
 
 concurrency:
   group: e2e-real-toolchains
+  # Manual/scheduled runs share a provisioned host; avoid interrupted tool setup.
   cancel-in-progress: false
 
 jobs:
@@ -17,8 +18,9 @@ jobs:
     runs-on: [self-hosted, linux, x64, formalspec-tools]
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           clean: true
       - name: Ensure ESBMC (C/C++ bounded model checker)
         # Idempotent: skip when the runner already provides esbmc. The
@@ -35,7 +37,7 @@ jobs:
         run: scripts/run_e2e.sh
       - name: Upload E2E evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: real-toolchain-evidence-${{ github.run_id }}
           path: |

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .verify import classify, has_dropped_vc
+from .claim_core import native_decision
 
 
 _PROOF_CLAIM = {
@@ -65,6 +66,7 @@ class VerificationDecision:
     obligations_complete: bool | None
     evidence_consistent: bool
     contradictions: tuple[str, ...] = ()
+    claim_core: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -80,6 +82,7 @@ class VerificationDecision:
             "obligations_complete": self.obligations_complete,
             "evidence_consistent": self.evidence_consistent,
             "contradictions": list(self.contradictions),
+            "claim_core": self.claim_core,
         }
 
 
@@ -92,7 +95,8 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
                         obligations_complete: bool | None = None,
                         prior_request_satisfied: bool | None = None,
                         prior_tool_completed: bool | None = None,
-                        prior_evidence_consistent: bool | None = None) -> dict[str, Any]:
+                        prior_evidence_consistent: bool | None = None,
+                        workspace_root=None) -> dict[str, Any]:
     """Return a normalized, fail-closed verification decision.
 
     ``exit_code`` says whether the tool process completed.  A proof request is
@@ -177,6 +181,26 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
         decided_claim = "NO_PROOF"
         request_satisfied = False
 
+    # Preserve the established policy while qualifying the optional native core.
+    # Any present-but-broken core or disagreement invalidates the evidence.
+    core_provenance: dict[str, Any] = {}
+    try:
+        native = native_decision(
+            tool=normalized_tool, mode=normalized_mode, status=semantic_status,
+            completeness=decided_obligations_complete, completed=tool_completed,
+            dropped=dropped, consistent=evidence_consistent,
+            prior_allows=prior_request_satisfied is not False,
+            backend_no_proof=claim == "NO_PROOF", provenance=core_provenance,
+            workspace_root=workspace_root)
+        if native is not None:
+            if native != (decided_claim, request_satisfied):
+                raise ValueError("native claim policy disagrees with reference policy")
+            decided_claim, request_satisfied = native
+    except Exception:
+        core_provenance["execution_mode"] = "REJECTED"
+        contradictions.append("native claim policy unavailable, invalid, or inconsistent")
+        decided_claim, request_satisfied, evidence_consistent = "NO_PROOF", False, False
+
     return VerificationDecision(
         tool=normalized_tool,
         mode=normalized_mode,
@@ -189,10 +213,12 @@ def decide_verification(*, tool: str, mode: str, exit_code: int,
         obligations_complete=decided_obligations_complete,
         evidence_consistent=evidence_consistent,
         contradictions=tuple(contradictions),
+        claim_core=core_provenance,
     ).as_dict()
 
 
-def decide_result(result: Mapping[str, Any], *, tool: str, mode: str) -> dict[str, Any]:
+def decide_result(result: Mapping[str, Any], *, tool: str, mode: str,
+                  workspace_root=None) -> dict[str, Any]:
     """Normalize backend evidence without discarding prior negative evidence.
 
     Reapplying this function for the same request is assurance-idempotent:
@@ -219,6 +245,7 @@ def decide_result(result: Mapping[str, Any], *, tool: str, mode: str) -> dict[st
         prior_request_satisfied=_optional_bool(result, "request_satisfied"),
         prior_tool_completed=_optional_bool(result, "tool_completed"),
         prior_evidence_consistent=prior_consistent,
+        workspace_root=workspace_root,
     )
     return {**result, **decision}
 

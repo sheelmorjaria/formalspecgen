@@ -16,7 +16,7 @@ import sys
 import yaml
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import WordCompleter
@@ -26,6 +26,9 @@ from rich.markup import escape
 from rich.panel import Panel
 from rich.syntax import Syntax
 from rich.table import Table
+
+if TYPE_CHECKING:
+    from .workflow_contracts import ApplyRefactorWorkflowRequest
 
 from . import __version__, config
 from .cli_output import (CLIOutputError, result_export_path, run_machine_command,
@@ -606,11 +609,22 @@ def command_verify(args: argparse.Namespace, ui: TerminalUI) -> int:
         args.source, mode=args.mode, backend=args.backend,
         result_export=result_export_path(args.json))
     source = Path(request.source)
+    qualified_native = bool(os.environ.get("FORMALSPECGEN_CLAIM_CORE_QUALIFICATION")) or \
+        os.environ.get("FORMALSPECGEN_REQUIRE_QUALIFIED_CLAIM_CORE") == "1"
     context = WorkflowContext.for_cli(
-        request.required_effects(WorkflowInterface.CLI),
+        request.required_effects(WorkflowInterface.CLI, qualified_native=qualified_native),
         workspace_root=source.parent)
-    result = run_verification(
-        request, context, execute=execute_isolated_verification).payload
+    service = run_verification(request, context, execute=execute_isolated_verification)
+    result = service.payload
+    if qualified_native:
+        from .verification_evidence import publish_verification_evidence
+        try:
+            result = {**result, "evidence": publish_verification_evidence(
+                source, request.mode, service.backend_result, result, None,
+                context, request)}
+        except (OSError, RuntimeError, ValueError) as exc:
+            result = {**result, "status": "EVIDENCE_PUBLICATION_FAILED", "claim": "NO_PROOF",
+                      "request_satisfied": False, "message": str(exc)}
     result = bind_workflow_result(
         result, request, WorkflowInterface.CLI, context=context)
     status, exit_code = result.get("status", "UNKNOWN"), int(result.get("exit_code", 1))

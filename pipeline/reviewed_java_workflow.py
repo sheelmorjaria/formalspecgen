@@ -190,7 +190,8 @@ def run_reviewed_java(request: ReviewedJavaRequest, context: WorkflowContext, *,
                 source = Path(private) / name
                 source.write_bytes(output)
                 detailed = (execute or execute_isolated_verification)(source, mode="esc", backend="prusti")
-            decision = decide_result(detailed.payload, tool="openjml", mode="esc")
+            decision = decide_result(detailed.payload, tool="openjml", mode="esc",
+                                     workspace_root=context.workspace_root)
             result.update(decision, implementation_sha256=_sha(output), implementation_provenance=provenance,
                 execution_stages=[item.as_dict() for item in detailed.observations], output=detailed.output)
             result["tool_identities"] = []

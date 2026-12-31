@@ -326,72 +326,9 @@ def _publish_verification_evidence(
         path: Path, mode: str, detailed, decision: dict,
         admission: MCPAdmission, context: WorkflowContext,
         request: VerificationWorkflowRequest) -> dict:
-    context.require("evidence_publication")
-    run_root = Path.cwd() / ".formalspecgen" / "mcp-evidence" / uuid.uuid4().hex
-    ledger = RunLedger(run_root)
-    try:
-        claim = EvidenceClaim(decision.get("claim", "NO_PROOF"))
-    except ValueError:
-        claim = EvidenceClaim.NO_PROOF
-    observations = [item.as_dict() for item in getattr(detailed, "observations", ())]
-    observation = detailed.observation.as_dict() if detailed.observation else None
-    tool_identities = list(decision.get("tool_identities", []))
-    if not tool_identities and observation and observation.get("command"):
-        executable = Path(observation["command"][0])
-        if executable.is_file():
-            content = executable.read_bytes()
-            tool_identities.append({
-                "path": str(executable), "size": len(content),
-                "sha256": hashlib.sha256(content).hexdigest(),
-            })
-    snapshot_files = [record for stage in observations
-                      for record in stage.get("snapshot_files", [])]
-    executed_source = next(
-        (item for item in snapshot_files
-         if item.get("path") in {path.name, f"reviewed/{path.name}"}), None)
-    source_sha256 = (executed_source.get("sha256") if executed_source
-                     else sha256_text(path.read_text(encoding="utf-8")))
-    ledger.record(
-        PipelineState.PROOF, decision.get("status", "UNKNOWN"), claim=claim,
-        details={"mode": mode, "request_satisfied": decision.get("request_satisfied", False),
-                 "mcp_admission": admission.summary(),
-                 "workflow_request": request.as_dict()},
-        evidence={
-            "source_path": str(path),
-            "source_sha256": source_sha256,
-            "source_snapshot_manifest_sha256": (
-                observation.get("snapshot_manifest_sha256") if observation else None),
-            "raw_output_sha256": sha256_text(detailed.output),
-            "backend_exit_code": detailed.exit_code,
-            "tool_identities": tool_identities,
-            "execution_observation": observation,
-            "execution_stages": observations,
-        })
-    manifest = ledger.commit({
-        "final_status": decision.get("status", "UNKNOWN"),
-        "claim": decision.get("claim", "NO_PROOF"),
-        "request_satisfied": decision.get("request_satisfied", False),
-        "source_sha256": source_sha256,
-        "source_snapshot_manifest_sha256": (
-            observation.get("snapshot_manifest_sha256") if observation else None),
-        "effective_arguments": observation.get("command") if observation else None,
-        "execution_policy_compliance": (
-            observation.get("policy_compliance") if observation else
-            "NOT_APPLICABLE" if not admission.permits("external_execution")
-            else "NOT_ENFORCED"),
-        "execution_observation": observation,
-        "execution_stages": observations,
-        "tool_identities": tool_identities,
-        "mcp_admission": admission.summary(),
-        "workflow_request": request.as_dict(),
-        "claim_policy_version": "verification-policy-v1",
-    })
-    return {
-        "run_id": ledger.run_id,
-        "manifest_path": str(manifest),
-        "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
-        "publication_status": "COMMITTED",
-    }
+    from pipeline.verification_evidence import publish_verification_evidence
+    return publish_verification_evidence(path, mode, detailed, decision, admission,
+                                         context, request, ledger_factory=RunLedger)
 
 
 def verify_code(
