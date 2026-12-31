@@ -1282,6 +1282,26 @@ def command_run(args: argparse.Namespace, ui: TerminalUI) -> int:
     return 0 if result["request_satisfied"] else 1
 
 
+def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
+    from .generation_workflows import failure
+    from .workflow_contracts import WorkflowContext
+    try:
+        if args.command == "db":
+            from .database_workflow import DatabaseRequest, database_workflow as run
+            request = DatabaseRequest(args.operation, args.source, args.publish)
+        else:
+            from .test_generation_workflow import TestGenerationRequest, generate_tests as run
+            request = TestGenerationRequest(args.source, args.language, args.provider,
+                                            args.model, args.diagnostics, args.publish)
+        context = WorkflowContext.for_cli(request.required_effects(),
+            output_root=Path.cwd() / ".formalspecgen/generated" if args.publish else None)
+        result = run(request, context)
+    except (ValueError, OSError, RuntimeError) as exc:
+        result = failure(exc)
+    _write_json(result, args.json, ui.console)
+    return 0 if result["request_satisfied"] else 1
+
+
 def command_contract(args: argparse.Namespace, ui: TerminalUI) -> int:
     from .contract_inspection import ContractInspectionRequest, inspect_contract
     from .workflow_contracts import WorkflowContext
@@ -2508,6 +2528,21 @@ def build_parser(
     )
     common.add_argument("--model")
 
+    database = sub.add_parser("db", help="bounded relational design and constraint-test generation; no SQL execution")
+    database.add_argument("operation", choices=["example", "design", "validate", "normalize", "generate-schema", "generate-tests", "build"])
+    database.add_argument("source", nargs="?", help="workspace JSON model; required except for example")
+    database.add_argument("--publish", action="store_true", help="publish immutable generation artifacts")
+    database.add_argument("--json", nargs="?", const="-", choices=["-"], help="structured stdout")
+    test = sub.add_parser("test", help="generate review-only tests without execution")
+    test.add_argument("operation", choices=["generate"])
+    test.add_argument("source", help="source inside the current workspace")
+    test.add_argument("--language", choices=["java", "rust", "c", "cpp"], required=True)
+    test.add_argument("--provider", choices=["glm", "openai", "ollama"], required=True)
+    test.add_argument("--model")
+    test.add_argument("--diagnostics", default="", help="optional bounded Java ESC diagnostics")
+    test.add_argument("--publish", action="store_true", help="publish immutable generation artifacts")
+    test.add_argument("--json", nargs="?", const="-", choices=["-"], help="structured stdout")
+
     contract = sub.add_parser("contract", help="extract or compare supported Java/JML contract surfaces; no proof")
     contract.add_argument("operation", choices=["extract", "diff"])
     contract.add_argument("source", help="baseline Java/JML source inside the current workspace")
@@ -3229,6 +3264,8 @@ def dispatch(
 def _dispatch(
     args: argparse.Namespace, ui: TerminalUI, store: SessionStore, state: dict[str, Any]
 ) -> int:
+    if args.command in {"db", "test"}:
+        return command_generation(args, ui)
     if args.command == "contract":
         return command_contract(args, ui)
     if args.command == "project":

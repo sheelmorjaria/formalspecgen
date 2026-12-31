@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "e99bb10c95436e632cc138bff71f8a48d7932fed705115b4b4e83b097d7cb367",
+  "plan_sha256": "a15b67098981ee1f86dacf6e82915210f7f7515bf0ecb9046ae7b2eae306571c",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -70,6 +70,7 @@
         "compose",
         "contract",
         "correct-behavior",
+        "db",
         "design-system",
         "discover-algorithms",
         "doctor",
@@ -93,6 +94,7 @@
         "security-inspect",
         "sign-artifact",
         "system",
+        "test",
         "unified-system",
         "validate-architecture",
         "validate-domain",
@@ -118,6 +120,257 @@
     },
     "plugins": [],
     "commands": [
+      {
+        "command": "db",
+        "origin": "builtin",
+        "plugin_id": null,
+        "handler_id": "pipeline.cli:dispatch:db",
+        "human_only": false,
+        "mcp_exposed_intent": false,
+        "help": "bounded relational design and constraint-test generation; no SQL execution",
+        "description": null,
+        "arguments": [
+          {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "design",
+              "validate",
+              "normalize",
+              "generate-schema",
+              "generate-tests",
+              "build"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "workspace JSON model; required except for example",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "publish immutable generation artifacts",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          }
+        ]
+      },
+      {
+        "command": "test",
+        "origin": "builtin",
+        "plugin_id": null,
+        "handler_id": "pipeline.cli:dispatch:test",
+        "human_only": false,
+        "mcp_exposed_intent": false,
+        "help": "generate review-only tests without execution",
+        "description": null,
+        "arguments": [
+          {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "generate"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "source inside the current workspace",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--language"
+            ],
+            "dest": "language",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "java",
+              "rust",
+              "c",
+              "cpp"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--provider"
+            ],
+            "dest": "provider",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "glm",
+              "openai",
+              "ollama"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--model"
+            ],
+            "dest": "model",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--diagnostics"
+            ],
+            "dest": "diagnostics",
+            "positional": false,
+            "required": false,
+            "default": "",
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "optional bounded Java ESC diagnostics",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "publish immutable generation artifacts",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          }
+        ]
+      },
       {
         "command": "contract",
         "origin": "builtin",
@@ -4941,16 +5194,16 @@
         ]
       }
     ],
-    "command_count": 44,
-    "argument_declaration_count": 244,
-    "sha256": "a681328d8b3fea21971c2eedf10c13d4eb2eced60b60ec888272b134bd5eb765"
+    "command_count": 46,
+    "argument_declaration_count": 256,
+    "sha256": "e06819b2715331df91faa58a37b86bcda7a6434c1aa2356c52f1b0736e5a2766"
   },
   "metrics": {
-    "discovered_commands": 44,
-    "mapped_commands": 44,
-    "discovered_argument_declarations": 244,
-    "mapped_argument_declarations": 244,
-    "commands_with_admitted_profile": 18,
+    "discovered_commands": 46,
+    "mapped_commands": 46,
+    "discovered_argument_declarations": 256,
+    "mapped_argument_declarations": 256,
+    "commands_with_admitted_profile": 20,
     "complete_workflow_commands": 0
   },
   "command_mappings": [
@@ -6982,6 +7235,216 @@
           "mapped_inputs_missing_from_mcp_schema",
           "argument_mappings_not_verified",
           "completion_contract_missing"
+        ]
+      }
+    },
+    {
+      "cli_command": "db",
+      "target_mcp_tool": "database_workflow",
+      "workflow_kind": "direct",
+      "requirements": "Generation only. Captured workspace inputs, bounded output, optional immutable publication; no SQL or test execution.",
+      "origin": "builtin",
+      "plugin_id": null,
+      "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "publish immutable generation artifacts",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "design",
+              "validate",
+              "normalize",
+              "generate-schema",
+              "generate-tests",
+              "build"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "workspace JSON model; required except for example",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        }
+      ],
+      "adapter": {
+        "status": "admitted",
+        "profiles": [
+          {
+            "name": "deterministic-database-design-v1",
+            "modes": [
+              "build",
+              "design",
+              "example",
+              "generate-schema",
+              "generate-tests",
+              "normalize",
+              "validate"
+            ],
+            "languages": [
+              "sql"
+            ],
+            "backends": [
+              "builtin-relational"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "generation-only-no-proof"
+          }
+        ],
+        "compatibility_aliases": []
+      },
+      "mcp_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": false,
+            "default": "design",
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "publish"
+        ]
+      },
+      "workflow_completion": {
+        "status": "incomplete",
+        "complete": false,
+        "mapped_mcp_fields": [
+          "operation",
+          "publish",
+          "source"
+        ],
+        "observed_mcp_fields": [
+          "operation",
+          "publish",
+          "source"
+        ],
+        "missing_mcp_fields": [],
+        "unverified_argument_mappings": [],
+        "required_variants": [
+          "build",
+          "denied-path",
+          "design",
+          "example",
+          "generate-schema",
+          "generate-tests",
+          "installed-wheel",
+          "invalid-input",
+          "normalize",
+          "permissions",
+          "publication",
+          "typed-constraints",
+          "validate"
+        ],
+        "covered_variants": [],
+        "evidence_revision": null,
+        "acceptance_cases": [],
+        "transport_observation": null,
+        "blockers": [
+          "runner_acceptance_evidence_missing",
+          "required_acceptance_cases_missing_or_unpassed",
+          "workflow_variants_incomplete"
         ]
       }
     },
@@ -13255,6 +13718,339 @@
       }
     },
     {
+      "cli_command": "test",
+      "target_mcp_tool": "generate_tests",
+      "workflow_kind": "direct",
+      "requirements": "Generation only. Captured workspace inputs, bounded output, optional immutable publication; no SQL or test execution.",
+      "origin": "builtin",
+      "plugin_id": null,
+      "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--diagnostics"
+            ],
+            "dest": "diagnostics",
+            "positional": false,
+            "required": false,
+            "default": "",
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "optional bounded Java ESC diagnostics",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "diagnostics",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--language"
+            ],
+            "dest": "language",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "java",
+              "rust",
+              "c",
+              "cpp"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "language",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--model"
+            ],
+            "dest": "model",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "model",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--provider"
+            ],
+            "dest": "provider",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "glm",
+              "openai",
+              "ollama"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "provider",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "publish immutable generation artifacts",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "generate"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "fixed_mode",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "source inside the current workspace",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        }
+      ],
+      "adapter": {
+        "status": "admitted",
+        "profiles": [
+          {
+            "name": "review-only-test-generation-v1",
+            "modes": [
+              "generate"
+            ],
+            "languages": [
+              "c",
+              "cpp",
+              "java",
+              "rust"
+            ],
+            "backends": [
+              "provider-test-generation"
+            ],
+            "effects": [
+              "evidence_publication",
+              "provider_access",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [
+              "glm",
+              "ollama",
+              "openai"
+            ],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "generation-only-no-proof",
+            "required_effects": [
+              "provider_access",
+              "workspace_read"
+            ]
+          }
+        ],
+        "compatibility_aliases": []
+      },
+      "mcp_input_schema": {
+        "fields": [
+          {
+            "name": "source",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "language",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "model",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "diagnostics",
+            "required": false,
+            "default": "",
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "source",
+          "language",
+          "provider",
+          "model",
+          "diagnostics",
+          "publish"
+        ]
+      },
+      "workflow_completion": {
+        "status": "incomplete",
+        "complete": false,
+        "mapped_mcp_fields": [
+          "diagnostics",
+          "language",
+          "model",
+          "provider",
+          "publish",
+          "source"
+        ],
+        "observed_mcp_fields": [
+          "diagnostics",
+          "language",
+          "model",
+          "provider",
+          "publish",
+          "source"
+        ],
+        "missing_mcp_fields": [],
+        "unverified_argument_mappings": [],
+        "required_variants": [
+          "bad-provider-response",
+          "c",
+          "cpp",
+          "installed-wheel",
+          "java",
+          "permissions",
+          "provider-model-policy",
+          "publication",
+          "rust"
+        ],
+        "covered_variants": [],
+        "evidence_revision": null,
+        "acceptance_cases": [],
+        "transport_observation": null,
+        "blockers": [
+          "runner_acceptance_evidence_missing",
+          "required_acceptance_cases_missing_or_unpassed",
+          "workflow_variants_incomplete"
+        ]
+      }
+    },
+    {
       "cli_command": "unified-system",
       "target_mcp_tool": "unified_system",
       "workflow_kind": "direct_or_task",
@@ -16267,5 +17063,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "a043cfd8cf505987442b75c13073a80fc2b88fb475328c393cdb7fa0c5501065"
+  "sha256": "df2190e53f68752008bee19ea0037ec85dd9658c4b59fdbd0b8cbdb0dc30278f"
 }

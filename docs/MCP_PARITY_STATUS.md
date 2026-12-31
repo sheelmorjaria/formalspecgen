@@ -5,10 +5,10 @@ Do not edit it by hand.
 
 ## Inventory
 
-- Commands mapped: 44 / 44
-- Argument declarations mapped: 244 / 244
-- Commands with at least one admitted invocation profile: 18 / 44
-- Complete command workflows: 0 / 44
+- Commands mapped: 46 / 46
+- Argument declarations mapped: 256 / 256
+- Commands with at least one admitted invocation profile: 20 / 46
+- Complete command workflows: 0 / 46
 - Inventory drift: none
 - Full workflow parity: in progress
 
@@ -24,6 +24,7 @@ Do not edit it by hand.
 | `compose` | `compose` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 7 |
 | `contract` | `inspect_contract` | `direct` | `admitted` | `incomplete` | 4 |
 | `correct-behavior` | `correct_behavior` | `direct_or_task_with_approval` | `adapter_present_not_admitted` | `incomplete` | 12 |
+| `db` | `database_workflow` | `direct` | `admitted` | `incomplete` | 4 |
 | `design-system` | `design_system` | `resumable` | `adapter_missing` | `incomplete` | 8 |
 | `discover-algorithms` | `discover_algorithms` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 7 |
 | `doctor` | `doctor_environment` | `direct` | `adapter_present_not_admitted` | `incomplete` | 4 |
@@ -47,6 +48,7 @@ Do not edit it by hand.
 | `security-inspect` | `security_inspect` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 2 |
 | `sign-artifact` | `sign_artifact` | `human_approval` | `approval_coordinator_missing` | `incomplete` | 2 |
 | `system` | `system` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 9 |
+| `test` | `generate_tests` | `direct` | `admitted` | `incomplete` | 8 |
 | `unified-system` | `unified_system` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 6 |
 | `validate-architecture` | `validate_architecture` | `direct` | `admitted` | `incomplete` | 3 |
 | `validate-domain` | `validate_domain` | `direct` | `admitted` | `incomplete` | 8 |

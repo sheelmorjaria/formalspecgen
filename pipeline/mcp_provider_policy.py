@@ -45,3 +45,14 @@ def resolve_documentation_model(provider: str, requested: str | None) -> str:
         raise MCPPolicyViolation(
             f"documentation model is not approved for {provider}: {selected}")
     return selected
+
+
+def resolve_test_generation_model(provider: str, requested: str | None) -> str:
+    """Only the operator-configured provider model is admitted for test proposals."""
+    defaults = _default_models()
+    if provider not in defaults:
+        raise MCPPolicyViolation("test generation provider is not approved")
+    selected = requested or defaults[provider]
+    if selected != defaults[provider]:
+        raise MCPPolicyViolation("test generation model is not operator-approved")
+    return selected

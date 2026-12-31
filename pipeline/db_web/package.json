@@ -1,0 +1,1 @@
+{"name":"formalspecgen-db-assets","version":"1.0.0","private":true,"dependencies":{"@electric-sql/pglite":"0.6.4","@plantuml/core":"1.2026.10"}}

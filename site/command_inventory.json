@@ -3,9 +3,9 @@
   "application_version": "14.0.0",
   "plan_baseline_revision": "91c6790",
   "scope": "Generated live CLI inventory and static admission view; revision-bound completion requires CI acceptance evidence.",
-  "command_count": 44,
-  "argument_declaration_count": 244,
-  "commands_with_admitted_profile": 18,
+  "command_count": 46,
+  "argument_declaration_count": 256,
+  "commands_with_admitted_profile": 20,
   "commands_complete_without_ci_evidence": 0,
   "inventory_complete": true,
   "commands": [
@@ -1061,6 +1061,113 @@
           "mcp_field": "target",
           "disposition": "typed_parameter",
           "requirement": "Preserve type, default resolution, choices, requiredness and interactions; resolve permitted semantics in the shared service."
+        }
+      ]
+    },
+    {
+      "cli_command": "db",
+      "mcp_tool": "database_workflow",
+      "workflow_kind": "direct",
+      "admission_status": "admitted",
+      "completion_status": "incomplete",
+      "argument_declarations": [
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "publish immutable generation artifacts",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "design",
+              "validate",
+              "normalize",
+              "generate-schema",
+              "generate-tests",
+              "build"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "workspace JSON model; required except for example",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
         }
       ]
     },
@@ -4687,6 +4794,204 @@
       ]
     },
     {
+      "cli_command": "test",
+      "mcp_tool": "generate_tests",
+      "workflow_kind": "direct",
+      "admission_status": "admitted",
+      "completion_status": "incomplete",
+      "argument_declarations": [
+        {
+          "cli": {
+            "flags": [
+              "--diagnostics"
+            ],
+            "dest": "diagnostics",
+            "positional": false,
+            "required": false,
+            "default": "",
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "optional bounded Java ESC diagnostics",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "diagnostics",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--language"
+            ],
+            "dest": "language",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "java",
+              "rust",
+              "c",
+              "cpp"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "language",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--model"
+            ],
+            "dest": "model",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "model",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--provider"
+            ],
+            "dest": "provider",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "glm",
+              "openai",
+              "ollama"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "provider",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "publish immutable generation artifacts",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "generate"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "fixed_mode",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "source inside the current workspace",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Shared typed generation request; no execution or proof claim."
+        }
+      ]
+    },
+    {
       "cli_command": "unified-system",
       "mcp_tool": "unified_system",
       "workflow_kind": "direct_or_task",
@@ -5922,7 +6227,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "a681328d8b3fea21971c2eedf10c13d4eb2eced60b60ec888272b134bd5eb765",
+    "inventory_sha256": "e06819b2715331df91faa58a37b86bcda7a6434c1aa2356c52f1b0736e5a2766",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }

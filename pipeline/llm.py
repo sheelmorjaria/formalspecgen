@@ -409,24 +409,14 @@ def suggest_loop_invariant(code, loop_line, model=None, temperature=0.0, chat_fn
     return "\n".join(lines), used, usage
 
 
-RAC_TEST_SYSTEM = """Write a small JUnit 5 test class for the supplied JML-annotated Java class.
-Exercise valid boundary inputs and likely failing cases related to the supplied ESC diagnostics.
-When testing an orchestrator, create deterministic in-memory fake implementations of its interfaces;
-include timeout/failure fakes when the contracts permit those environmental outcomes.
-Before every invocation print one single line `FORMALSPEC_INPUT: <method>(<literal inputs>)` so
-runtime evidence can be shown in the IDE. Use only public APIs. Return only a complete Java file
-in a java fence. OpenJML RAC reports violations to output and may not throw AssertionError, so use
-ordinary assertions for expected valid behavior rather than assertThrows for JML violations."""
+from .test_generation_core import RAC_TEST_SYSTEM  # compatibility for existing prompt consumers
 
 
 def generate_rac_tests(code, class_name, diagnostics, model=None, temperature=0.1, chat_fn=None):
-    messages = [
-        {"role": "system", "content": RAC_TEST_SYSTEM + prompt_guardrails(code)},
-        {"role": "user", "content":
-         f"Class under test: {class_name}\nESC diagnostics:\n{diagnostics}\n\n```java\n{code}\n```"},
-    ]
-    content, used, usage = (chat_fn or _glm_chat)(messages, model, temperature)
-    return strip_fence(content).strip(), used, usage
+    # Compatibility entry point: the generation service is also used independently.
+    from .test_generation_core import generate_java_tests
+    return generate_java_tests(code, class_name, diagnostics, model, temperature,
+                               chat_fn or _glm_chat)
 
 
 VC_EXPLAIN_SYSTEM = """Explain one OpenJML verification-condition failure to a Java developer.

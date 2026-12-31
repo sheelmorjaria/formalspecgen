@@ -134,3 +134,13 @@ def test_judge_installation_and_cache_cannot_dirty_the_qualification_checkout():
     qualify = next(step for step in steps if step.get('name') == 'Qualify scoped V2 promotion observations')
     assert steps.index(install) < steps.index(check) < steps.index(qualify)
     assert 'git restore' not in check['run'] and 'git clean' not in check['run']
+
+
+def test_database_browser_is_parallel_matrix_with_locked_cached_dependencies():
+    job = workflow('tests.yml')['jobs']['database-browser']
+    assert not job.get('needs')
+    assert job['strategy']['matrix']['node-version'] == ['22', '24']
+    commands = '\n'.join(step.get('run', '') for step in job['steps'])
+    assert 'npm ci --prefix pipeline/db_web --ignore-scripts' in commands
+    assert '--require-hashes -r environments/browser.lock' in commands
+    assert 'python -m scripts.check_database_studio' in commands

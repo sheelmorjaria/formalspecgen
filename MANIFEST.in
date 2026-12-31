@@ -4,3 +4,4 @@ recursive-include docker *.sh
 include docker/empty-archives/.gitkeep
 include scripts/install_judges.py
 include docs/CONTAINER_DEPLOYMENT.md
+prune pipeline/db_web/node_modules

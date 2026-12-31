@@ -51,6 +51,18 @@ the landing page supplies current interface, admission, and approval guidance.
 The hosted offline edition is pinned to revision `91c6790`; use the repository's generated
 [MCP parity status](docs/MCP_PARITY_STATUS.md) for the current migration state.
 
+### Database Studio
+
+[Database Studio](docs/DATABASE_STUDIO.md) turns a reviewed brief into editable PlantUML,
+PostgreSQL DDL, normalization decisions and a disposable browser database. Run
+`python3 -m pipeline.db_studio serve --install-assets` once to download the locked
+browser packages. Later runs use `python3 -m pipeline.db_studio serve`. The companion
+offers optional local AI drafting. Main CLI `db` and MCP `database_workflow` provide
+deterministic design, normalization, schema and constraint-test generation with
+optional immutable receipts. CLI `test generate` and MCP `generate_tests` generate
+review-only Java/Rust/C/C++ test candidates under explicit provider permission;
+neither generation workflow executes tests or claims proof.
+
 ### Judge readiness (`doctor`)
 
 Before running an assurance lane, inspect the exact judges available in the current environment:

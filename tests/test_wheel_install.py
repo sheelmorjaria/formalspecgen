@@ -702,3 +702,93 @@ print("installed review-only templates passed")
         env=environment, capture_output=True, text=True, timeout=120)
     assert checked.returncode == 0, (checked.stdout + checked.stderr)[-6000:]
     assert "installed review-only templates passed" in checked.stdout
+
+
+def test_installed_persistence_and_test_generation_interfaces(installed_wheel):
+    """Actual stdio, HTTP fixture and CLI calls use installed modules outside source."""
+    target, empty, environment = installed_wheel
+    script = r'''
+import asyncio, hashlib, json, os, subprocess, sys, threading
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from pipeline import db_model
+import pipeline.database_workflow, pipeline.test_generation_workflow
+for module in (db_model, pipeline.database_workflow, pipeline.test_generation_workflow):
+    assert Path(module.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve())
+model = db_model.example()
+Path('persistence-model.json').write_text(json.dumps(model))
+Path('Sample.java').write_text('public class Sample {}')
+Path('sample.rs').write_text('pub fn value() {}')
+Path('sample.c').write_text('void value(void) {}')
+Path('sample.cpp').write_text('void value() {}')
+Path('linked-model.json').symlink_to('persistence-model.json')
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        assert request['model'] == 'fixture'
+        prompt = request['messages'][0]['content']
+        if 'Rust' in prompt: content='```rust\n#[test] fn value_test() {}\n```'
+        elif 'C++17' in prompt: content='```cpp\nint main() { return 0; }\n```'
+        elif 'C11' in prompt: content='```c\nint main(void) { return 0; }\n```'
+        else: content='```java\npublic class SampleTest {}\n```'
+        body = json.dumps({'choices':[{'message':{'content':content},'finish_reason':'stop'}],
+                           'model':'fixture','usage':{}}).encode()
+        self.send_response(200); self.send_header('Content-Length',str(len(body)))
+        self.end_headers(); self.wfile.write(body)
+    def log_message(self,*args): pass
+server = ThreadingHTTPServer(('127.0.0.1',0),Handler)
+thread = threading.Thread(target=server.serve_forever,daemon=True); thread.start()
+env = dict(os.environ, OPENAI_BASE_URL=f'http://127.0.0.1:{server.server_port}/v1',
+           OPENAI_MODEL='fixture', OPENAI_API_KEY='local', FORMALSPECGEN_MCP_STRICT_JAVA_ONLY='1')
+def local(args):
+    proc = subprocess.run([sys.executable,'-m','pipeline.cli',*args,'--json','-'],
+                          env=env,capture_output=True,text=True,timeout=30)
+    result = json.loads(proc.stdout)['result']
+    assert proc.returncode == (0 if result['request_satisfied'] else 1),proc.stderr
+    return result
+async def run():
+    params = StdioServerParameters(command=sys.executable,args=['-u','-m','mcp_server'],env=env)
+    async with stdio_client(params) as (reader,writer):
+        async with ClientSession(reader,writer) as session:
+            await session.initialize()
+            names = {t.name for t in (await session.list_tools()).tools}
+            assert {'database_workflow','generate_tests'} <= names
+            async def call(name,args):
+                result = await session.call_tool(name,args)
+                assert not result.isError,result
+                return json.loads(result.content[0].text)
+            for operation in ['example','design','validate','normalize','generate-schema','generate-tests','build']:
+                args = {'operation':operation}
+                argv = ['db',operation]
+                if operation != 'example':
+                    args['source']='persistence-model.json'; argv += ['persistence-model.json']
+                remote = await call('database_workflow',args)
+                assert remote['request_satisfied'] and remote['claim']=='NO_PROOF',remote
+                assert local(argv) == {k:v for k,v in remote.items() if k!='mcp_admission'}
+            for source in ['missing.json','linked-model.json','../outside.json']:
+                remote = await call('database_workflow',{'operation':'design','source':source})
+                assert not remote['request_satisfied'] and remote['claim']=='NO_PROOF'
+            published = await call('database_workflow',{'operation':'build','source':'persistence-model.json','publish':True})
+            assert published['request_satisfied'],published
+            receipt = published['publication']['receipt']
+            assert hashlib.sha256(Path(receipt['manifest_path']).read_bytes()).hexdigest()==receipt['manifest_sha256']
+            for source,language in [('Sample.java','java'),('sample.rs','rust'),('sample.c','c'),('sample.cpp','cpp')]:
+                args={'source':source,'language':language,'provider':'openai','model':'fixture'}
+                remote=await call('generate_tests',args)
+                assert remote['request_satisfied'] and not remote['result']['tests_executed'],remote
+                argv=['test','generate',source,'--language',language,'--provider','openai','--model','fixture']
+                assert local(argv)=={k:v for k,v in remote.items() if k!='mcp_admission'}
+            rejected=await call('generate_tests',{'source':'sample.rs','language':'rust','provider':'openai','model':'unapproved'})
+            assert not rejected['request_satisfied']
+try:
+    asyncio.run(run())
+finally:
+    server.shutdown(); server.server_close(); thread.join(timeout=5)
+print('installed persistence and test-generation transport passed')
+'''
+    result = subprocess.run([sys.executable, "-c", script], cwd=empty, env=environment,
+                            capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, (result.stdout + result.stderr)[-6000:]
+    assert "installed persistence and test-generation transport passed" in result.stdout

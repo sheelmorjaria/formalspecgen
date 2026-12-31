@@ -26,6 +26,7 @@ dependencies = [
 
 [project.scripts]
 formalspecgen = "pipeline.cli:main"
+formalspecgen-db = "pipeline.db_studio:main"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.0,<2"]
@@ -33,6 +34,7 @@ a2a = ["a2a-sdk[http-server]==1.1.5"]
 
 [tool.setuptools.packages.find]
 include = ["pipeline*", "formalspec_core*"]
+exclude = ["pipeline.db_web.node_modules*"]
 
 [tool.setuptools]
 include-package-data = true
@@ -47,3 +49,6 @@ domains = ["domains/*.yaml"]
 
 [tool.setuptools.dynamic]
 version = { attr = "pipeline.__version__" }
+
+[tool.setuptools.package-data]
+pipeline = ["limitations.json", "db_web/*.html", "db_web/*.css", "db_web/*.js", "db_web/*.json"]

@@ -14,37 +14,9 @@ from .execution import ExecutionPolicy, ExecutionRequest, SourceSnapshot, Strict
 from .llm import LLMError, _chat_fn
 from .rust_support import _PRUSTI_ATTRIBUTE
 
-_FENCE = {
-    "rust": re.compile(r"```rust\s*\n(.*?)```", re.I | re.S),
-    "c": re.compile(r"```c\s*\n(.*?)```", re.I | re.S),
-    "cpp": re.compile(r"```cpp\s*\n(.*?)```", re.I | re.S),
-}
-
-_PROMPTS = {
-    "rust": """Generate only a Rust #[cfg(test)] module for the public API below. Use deterministic
-boundary examples satisfying #[requires]. Do not use unsafe, external crates, randomness, ignored
-tests, or change production code. Print FORMALSPEC_INPUT: before each case. Return one rust fence.""",
-    "c": """Generate only a bounded C11 test harness with int main(void) for the public API below.
-Use deterministic boundary examples satisfying ACSL requires. Use assert, no dynamic allocation,
-randomness, threads, or production-code changes. Print FORMALSPEC_INPUT: before each case. Return
-one c fence.""",
-    "cpp": """Generate only a bounded C++17 test harness with int main() for the public API below.
-Use deterministic boundary examples satisfying the assertion guards. Use assert from <cassert>, no
-dynamic allocation, no std::string, no exceptions with message strings, no randomness, threads, or
-production-code changes — string operations burn the sanitizer budget and hide the boundary
-obligations. Print FORMALSPEC_INPUT: before each case. Return one cpp fence.""",
-}
-
-
 def _generate_tests(code: str, language: str, provider: str) -> tuple[str, str]:
-    raw, model, _usage = _chat_fn(provider)([
-        {"role": "system", "content": _PROMPTS[language]},
-        {"role": "user", "content": code},
-    ], None, 0.0)
-    match = _FENCE[language].search(raw)
-    if not match:
-        raise ValueError(f"test generator returned no {language} code fence")
-    return match.group(1).strip() + "\n", model
+    from .test_generation_core import generate_native_tests
+    return generate_native_tests(code, language, _chat_fn(provider))
 
 
 def collect_polyglot_runtime_evidence(code: str, language: str, provider: str = "glm", *,
