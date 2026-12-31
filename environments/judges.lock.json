@@ -21,6 +21,9 @@
     ],
     "prusti": [
       "prusti"
+    ],
+    "diagram": [
+      "plantuml"
     ]
   },
   "judges": {
@@ -106,6 +109,17 @@
       ],
       "max_download_bytes": 400000000,
       "max_expanded_bytes": 1000000000,
+      "upstream_digest_origin": "GitHub release asset digest"
+    },
+    "plantuml": {
+      "version": "1.2026.10",
+      "url": "https://github.com/plantuml/plantuml/releases/download/v1.2026.10/plantuml.jar",
+      "sha256": "e9bc9e6b2eb715e8c0c929f3dcb5fc1923be13f37599b09c293c66d354e88686",
+      "format": "file",
+      "destination": "plantuml.jar",
+      "required_files": [],
+      "max_download_bytes": 32000000,
+      "max_expanded_bytes": 32000000,
       "upstream_digest_origin": "GitHub release asset digest"
     }
   }

@@ -792,3 +792,40 @@ print('installed persistence and test-generation transport passed')
                             capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, (result.stdout + result.stderr)[-6000:]
     assert "installed persistence and test-generation transport passed" in result.stdout
+
+
+def test_installed_diagram_interfaces(installed_wheel):
+    target,empty,environment=installed_wheel
+    script=r'''
+import asyncio,json,os,subprocess,sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+from pipeline import db_model,config
+import pipeline.diagramming.workflow as workflow
+assert Path(workflow.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve())
+Path('diagram-model.json').write_text(json.dumps(db_model.example()))
+Path('diagram-state.json').write_bytes(config.resource_path('domains','v2','inventory.json').read_bytes())
+async def run():
+ async with stdio_client(StdioServerParameters(command=sys.executable,args=['-u','-m','mcp_server'],env=os.environ.copy())) as (reader,writer):
+  async with ClientSession(reader,writer) as session:
+   await session.initialize()
+   assert 'diagram_workflow' in {t.name for t in (await session.list_tools()).tools}
+   for view,source in [('class','diagram-model.json'),('erd','diagram-model.json'),('state','diagram-state.json')]:
+    async def call(args):
+     result=await session.call_tool('diagram_workflow',args);assert not result.isError,result
+     return json.loads(result.content[0].text)
+    args={'operation':'generate','source':source,'view':view}
+    remote=await call(args);assert remote['request_satisfied'],remote
+    local=subprocess.run([sys.executable,'-m','pipeline.cli','diagram','generate',source,'--view',view,'--json','-'],capture_output=True,text=True,timeout=30)
+    assert local.returncode==0,local.stderr
+    assert json.loads(local.stdout)['result']=={k:v for k,v in remote.items() if k!='mcp_admission'}
+    element=remote['result']['diagram']['nodes'][0]['id']
+    assert (await call({**args,'operation':'trace','element':element,'expected_input_sha256':remote['result']['diagram']['input_sha256']}))['result']['trace']['captured_sources']
+    assert (await call({**args,'operation':'validate'}))['request_satisfied']
+    published=await call({**args,'publish':True});assert published['publication']['status']=='COMMITTED'
+asyncio.run(run())
+print('installed diagram interfaces passed')
+'''
+    result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=120)
+    assert result.returncode==0,(result.stdout+result.stderr)[-6000:]

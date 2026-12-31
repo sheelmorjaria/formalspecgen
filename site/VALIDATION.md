@@ -5,18 +5,18 @@ documentation validation, not formal verification or revision-bound acceptance e
 
 ## Checked publication inputs
 
-- `index.html` SHA-256: `9fc1dcb5c6fb557e8e64da060a8798e7610303cf5680780b1b2ff7b41ec0e1c7`
-- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `ba5aa158877f006894e699e1d2c381a2f0199d0fc3d8ff06cf7595d4e2591806`
-- `command_inventory.json` SHA-256: `aa4653f2996c8eaa84e6771b0d0c0179bd302269aa5ecbcae70b4af2fc900877`
-- `mcp_capabilities.json` SHA-256: `8f79b2fb6f06db65fcd92e557049e15ffc9add9f78e5732d7bf4a22b3f0e6219`
-- Parsed HTML element IDs: 26
-- Same-page fragment links checked: 21
+- `index.html` SHA-256: `de8d5ecd7a711bc8e2b1b197ecd4c7ea7d82487913463b1ce281372121e727f0`
+- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `36fcac568510576d69dc229e57965ce1f07ca2845ebf3ce8899b26e94f951e79`
+- `command_inventory.json` SHA-256: `e07e37cf39f8e266f3524ef5ad52324715a1b2b2c41c409c3c6e57d98ff22c7a`
+- `mcp_capabilities.json` SHA-256: `0c0b1c4f4affd053e959567f3b787494762d0a4d6559f9a92cd6f56d40ee3c76`
+- Parsed HTML element IDs: 27
+- Same-page fragment links checked: 22
 - Missing same-page targets: none
 - Duplicate element IDs: none
 - Linked publication files: `command_inventory.json`, `mcp_capabilities.json`,
   `VALIDATION.md`, `FORMALSPECGEN_USER_GUIDE.html`, and the archived `91c6790` guide
-- Operating-manual IDs: 209; local links and cross-page fragments checked
-- All 46 command-reference and index admission labels generated from the live inventory
+- Operating-manual IDs: 210; local links and cross-page fragments checked
+- All 47 command-reference and index admission labels generated from the live inventory
 - Unexpected relative assets: none
 - Handwritten verification, analysis, refactoring, and traceability MCP payloads validated through application request models
 - Current landing-page CLI examples parsed against the real CLI: 25

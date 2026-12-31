@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FormalSpecGen Design Studio</title><link rel="stylesheet" href="/design.css"></head>
+<body><header><h1>Design Studio</h1><p>Traceable views of relational and sequential behavioural models</p>
+<a id="database" href="/database">Open Database Studio</a></header>
+<main><p class="notice">Model-derived preview · NO_PROOF · Review not authenticated · Formal validation not performed</p>
+<div class="toolbar"><label>View <select id="view"><option value="class">Class</option><option value="erd">ER diagram</option><option value="state">Sequential V2 state transitions</option></select></label>
+<button id="example">Load example</button><label class="file">Open JSON <input id="file" type="file" accept=".json,application/json"></label><button id="generate">Generate view</button></div>
+<p id="error" role="alert" hidden></p><p id="status" role="status"></p>
+<div class="layout"><section><h2>Input model</h2><textarea id="source" aria-label="JSON model" spellcheck="false"></textarea>
+<p>Changes stay in this tab. No reviewed model or workspace file is modified.</p></section>
+<section><h2>Diagram</h2><div id="diagram" aria-label="Model diagram"></div>
+<div class="toolbar"><button id="svg" disabled>Save passive SVG</button><button id="json" disabled>Save preview JSON</button></div>
+<p>Browser rendering is a local preview. Use the admitted <code>diagram render</code> workflow for isolated rendering and immutable evidence.</p></section></div>
+<section><h2>Element navigation</h2><label>Element <select id="element" disabled></select></label><button id="trace" disabled>Inspect captured model reference</button>
+<pre id="details">Generate a view, then select a diagram node, relationship or attribute.</pre></section>
+<details><summary>Generated PlantUML</summary><pre id="plantuml"></pre></details>
+<p>Requirement associations are caller-declared. Diagrams do not establish invariant validity, reviewed intent or source/model refinement.</p></main>
+<script src="/uml/viz-global.js"></script><script type="module" src="/design.js"></script></body></html>

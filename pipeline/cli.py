@@ -1286,7 +1286,11 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
     from .generation_workflows import failure
     from .workflow_contracts import WorkflowContext
     try:
-        if args.command == "db":
+        if args.command == "diagram":
+            from .diagramming.workflow import DiagramRequest, diagram_workflow as run
+            request = DiagramRequest(args.operation, args.source, args.view, args.element,
+                                     args.max_states, args.max_edges, args.publish, args.expected_input_sha256)
+        elif args.command == "db":
             from .database_workflow import DatabaseRequest, database_workflow as run
             request = DatabaseRequest(args.operation, args.source, args.publish)
         else:
@@ -2528,6 +2532,17 @@ def build_parser(
     )
     common.add_argument("--model")
 
+    diagram = sub.add_parser("diagram", help="bounded model views, source tracing and isolated SVG export")
+    diagram.add_argument("operation", choices=["generate", "validate", "trace", "render"])
+    diagram.add_argument("source", help="relational or V2 JSON inside the workspace; no raw PlantUML")
+    diagram.add_argument("--view", choices=["class", "erd", "state"], required=True)
+    diagram.add_argument("--expected-input-sha256", help="captured input identity; required for trace")
+    diagram.add_argument("--element", help="trace only: exact diagram element identifier")
+    diagram.add_argument("--max-states", type=int, default=64)
+    diagram.add_argument("--max-edges", type=int, default=256)
+    diagram.add_argument("--publish", action="store_true", help="immutable output; required for render")
+    diagram.add_argument("--json", nargs="?", const="-", choices=["-"], help="structured stdout")
+
     database = sub.add_parser("db", help="bounded relational design and constraint-test generation; no SQL execution")
     database.add_argument("operation", choices=["example", "design", "validate", "normalize", "generate-schema", "generate-tests", "build"])
     database.add_argument("source", nargs="?", help="workspace JSON model; required except for example")
@@ -3264,7 +3279,7 @@ def dispatch(
 def _dispatch(
     args: argparse.Namespace, ui: TerminalUI, store: SessionStore, state: dict[str, Any]
 ) -> int:
-    if args.command in {"db", "test"}:
+    if args.command in {"db", "test", "diagram"}:
         return command_generation(args, ui)
     if args.command == "contract":
         return command_contract(args, ui)

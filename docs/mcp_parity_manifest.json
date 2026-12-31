@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "a15b67098981ee1f86dacf6e82915210f7f7515bf0ecb9046ae7b2eae306571c",
+  "plan_sha256": "785581653ae228164f0cb455dc244ff9656b8f66b023fbdb35812fa308324558",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -72,6 +72,7 @@
         "correct-behavior",
         "db",
         "design-system",
+        "diagram",
         "discover-algorithms",
         "doctor",
         "document-code",
@@ -120,6 +121,182 @@
     },
     "plugins": [],
     "commands": [
+      {
+        "command": "diagram",
+        "origin": "builtin",
+        "plugin_id": null,
+        "handler_id": "pipeline.cli:dispatch:diagram",
+        "human_only": false,
+        "mcp_exposed_intent": false,
+        "help": "bounded model views, source tracing and isolated SVG export",
+        "description": null,
+        "arguments": [
+          {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "generate",
+              "validate",
+              "trace",
+              "render"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "relational or V2 JSON inside the workspace; no raw PlantUML",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--view"
+            ],
+            "dest": "view",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "class",
+              "erd",
+              "state"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "dest": "expected_input_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "captured input identity; required for trace",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--element"
+            ],
+            "dest": "element",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "trace only: exact diagram element identifier",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--max-states"
+            ],
+            "dest": "max_states",
+            "positional": false,
+            "required": false,
+            "default": 64,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--max-edges"
+            ],
+            "dest": "max_edges",
+            "positional": false,
+            "required": false,
+            "default": 256,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "immutable output; required for render",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          }
+        ]
+      },
       {
         "command": "db",
         "origin": "builtin",
@@ -5194,16 +5371,16 @@
         ]
       }
     ],
-    "command_count": 46,
-    "argument_declaration_count": 256,
-    "sha256": "e06819b2715331df91faa58a37b86bcda7a6434c1aa2356c52f1b0736e5a2766"
+    "command_count": 47,
+    "argument_declaration_count": 265,
+    "sha256": "8e232b46ad948e9939c0fbc17def1081fff06742cb7212cffe377ad9819b9077"
   },
   "metrics": {
-    "discovered_commands": 46,
-    "mapped_commands": 46,
-    "discovered_argument_declarations": 256,
-    "mapped_argument_declarations": 256,
-    "commands_with_admitted_profile": 20,
+    "discovered_commands": 47,
+    "mapped_commands": 47,
+    "discovered_argument_declarations": 265,
+    "mapped_argument_declarations": 265,
+    "commands_with_admitted_profile": 21,
     "complete_workflow_commands": 0
   },
   "command_mappings": [
@@ -7692,6 +7869,402 @@
           "mcp_input_schema_not_observed",
           "argument_mappings_not_verified",
           "completion_contract_missing"
+        ]
+      }
+    },
+    {
+      "cli_command": "diagram",
+      "target_mcp_tool": "diagram_workflow",
+      "workflow_kind": "direct",
+      "requirements": "Bounded class/ER views of relational JSON and sequential V2 state graphs; raw PlantUML is not an input. Rendering uses a pinned jar in strict isolation with mandatory immutable publication. NO_PROOF throughout.",
+      "origin": "builtin",
+      "plugin_id": null,
+      "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--element"
+            ],
+            "dest": "element",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "trace only: exact diagram element identifier",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "element",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "dest": "expected_input_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "captured input identity; required for trace",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_input_sha256",
+          "disposition": "direct",
+          "requirement": "Bind tracing to the exact captured source version; reject stale selection."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": "structured stdout",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-edges"
+            ],
+            "dest": "max_edges",
+            "positional": false,
+            "required": false,
+            "default": 256,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_edges",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--max-states"
+            ],
+            "dest": "max_states",
+            "positional": false,
+            "required": false,
+            "default": 64,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": "int",
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "max_states",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "immutable output; required for render",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--view"
+            ],
+            "dest": "view",
+            "positional": false,
+            "required": true,
+            "default": null,
+            "choices": [
+              "class",
+              "erd",
+              "state"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "view",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "generate",
+              "validate",
+              "trace",
+              "render"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "relational or V2 JSON inside the workspace; no raw PlantUML",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Typed diagram request; generation and rendering have distinct effect ceilings."
+        }
+      ],
+      "adapter": {
+        "status": "admitted",
+        "profiles": [
+          {
+            "name": "diagram-model-views-v1",
+            "modes": [
+              "generate",
+              "trace",
+              "validate"
+            ],
+            "languages": [
+              "model"
+            ],
+            "backends": [
+              "builtin-diagram"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "diagram-model-derived-no-proof",
+            "required_effects": [
+              "workspace_read"
+            ]
+          },
+          {
+            "name": "diagram-isolated-svg-v1",
+            "modes": [
+              "render"
+            ],
+            "languages": [
+              "model"
+            ],
+            "backends": [
+              "plantuml-svg"
+            ],
+            "effects": [
+              "evidence_publication",
+              "external_execution",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "diagram-rendering-no-proof",
+            "required_effects": [
+              "evidence_publication",
+              "external_execution",
+              "workspace_read",
+              "workspace_write_new"
+            ]
+          }
+        ],
+        "compatibility_aliases": []
+      },
+      "mcp_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "view",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "element",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "max_states",
+            "required": false,
+            "default": 64,
+            "annotation": "int",
+            "keyword_only": false
+          },
+          {
+            "name": "max_edges",
+            "required": false,
+            "default": 256,
+            "annotation": "int",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_input_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "view",
+          "element",
+          "max_states",
+          "max_edges",
+          "publish",
+          "expected_input_sha256"
+        ]
+      },
+      "workflow_completion": {
+        "status": "incomplete",
+        "complete": false,
+        "mapped_mcp_fields": [
+          "element",
+          "expected_input_sha256",
+          "max_edges",
+          "max_states",
+          "operation",
+          "publish",
+          "source",
+          "view"
+        ],
+        "observed_mcp_fields": [
+          "element",
+          "expected_input_sha256",
+          "max_edges",
+          "max_states",
+          "operation",
+          "publish",
+          "source",
+          "view"
+        ],
+        "missing_mcp_fields": [],
+        "unverified_argument_mappings": [],
+        "required_variants": [
+          "bounds",
+          "class",
+          "erd",
+          "installed-wheel",
+          "permissions",
+          "publish",
+          "real-render-cli",
+          "real-render-mcp",
+          "state",
+          "trace",
+          "unsafe-svg",
+          "validate"
+        ],
+        "covered_variants": [],
+        "evidence_revision": null,
+        "acceptance_cases": [],
+        "transport_observation": null,
+        "blockers": [
+          "runner_acceptance_evidence_missing",
+          "required_acceptance_cases_missing_or_unpassed",
+          "workflow_variants_incomplete"
         ]
       }
     },
@@ -17063,5 +17636,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "df2190e53f68752008bee19ea0037ec85dd9658c4b59fdbd0b8cbdb0dc30278f"
+  "sha256": "5ff9f6133839976db2b2f640bc1b626f6b1545bb65b5e7fffe874a7bb9313f1e"
 }

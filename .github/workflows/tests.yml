@@ -343,6 +343,7 @@ jobs:
             echo "OPENJML_HOME=$RUNNER_TEMP/formalspecgen-judges/openjml-dist"
             echo "PRUSTI_BIN=$RUNNER_TEMP/formalspecgen-judges/prusti/prusti-rustc"
             echo "TLC_JAR=$RUNNER_TEMP/formalspecgen-judges/tla2tools.jar"
+            echo "FORMALSPECGEN_PLANTUML_JAR=$RUNNER_TEMP/formalspecgen-judges/plantuml.jar"
             echo "RUSTUP_HOME=$RUNNER_TEMP/formalspecgen-rustup"
             echo "CARGO_HOME=$RUNNER_TEMP/formalspecgen-cargo"
             echo "KANI_BIN=$RUNNER_TEMP/formalspecgen-judges/kani/$(python3 -c 'import json; print(json.load(open("environments/judges.lock.json"))["judges"]["kani"]["required_files"][0])')"
@@ -389,7 +390,7 @@ jobs:
             mirror=(--archive-url "prusti=$FSG_PRUSTI_ARCHIVE_URL")
           fi
           python scripts/install_judges.py \
-            --profile java --profile architecture --profile rust-bundles --profile c-cpp \
+            --profile java --profile architecture --profile rust-bundles --profile c-cpp --profile diagram \
             --prefix "$FSG_JUDGE_PREFIX" --cache "$RUNNER_TEMP/formalspecgen-judge-downloads" "${mirror[@]}"
       - name: Check pinned OpenJML installation
         run: test -x "$OPENJML_BIN" && "$OPENJML_BIN" --version
@@ -445,6 +446,7 @@ jobs:
         env:
           FORMALSPECGEN_REQUIRE_SANDBOX_ACCEPTANCE: "1"
           FORMALSPECGEN_TLC_ACCEPTANCE_DIR: ${{ runner.temp }}/tlc-acceptance
+          FORMALSPECGEN_DIAGRAM_ACCEPTANCE_DIR: ${{ runner.temp }}/diagram-acceptance
           FORMALSPECGEN_SEMGREP_ACCEPTANCE_DIR: ${{ runner.temp }}/semgrep-acceptance
           FORMALSPECGEN_REQUIRE_OPENJML_MCP_ACCEPTANCE: "1"
           FORMALSPECGEN_REQUIRE_MCP_TRANSPORT_ACCEPTANCE: "1"
@@ -460,6 +462,7 @@ jobs:
           echo "$$" | sudo tee "$FORMALSPECGEN_CGROUP_ROOT/runner/cgroup.procs" >/dev/null
           exec python -m pytest -q --no-cov \
             tests/test_sandbox_acceptance.py \
+            tests/test_diagram_acceptance.py \
             tests/test_mcp_openjml_acceptance.py \
             tests/test_refactor_workflow_acceptance.py \
             tests/test_apply_refactor_workflow.py \
@@ -469,6 +472,12 @@ jobs:
             tests/test_domain_session_transport.py \
             tests/test_domain_validation_workflow.py \
             tests/test_agentic_transport_acceptance.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diagram-acceptance-${{ github.sha }}
+          path: ${{ runner.temp }}/diagram-acceptance/
+          if-no-files-found: error
+          retention-days: 90
       - name: Check committed checkout before qualification
         if: always()
         run: |
@@ -600,12 +609,16 @@ jobs:
       - name: Provision Chromium and exercise real diagrams and PostgreSQL
         env:
           FORMALSPECGEN_DB_BROWSER_REPORT: ${{ runner.temp }}/database-browser.json
+          FORMALSPECGEN_DESIGN_BROWSER_REPORT: ${{ runner.temp }}/design-browser.json
         run: |
           python -m playwright install --with-deps chromium
           python -m scripts.check_database_studio
+          python -m scripts.check_design_studio
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: database-browser-node-${{ matrix.node-version }}-${{ github.sha }}
-          path: ${{ runner.temp }}/database-browser.json
+          path: |
+            ${{ runner.temp }}/database-browser.json
+            ${{ runner.temp }}/design-browser.json
           if-no-files-found: error
           retention-days: 90
