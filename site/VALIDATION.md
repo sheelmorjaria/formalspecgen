@@ -5,10 +5,10 @@ documentation validation, not formal verification or revision-bound acceptance e
 
 ## Checked publication inputs
 
-- `index.html` SHA-256: `7dde3ceac6eb41536d0f339b9ab7c19e6a04c1fbc4e0db31e97f9caf8713e467`
-- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `d55985bf9fdaab10df006978391f902df1eb71b02c35db3944000516c318e739`
-- `command_inventory.json` SHA-256: `c5460c1c74760937ca900af63fbb617b48a008955b6561e0a883195acc885411`
-- `mcp_capabilities.json` SHA-256: `bb41703ba878af6b36500df39d99db98b2d155e914890c21a12f05b7b8a4b73a`
+- `index.html` SHA-256: `6804b8107c0971e734549a4496e9028b4cb62de7de92262b87a0283621746548`
+- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `3007710183f770715be6ab74fd5b909aec43e7450268bf0f978d52d04615f53b`
+- `command_inventory.json` SHA-256: `51fb84617e9329df86f275837779c8a89419061ac470c96190de067e34624058`
+- `mcp_capabilities.json` SHA-256: `50f7e42b3e3b95e2a82f9f0328b10018e72f0f7007b88cf7c4bdb97297faa3a0`
 - Parsed HTML element IDs: 28
 - Same-page fragment links checked: 22
 - Missing same-page targets: none

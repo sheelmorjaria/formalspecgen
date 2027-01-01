@@ -7036,7 +7036,7 @@
       "cli_command": "reason",
       "proposed_mcp_tool": "analyse_projection",
       "workflow_kind": "direct",
-      "requirements": "Single version-pinned Scope19 profile: typed finite projections, independent result checking, strict external execution and immutable raw audit publication. No implementation proof or authority.",
+      "requirements": "Version-pinned finite projection profiles and explicit decision-table preparation with captured source identities. No implementation proof or authority.",
       "baseline_strict_mcp": "New finite-projection profiles; real engine remains operator-supplied.",
       "implementation_status": "admitted_pending_revision_bound_acceptance",
       "argument_mappings": [
@@ -7059,6 +7059,7 @@
             "choices": [
               "example",
               "validate",
+              "prepare",
               "project",
               "replay"
             ],
@@ -7163,7 +7164,11 @@
           "reference-check",
           "raw-audit",
           "installed-wheel",
-          "real-engine"
+          "real-engine",
+          "prepare",
+          "rules-handoff",
+          "rules-source-binding",
+          "rules-ambiguity"
         ],
         "acceptance_cases": [
           {
@@ -7234,6 +7239,34 @@
               "project",
               "replay",
               "raw-audit"
+            ]
+          },
+          {
+            "kind": "request_equivalence",
+            "test": "tests/test_rules_projection.py::test_cli_mcp_same_projection",
+            "variants": [
+              "prepare"
+            ]
+          },
+          {
+            "kind": "effect_enforcement",
+            "test": "tests/test_rules_projection.py::test_invalid_table_never_selects_an_outcome",
+            "variants": [
+              "rules-ambiguity"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_rules_projection.py::test_source_truth_and_information_loss",
+            "variants": [
+              "rules-handoff"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_rules_projection.py::test_linked_catalogue_is_captured_and_bound",
+            "variants": [
+              "rules-source-binding"
             ]
           }
         ]

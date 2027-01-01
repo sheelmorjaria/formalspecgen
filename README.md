@@ -2890,3 +2890,14 @@ The explicit language/backend/mode key prevents an ESBMC Python proposal from in
 `formalspecgen reason` and MCP `analyse_projection` share a version-pinned, bounded profile for explicit finite binary decisions. Example/validate are non-executing; project/replay require strict execution and new immutable artifacts. Independent checks validate opposing witnesses, minimal vocabulary extensions and definitions. All outcomes remain `NO_PROOF`, with no operational authority.
 
 The Pari engine is operator-supplied and is not bundled. Runtime/engine byte pins, exact raw-audit preservation, duplicate-JSON rejection, scope limits and qualification requirements are documented in [the Scope19 guide](docs/PARI_SCOPE19.md). A skipped real-engine acceptance test does not qualify the profile; current software-verification policy and native-core claims are unchanged.
+
+
+#### Prepare a projection from decision tables
+
+`formalspecgen reason prepare spec.json --publish --json -` captures a digest-bound
+candidate decision table, explicitly selected outcome and named comparison
+predicates. It rejects gaps, overlapping rules and grids exceeding 256 cases,
+retains source-case bindings, and returns an exact request for the separately
+permissioned Pari analysis. Preparation itself runs no judge or provider and
+retains `NO_PROOF`. See the [bridge guide](docs/RULES_PROJECTION.md) and
+[declared inventory example](examples/rules-projection/spec.json).

@@ -975,6 +975,26 @@ async def run():
    validated=await call({'operation':'validate','source':'projection.json'})
    assert local(['reason','validate','projection.json'])=={k:v for k,v in validated.items() if k!='mcp_admission'}
    assert validated['result']['execution'] is None and not validated['result']['invocation_authorized']
+   from pipeline.rules.example import example as rules_example
+   import hashlib
+   table=json.dumps(rules_example().model_dump(mode='json')).encode()
+   Path('rules.json').write_bytes(table)
+   spec={'schema_version':'formalspecgen-rules-projection-v1','question':'Reserve?',
+         'table':{'path':'rules.json','sha256':hashlib.sha256(table).hexdigest()},'outcome':'ACTION-reserve',
+         'predicates':[{'name':'Authenticated','condition':{'field':'authenticated','operator':'eq','value':True}}],
+         'allowed':[]}
+   Path('rules-spec.json').write_text(json.dumps(spec))
+   prepared=await call({'operation':'prepare','source':'rules-spec.json','publish':True})
+   assert prepared['request_satisfied'] and prepared['status']=='PROJECTION_PREPARED',prepared
+   assert not prepared['result']['pari_executed'] and 'external_execution' not in prepared['mcp_admission']['granted_effects']
+   counterpart=local(['reason','prepare','rules-spec.json','--publish'])
+   assert counterpart['result']==prepared['result']
+   following=prepared['next_request']['arguments']
+   assert following['expected_input_sha256']==hashlib.sha256(Path(following['source']).read_bytes()).hexdigest()
+   accepted=await call({**following,'operation':'validate','publish':False})
+   assert accepted['request_satisfied'] and accepted['result']['execution'] is None
+   rejected=await call(following)
+   assert not rejected['request_satisfied'] and rejected['status']=='TOOL_UNAVAILABLE'
    missing=await call({'operation':'project','source':'projection.json','publish':True})
    assert not missing['request_satisfied'] and missing['claim']=='NO_PROOF' and missing['status']=='TOOL_UNAVAILABLE'
    assert missing['publication']['status']=='COMMITTED'

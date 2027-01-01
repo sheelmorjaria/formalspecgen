@@ -358,3 +358,196 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
         "cases": cases,
     }
     (evidence / "acceptance.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+def test_real_rules_projection_handoff(tmp_path):
+    """Mandatory when provisioned: installed preparation -> separately admitted engine."""
+    if os.getenv("FORMALSPECGEN_REQUIRE_PARI_ACCEPTANCE") != "1":
+        pytest.skip(
+            "requires explicitly provisioned pinned Pari assets and installed transport"
+        )
+    from pipeline.generation_workflows import encoded, sha256
+
+    repository = Path(__file__).resolve().parents[1]
+    python = os.environ["FORMALSPECGEN_PARI_ACCEPTANCE_PYTHON"]
+    server = os.environ["FORMALSPECGEN_PARI_ACCEPTANCE_SERVER"]
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "pipeline.py").write_text("raise AssertionError('workspace imported')")
+    (workspace / "sitecustomize.py").write_text(
+        "raise AssertionError('workspace imported')"
+    )
+    example = repository / "examples/rules-projection"
+    table = (example / "table.json").read_bytes()
+    hidden = (example / "spec.json").read_bytes()
+    restored = json.loads(hidden)
+    restored["allowed"].append("Enough")
+    restored = encoded(restored)
+    inputs = {"table.json": table, "spec.json": hidden, "restored.json": restored}
+    for name, raw in inputs.items():
+        (workspace / name).write_bytes(raw)
+    root = Path(os.environ["FORMALSPECGEN_PARI_ACCEPTANCE_DIR"]) / "rules-handoff"
+    root.mkdir(parents=True, exist_ok=True)
+    environment = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("PYTHONPATH", "PYTHONHOME", "NODE_PATH", "NODE_OPTIONS")
+    }
+    environment.update(
+        FORMALSPECGEN_MCP_OUTPUT_ROOT="output", FORMALSPECGEN_MCP_STRICT_JAVA_ONLY="1"
+    )
+    cases = []
+    schemas = {}
+
+    def retain(result, prefix, invocation):
+        assert result["request_satisfied"] and result["claim"] == "NO_PROOF", result
+        assert result["publication"]["status"] == "COMMITTED"
+        artifacts = {}
+        for key, record in result["publication"]["artifacts"].items():
+            raw = Path(record["path"]).read_bytes()
+            assert sha256(raw) == record["sha256"]
+            output = root / prefix / key
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes(raw)
+            artifacts[str(output.relative_to(root))] = sha256(raw)
+        return {"result": result, "artifacts": artifacts, "invocation": invocation}
+
+    async def exercise():
+        from mcp import ClientSession, StdioServerParameters
+        from mcp.client.stdio import stdio_client
+
+        async with stdio_client(
+            StdioServerParameters(
+                command=python,
+                args=["-I", "-u", server],
+                cwd=str(workspace),
+                env=environment,
+            )
+        ) as (reader, writer):
+            async with ClientSession(reader, writer) as session:
+                await session.initialize()
+                schemas.update(
+                    {
+                        t.name: t.inputSchema
+                        for t in (await session.list_tools()).tools
+                        if t.name == "analyse_projection"
+                    }
+                )
+
+                async def call(arguments):
+                    response = await session.call_tool("analyse_projection", arguments)
+                    assert not response.isError, response
+                    return json.loads(response.content[0].text)
+
+                def local(arguments):
+                    command = [
+                        python,
+                        "-I",
+                        "-m",
+                        "pipeline.cli",
+                        "reason",
+                        arguments["operation"],
+                        arguments["source"],
+                        "--publish",
+                        "--json",
+                        "-",
+                    ]
+                    if arguments.get("expected_input_sha256"):
+                        command += [
+                            "--expected-input-sha256",
+                            arguments["expected_input_sha256"],
+                        ]
+                    process = subprocess.run(
+                        command,
+                        cwd=workspace,
+                        env=environment,
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                    )
+                    assert process.returncode == 0, process.stdout + process.stderr
+                    envelope = json.loads(process.stdout)
+                    return envelope["result"], {
+                        "command": command,
+                        "exit_code": process.returncode,
+                        "response": envelope,
+                    }
+
+                for name, source in [
+                    ("hidden", "spec.json"),
+                    ("restored", "restored.json"),
+                ]:
+                    for interface in ("mcp", "cli"):
+                        arguments = {
+                            "operation": "prepare",
+                            "source": source,
+                            "publish": True,
+                        }
+                        if interface == "mcp":
+                            prepared = await call(arguments)
+                            invocation = {
+                                "tool": "analyse_projection",
+                                "arguments": arguments,
+                            }
+                        else:
+                            prepared, invocation = local(arguments)
+                        assert (
+                            prepared["status"] == "PROJECTION_PREPARED"
+                            and not prepared["result"]["pari_executed"]
+                        )
+                        if interface == "mcp":
+                            assert (
+                                "external_execution"
+                                not in prepared["mcp_admission"]["granted_effects"]
+                            )
+                        preparation = retain(
+                            prepared, "prepare-" + interface + "-" + name, invocation
+                        )
+                        following = prepared["next_request"]["arguments"]
+                        if interface == "mcp":
+                            analysed = await call(following)
+                            invocation = {
+                                "tool": "analyse_projection",
+                                "arguments": following,
+                            }
+                        else:
+                            analysed, invocation = local(following)
+                        assert analysed["result"]["analysis"][
+                            "decision_preserving"
+                        ] is (name == "restored"), analysed
+                        assert (
+                            analysed["result"]["execution"]["policy_compliance"]
+                            == "ENFORCED"
+                        )
+                        analysis = retain(analysed, interface + "-" + name, invocation)
+                        analysis.update(interface=interface, name=name)
+                        cases.append(
+                            {
+                                "name": name,
+                                "interface": interface,
+                                "preparation": preparation,
+                                "analysis": analysis,
+                            }
+                        )
+
+    asyncio.run(exercise())
+    record = {
+        "schema": "formalspecgen-rules-projection-acceptance-v1",
+        "revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=repository, text=True
+        ).strip(),
+        "tree": subprocess.check_output(
+            ["git", "rev-parse", "HEAD^{tree}"], cwd=repository, text=True
+        ).strip(),
+        "working_tree_clean": not bool(
+            subprocess.check_output(
+                ["git", "status", "--porcelain"], cwd=repository, text=True
+            ).strip()
+        ),
+        "installed_python": python,
+        "installed_server": server,
+        "schemas": schemas,
+        "inputs": {n: base64.b64encode(raw).decode() for n, raw in inputs.items()},
+        "cases": cases,
+    }
+    (root / "acceptance.json").write_text(json.dumps(record, indent=2) + "\n")

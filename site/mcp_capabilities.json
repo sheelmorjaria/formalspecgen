@@ -4069,6 +4069,32 @@
           "profile_sha256": "391e1151bbfaa965b120e7aed5a39a10628deb614640182f62e0bf4992e5b939"
         },
         {
+          "name": "decision-table-projection-v1",
+          "modes": [
+            "prepare"
+          ],
+          "languages": [
+            "projection"
+          ],
+          "backends": [
+            "builtin-rules-projection"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "declared-outcome-projection-no-proof",
+          "required_effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "profile_sha256": "6c7c34520eeb9128b36719aa80c03083a43a3d9549a174a041bb44e12d99a864"
+        },
+        {
           "name": "pari-scope19-projection-v1",
           "modes": [
             "project",

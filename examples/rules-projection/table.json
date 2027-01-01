@@ -1,0 +1,150 @@
+{
+  "schema_version": "formalspecgen-decision-table-v1",
+  "status": "CANDIDATE",
+  "id": "RULESET-INVENTORY",
+  "title": "Reserve inventory",
+  "catalogue_sha256": null,
+  "variables": [
+    {
+      "name": "authenticated",
+      "kind": "bool",
+      "minimum": null,
+      "maximum": null
+    },
+    {
+      "name": "quantity",
+      "kind": "int",
+      "minimum": -1,
+      "maximum": 3
+    },
+    {
+      "name": "stock",
+      "kind": "int",
+      "minimum": 0,
+      "maximum": 3
+    }
+  ],
+  "admissibility": [],
+  "actions": [
+    {
+      "id": "ACTION-auth",
+      "label": "Reject authentication",
+      "kind": "outcome"
+    },
+    {
+      "id": "ACTION-quantity",
+      "label": "Reject nonpositive quantity",
+      "kind": "outcome"
+    },
+    {
+      "id": "ACTION-stock",
+      "label": "Reject insufficient stock",
+      "kind": "outcome"
+    },
+    {
+      "id": "ACTION-reserve",
+      "label": "Reserve stock",
+      "kind": "outcome"
+    },
+    {
+      "id": "ACTION-preserve",
+      "label": "Preserve stock",
+      "kind": "obligation"
+    }
+  ],
+  "rules": [
+    {
+      "id": "RULE-AUTH",
+      "conditions": [
+        {
+          "field": "authenticated",
+          "operator": "eq",
+          "value": false,
+          "other_field": null
+        }
+      ],
+      "actions": [
+        "ACTION-auth",
+        "ACTION-preserve"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "RULE-QUANTITY",
+      "conditions": [
+        {
+          "field": "authenticated",
+          "operator": "eq",
+          "value": true,
+          "other_field": null
+        },
+        {
+          "field": "quantity",
+          "operator": "le",
+          "value": 0,
+          "other_field": null
+        }
+      ],
+      "actions": [
+        "ACTION-quantity",
+        "ACTION-preserve"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "RULE-STOCK",
+      "conditions": [
+        {
+          "field": "authenticated",
+          "operator": "eq",
+          "value": true,
+          "other_field": null
+        },
+        {
+          "field": "quantity",
+          "operator": "gt",
+          "value": 0,
+          "other_field": null
+        },
+        {
+          "field": "quantity",
+          "operator": "gt",
+          "value": null,
+          "other_field": "stock"
+        }
+      ],
+      "actions": [
+        "ACTION-stock",
+        "ACTION-preserve"
+      ],
+      "requirements": []
+    },
+    {
+      "id": "RULE-RESERVE",
+      "conditions": [
+        {
+          "field": "authenticated",
+          "operator": "eq",
+          "value": true,
+          "other_field": null
+        },
+        {
+          "field": "quantity",
+          "operator": "gt",
+          "value": 0,
+          "other_field": null
+        },
+        {
+          "field": "quantity",
+          "operator": "le",
+          "value": null,
+          "other_field": "stock"
+        }
+      ],
+      "actions": [
+        "ACTION-reserve"
+      ],
+      "requirements": []
+    }
+  ]
+}

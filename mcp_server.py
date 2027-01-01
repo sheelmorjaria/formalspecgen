@@ -519,7 +519,7 @@ def analyse_projection(operation: str, source: str | None = None, publish: bool 
     try:
         request = ProjectionRequest(operation, source, publish, expected_input_sha256)
         admission = authorize_mcp_invocation("analyse_projection", mode=operation, language="projection",
-            backend="pari-scope19" if operation in ("project", "replay") else "builtin-projection",
+            backend="pari-scope19" if operation in ("project", "replay") else "builtin-rules-projection" if operation == "prepare" else "builtin-projection",
             effects=request.required_effects())
         if not admission.admitted:
             return admission.rejection()

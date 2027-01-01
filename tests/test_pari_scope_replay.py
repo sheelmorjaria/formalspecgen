@@ -8,13 +8,20 @@ import shutil
 import pytest
 
 from pipeline.generation_workflows import encoded, sha256
+from scripts import qualify_pari_scope as replay
 from scripts.qualify_pari_scope import Bundle, CASES, check_case, evaluate
 
 FIXTURE = Path(__file__).parent / "fixtures" / "pari_scope_replay"
 
 
 @pytest.fixture
-def evidence(tmp_path):
+def evidence(tmp_path, monkeypatch):
+    # This regression artifact intentionally represents an older pinned context.
+    # Production replay always derives expectations from the actual checked-out source.
+    expected = json.loads((FIXTURE / "case.json").read_bytes())["result"]["receipt"][
+        "generator_files"
+    ]
+    monkeypatch.setattr(replay, "generator_files", lambda: expected)
     root = tmp_path / "evidence"
     shutil.copytree(FIXTURE, root)
     return root, json.loads((root / "case.json").read_bytes())
@@ -177,3 +184,16 @@ def test_report_identity_and_case_inventory(evidence, change):
     (root / "acceptance.json").write_bytes(encoded(record))
     with pytest.raises(ValueError):
         evaluate(root, revision="r", tree="t")
+
+
+def test_rehashed_generator_identity_mismatch(evidence):
+    root, case = evidence
+    case["result"]["receipt"]["generator_files"]["pari_scope/models.py"] = "0" * 64
+    rewrite(
+        root,
+        case,
+        "generation-receipt.json",
+        lambda o: o["generator_files"].__setitem__("pari_scope/models.py", "0" * 64),
+    )
+    with pytest.raises(ValueError, match="implementation identity"):
+        check_case(case, Bundle(root))

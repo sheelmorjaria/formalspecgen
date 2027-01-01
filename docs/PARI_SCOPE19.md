@@ -11,9 +11,9 @@ formalspecgen reason project projection.json --publish --json -
 formalspecgen reason replay returned/pari-audit.json --publish --json -
 ```
 
-MCP uses `analyse_projection(operation, source=None, publish=False, expected_input_sha256=None)`. Operation is one of example, validate, project or replay. The profile is fixed to `pari-scope19-projection-v1`; callers cannot select JavaScript, module paths, export names, executables or resource policies.
+MCP uses `analyse_projection(operation, source=None, publish=False, expected_input_sha256=None)`. Operation is one of example, validate, prepare, project or replay. The profile is fixed to `pari-scope19-projection-v1`; callers cannot select JavaScript, module paths, export names, executables or resource policies.
 
-Example and validate perform no external execution. Source is required except for example. Project and replay require explicit immutable publication. Optional `--expected-input-sha256` binds the exact captured input/audit bytes, including whitespace; example rejects this option. Existing models and audits are never edited. Publication writes only new artifacts under the designated output root.
+Example and validate perform no external execution. Source is required except for example. Prepare, project and replay require explicit immutable publication. Optional `--expected-input-sha256` binds the exact captured input/audit bytes, including whitespace; example rejects this option. Existing models and audits are never edited. Publication writes only new artifacts under the designated output root.
 
 ## Input schema and scope
 
@@ -148,3 +148,11 @@ builds an installed wheel outside the checkout, runs mandatory strict CLI/MCP
 acceptance, replays the bundle, removes the private engine and retains only
 sanitized observations for ninety days. No engine or runtime bytes enter the
 artifact upload or cache. This CI channel does not confer redistribution rights.
+
+## Preparing an inquiry from decision tables
+
+`reason prepare spec.json --publish --json -` and the corresponding MCP
+`prepare` operation capture a versioned, digest-bound decision-table projection
+specification. They use a separate non-executing profile and return a published
+projection plus a digest-bound `project` continuation. No engine or provider is
+called during preparation. See [the bridge contract and worked example](RULES_PROJECTION.md).
