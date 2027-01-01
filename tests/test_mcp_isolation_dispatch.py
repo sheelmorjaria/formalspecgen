@@ -84,6 +84,7 @@ def test_strict_catalogue_contains_only_declared_supported_routes():
         "requirements_workflow": "non-executing",
         "rules_workflow": "non-executing",
         "engineering_workflow": "non-executing",
+        "analyse_projection": "strict-execution",
         "database_workflow": "non-executing", "generate_tests": "non-executing",
         "implement_code": "strict-execution",
         "draft_canonical_contract": "non-executing",
@@ -150,4 +151,4 @@ def test_server_registers_only_strict_catalogue_by_default(monkeypatch):
             "cancel_agent_run", "get_approval_request",
             "request_domain_promotion", "get_domain_promotion", "complete_domain_promotion",
             "complete_refactor_signing", "assess_security", "security_exploit", "apply_refactor", "verify_refactor", "verify_bisimulation",
-            "validate_domain", "draft_canonical_contract", "generate_traceability_matrix", "inspect_evidence", "describe_capabilities", "inspect_project", "inspect_contract", "start_domain_session", "get_domain_session", "continue_domain_session", "finalize_domain_candidate", "database_workflow", "generate_tests", "diagram_workflow", "requirements_workflow", "rules_workflow", "engineering_workflow"]
+            "validate_domain", "draft_canonical_contract", "generate_traceability_matrix", "inspect_evidence", "describe_capabilities", "inspect_project", "inspect_contract", "start_domain_session", "get_domain_session", "continue_domain_session", "finalize_domain_candidate", "database_workflow", "generate_tests", "diagram_workflow", "requirements_workflow", "rules_workflow", "engineering_workflow", "analyse_projection"]

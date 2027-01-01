@@ -1286,7 +1286,10 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
     from .generation_workflows import failure
     from .workflow_contracts import WorkflowContext
     try:
-        if args.command == "engineering":
+        if args.command == "reason":
+            from .pari_scope.workflow import ProjectionRequest, run
+            request = ProjectionRequest(args.operation, args.source, args.publish, args.expected_input_sha256)
+        elif args.command == "engineering":
             from .engineering_workflow import EngineeringRequest, run
             request = EngineeringRequest(args.operation, args.source, args.rules, args.database, args.domain, args.publish)
         elif args.command == "rules":
@@ -2542,6 +2545,13 @@ def build_parser(
     )
     common.add_argument("--model")
 
+    reason = sub.add_parser("reason", help="bounded finite projection analysis; no implementation proof")
+    reason.add_argument("operation", choices=["example", "validate", "project", "replay"])
+    reason.add_argument("source", nargs="?")
+    reason.add_argument("--publish", action="store_true", help="immutable artifacts; required for project/replay")
+    reason.add_argument("--expected-input-sha256", help="bind the exact captured source or raw audit bytes")
+    reason.add_argument("--json", nargs="?", const="-", choices=["-"])
+
     engineering = sub.add_parser("engineering", help="candidate model tests, traceability and reports")
     engineering.add_argument("operation", choices=["tests", "traceability", "report"])
     engineering.add_argument("source")
@@ -3317,7 +3327,7 @@ def dispatch(
 def _dispatch(
     args: argparse.Namespace, ui: TerminalUI, store: SessionStore, state: dict[str, Any]
 ) -> int:
-    if args.command in {"db", "test", "diagram", "requirements", "rules", "engineering"}:
+    if args.command in {"db", "test", "diagram", "requirements", "rules", "engineering", "reason"}:
         return command_generation(args, ui)
     if args.command == "contract":
         return command_contract(args, ui)

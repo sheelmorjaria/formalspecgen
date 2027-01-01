@@ -52,4 +52,5 @@ domains = ["domains/*.yaml"]
 version = { attr = "pipeline.__version__" }
 
 [tool.setuptools.package-data]
+"pipeline.pari_scope" = ["*.cjs"]
 pipeline = ["limitations.json", "db_web/*.html", "db_web/*.css", "db_web/*.js", "db_web/*.json", "design_web/*.html", "design_web/*.css", "design_web/*.js"]

@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "b06cb4eb7b7e12beda3b3e95e13f7883e8e3e15caf1fa3a391d3fc79ca26d8a1",
+  "plan_sha256": "a5414b42776f6ff4d81cca9baeaf798a8d6496c9f3bdb1768f9d6fbb61a41150",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -89,6 +89,7 @@
         "project",
         "promote-domain",
         "prove-equivalence",
+        "reason",
         "remediate",
         "requirements",
         "reverify",
@@ -124,6 +125,110 @@
     },
     "plugins": [],
     "commands": [
+      {
+        "command": "reason",
+        "origin": "builtin",
+        "plugin_id": null,
+        "handler_id": "pipeline.cli:dispatch:reason",
+        "human_only": false,
+        "mcp_exposed_intent": false,
+        "help": "bounded finite projection analysis; no implementation proof",
+        "description": null,
+        "arguments": [
+          {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "validate",
+              "project",
+              "replay"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "immutable artifacts; required for project/replay",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "dest": "expected_input_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "bind the exact captured source or raw audit bytes",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          }
+        ]
+      },
       {
         "command": "engineering",
         "origin": "builtin",
@@ -5810,16 +5915,16 @@
         ]
       }
     ],
-    "command_count": 50,
-    "argument_declaration_count": 287,
-    "sha256": "ec4615f927dd3f3b3a4a2e5469fe7adba2887556e02c4b97d62ff67f50d4654f"
+    "command_count": 51,
+    "argument_declaration_count": 292,
+    "sha256": "812d875c7e3ea4e7c3a5a911c9d01ff1f054d5edf086784a288fb4a795b633b1"
   },
   "metrics": {
-    "discovered_commands": 50,
-    "mapped_commands": 50,
-    "discovered_argument_declarations": 287,
-    "mapped_argument_declarations": 287,
-    "commands_with_admitted_profile": 24,
+    "discovered_commands": 51,
+    "mapped_commands": 51,
+    "discovered_argument_declarations": 292,
+    "mapped_argument_declarations": 292,
+    "commands_with_admitted_profile": 25,
     "complete_workflow_commands": 0
   },
   "command_mappings": [
@@ -13767,6 +13872,266 @@
       }
     },
     {
+      "cli_command": "reason",
+      "target_mcp_tool": "analyse_projection",
+      "workflow_kind": "direct",
+      "requirements": "Single version-pinned Scope19 profile: typed finite projections, independent result checking, strict external execution and immutable raw audit publication. No implementation proof or authority.",
+      "origin": "builtin",
+      "plugin_id": null,
+      "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "dest": "expected_input_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "bind the exact captured source or raw audit bytes",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_input_sha256",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "immutable artifacts; required for project/replay",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "validate",
+              "project",
+              "replay"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        }
+      ],
+      "adapter": {
+        "status": "admitted",
+        "profiles": [
+          {
+            "name": "projection-input-v1",
+            "modes": [
+              "example",
+              "validate"
+            ],
+            "languages": [
+              "projection"
+            ],
+            "backends": [
+              "builtin-projection"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "projection-input-no-proof"
+          },
+          {
+            "name": "pari-scope19-projection-v1",
+            "modes": [
+              "project",
+              "replay"
+            ],
+            "languages": [
+              "projection"
+            ],
+            "backends": [
+              "pari-scope19"
+            ],
+            "effects": [
+              "evidence_publication",
+              "external_execution",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "finite-projection-no-proof",
+            "required_effects": [
+              "evidence_publication",
+              "external_execution",
+              "workspace_read",
+              "workspace_write_new"
+            ]
+          }
+        ],
+        "compatibility_aliases": []
+      },
+      "mcp_input_schema": {
+        "fields": [
+          {
+            "name": "operation",
+            "required": true,
+            "default": null,
+            "annotation": "str",
+            "keyword_only": false
+          },
+          {
+            "name": "source",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "publish",
+            "required": false,
+            "default": false,
+            "annotation": "bool",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_input_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          }
+        ],
+        "field_names": [
+          "operation",
+          "source",
+          "publish",
+          "expected_input_sha256"
+        ]
+      },
+      "workflow_completion": {
+        "status": "incomplete",
+        "complete": false,
+        "mapped_mcp_fields": [
+          "expected_input_sha256",
+          "operation",
+          "publish",
+          "source"
+        ],
+        "observed_mcp_fields": [
+          "expected_input_sha256",
+          "operation",
+          "publish",
+          "source"
+        ],
+        "missing_mcp_fields": [],
+        "unverified_argument_mappings": [],
+        "required_variants": [
+          "bounds",
+          "example",
+          "installed-wheel",
+          "malformed",
+          "permissions",
+          "project",
+          "raw-audit",
+          "real-engine",
+          "reference-check",
+          "replay",
+          "validate"
+        ],
+        "covered_variants": [],
+        "evidence_revision": null,
+        "acceptance_cases": [],
+        "transport_observation": null,
+        "blockers": [
+          "runner_acceptance_evidence_missing",
+          "required_acceptance_cases_missing_or_unpassed",
+          "workflow_variants_incomplete"
+        ]
+      }
+    },
+    {
       "cli_command": "remediate",
       "target_mcp_tool": "remediate_code",
       "workflow_kind": "direct_or_task",
@@ -19015,5 +19380,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "f0fec0109c94779f5e807ec58ecefce4dc1558536b82d78986bcb12d61b000b1"
+  "sha256": "b93af4a49e9bdee13373a6eeaa1e3d4a9797259e5e2c49130612cb36daa9d98d"
 }

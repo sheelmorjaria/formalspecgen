@@ -3,9 +3,9 @@
   "application_version": "14.0.0",
   "plan_baseline_revision": "91c6790",
   "scope": "Generated live CLI inventory and static admission view; revision-bound completion requires CI acceptance evidence.",
-  "command_count": 50,
-  "argument_declaration_count": 287,
-  "commands_with_admitted_profile": 24,
+  "command_count": 51,
+  "argument_declaration_count": 292,
+  "commands_with_admitted_profile": 25,
   "commands_complete_without_ci_evidence": 0,
   "inventory_complete": true,
   "commands": [
@@ -4471,6 +4471,132 @@
       ]
     },
     {
+      "cli_command": "reason",
+      "mcp_tool": "analyse_projection",
+      "workflow_kind": "direct",
+      "admission_status": "admitted",
+      "completion_status": "incomplete",
+      "argument_declarations": [
+        {
+          "cli": {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "dest": "expected_input_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "bind the exact captured source or raw audit bytes",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_input_sha256",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--json"
+            ],
+            "dest": "json",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [
+              "-"
+            ],
+            "nargs": "?",
+            "const": "-",
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": null,
+          "disposition": "structured_response",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--publish"
+            ],
+            "dest": "publish",
+            "positional": false,
+            "required": false,
+            "default": false,
+            "choices": [],
+            "nargs": 0,
+            "const": true,
+            "type": null,
+            "action": "store_true",
+            "help": "immutable artifacts; required for project/replay",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "publish",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "operation"
+            ],
+            "dest": "operation",
+            "positional": true,
+            "required": true,
+            "default": null,
+            "choices": [
+              "example",
+              "validate",
+              "project",
+              "replay"
+            ],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "operation",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        },
+        {
+          "cli": {
+            "flags": [
+              "source"
+            ],
+            "dest": "source",
+            "positional": true,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": "?",
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "source",
+          "disposition": "direct",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments."
+        }
+      ]
+    },
+    {
       "cli_command": "remediate",
       "mcp_tool": "remediate_code",
       "workflow_kind": "direct_or_task",
@@ -6982,7 +7108,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "ec4615f927dd3f3b3a4a2e5469fe7adba2887556e02c4b97d62ff67f50d4654f",
+    "inventory_sha256": "812d875c7e3ea4e7c3a5a911c9d01ff1f054d5edf086784a288fb4a795b633b1",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }
