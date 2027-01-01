@@ -11,11 +11,11 @@ from pathlib import Path
 from pipeline.generation_workflows import sha256
 from pipeline.pari_scope.execution import ENGINE_SHA256
 
-PARTS = 11
+PARTS = 17
 
 
 def restore(root, parts):
-    if len(parts) != PARTS or any(not p or len(p) > 48000 for p in parts):
+    if len(parts) != PARTS or any(not p or len(p) > 32000 for p in parts):
         raise ValueError("private engine parts missing or oversized")
     try:
         compressed = base64.b64decode("".join(parts), validate=True)

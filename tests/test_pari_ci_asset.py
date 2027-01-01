@@ -29,7 +29,14 @@ def test_restore_exact_private_bytes(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "values", [[], [""] * 11, ["A" * 48001] * 11, ["not base64!"] * 11, ["YWJj"] * 11]
+    "values",
+    [
+        [],
+        [""] * module.PARTS,
+        ["A" * 32001] * module.PARTS,
+        ["not base64!"] * module.PARTS,
+        ["YWJj"] * module.PARTS,
+    ],
 )
 def test_missing_or_malformed_parts(tmp_path, values):
     with pytest.raises(ValueError):

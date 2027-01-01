@@ -136,9 +136,9 @@ a skipped test or job never establishes real-engine acceptance. The job requires
   and `main`, without pull-request merge-ref or wildcard access.
 - Environment variable `FSG_PARI_QUALIFICATION_SHA` containing the exact selected
   commit. A mismatch fails before asset restoration.
-- Eleven environment secrets `FSG_PARI_PART_01` through `FSG_PARI_PART_11` holding
+- Seventeen environment secrets `FSG_PARI_PART_01` through `FSG_PARI_PART_17` holding
   ordered chunks of the base64-encoded, gzip-compressed operator engine, at most
-  48,000 characters per part. These are private asset transport, not repository
+  32,000 characters per part. These are private asset transport, not repository
   contents or downloadable qualification artifacts.
 
 The restoration helper limits decompression, requires the fixed engine digest,

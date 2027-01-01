@@ -692,6 +692,12 @@ jobs:
           FSG_PARI_PART_09: ${{ secrets.FSG_PARI_PART_09 }}
           FSG_PARI_PART_10: ${{ secrets.FSG_PARI_PART_10 }}
           FSG_PARI_PART_11: ${{ secrets.FSG_PARI_PART_11 }}
+          FSG_PARI_PART_12: ${{ secrets.FSG_PARI_PART_12 }}
+          FSG_PARI_PART_13: ${{ secrets.FSG_PARI_PART_13 }}
+          FSG_PARI_PART_14: ${{ secrets.FSG_PARI_PART_14 }}
+          FSG_PARI_PART_15: ${{ secrets.FSG_PARI_PART_15 }}
+          FSG_PARI_PART_16: ${{ secrets.FSG_PARI_PART_16 }}
+          FSG_PARI_PART_17: ${{ secrets.FSG_PARI_PART_17 }}
         run: python -m scripts.restore_pari_ci_asset
       - name: Provision strict namespace and cgroup controls
         run: |
