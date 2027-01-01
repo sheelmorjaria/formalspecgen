@@ -35,7 +35,7 @@ concurrency:
 jobs:
   lint:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: Static lint and generated-file checks
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}Static lint and generated-file checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -81,7 +81,7 @@ jobs:
 
   build:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: Build Python distributions
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}Build Python distributions
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -110,6 +110,7 @@ jobs:
 
   test:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
+    name: ${{ inputs.pari_only && 'Not selected - test' || 'test' }} (${{ matrix.python-version }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -195,7 +196,7 @@ jobs:
 
   rust-lanes:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: Rayon and Tokio strict-offline gates
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}Rayon and Tokio strict-offline gates
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -235,7 +236,7 @@ jobs:
 
   a2a-acceptance:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: Official A2A and MCP bridge acceptance
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}Official A2A and MCP bridge acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -268,7 +269,7 @@ jobs:
 
   mcp-parity-acceptance:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: MCP transport and parity acceptance
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}MCP transport and parity acceptance
     runs-on: ubuntu-24.04
     # Completion reports require passing unit checks and their provisioned evidence.
     needs: [test, sandbox-acceptance]
@@ -337,7 +338,7 @@ jobs:
 
   sandbox-acceptance:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: Real sandbox and polyglot verifier acceptance
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}Real sandbox and polyglot verifier acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -589,7 +590,7 @@ jobs:
 
   database-browser:
     if: github.event_name != 'workflow_dispatch' || !inputs.pari_only
-    name: Database Studio browser (Node ${{ matrix.node-version }})
+    name: ${{ inputs.pari_only && 'Not selected - ' || '' }}Database Studio browser (Node ${{ matrix.node-version }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -713,8 +714,7 @@ jobs:
           FORMALSPECGEN_REQUIRE_PARI_ACCEPTANCE: "1"
           FORMALSPECGEN_PARI_ACCEPTANCE_DIR: ${{ runner.temp }}/pari-acceptance
         run: |
-          echo $$ > "$FORMALSPECGEN_CGROUP_ROOT/cgroup.procs"
-          echo $$ > "$FORMALSPECGEN_CGROUP_ROOT/runner/cgroup.procs"
+          echo "$$" | sudo tee "$FORMALSPECGEN_CGROUP_ROOT/runner/cgroup.procs" >/dev/null
           python -m pytest tests/test_pari_scope_acceptance.py --no-cov -q
           python -m scripts.qualify_pari_scope --evidence "$RUNNER_TEMP/pari-acceptance" --output "$RUNNER_TEMP/pari-acceptance/replay.json"
       - name: Remove private engine bytes
