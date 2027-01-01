@@ -104,3 +104,47 @@ python -m pytest --no-cov -q tests/test_pari_scope_acceptance.py
 Real qualification requires an installed environment. Set `FORMALSPECGEN_PARI_ACCEPTANCE_PYTHON` and `FORMALSPECGEN_PARI_ACCEPTANCE_SERVER` to the installed interpreter and module. The test uses isolated Python startup and adversarial workspace import names, compares real CLI/MCP results, captures immutable artifacts, checks every retained digest and records commit/tree/clean-worktree identities. It covers lost/restored information, weights, empty scope, raw replay, key-order rejection, duplicate JSON and stale source identities.
 
 **A skipped real-engine test is not acceptance evidence.** Hosted CI without separately provisioned assets cannot qualify the real-engine profile. Report local provisioned validation separately from trusted exact-revision CI qualification; the checked-in parity baseline remains evidence-free and whole-command completion is not asserted by admission alone.
+
+## Revision-bound replay and private CI
+
+`scripts.qualify_pari_scope` consumes the sanitized acceptance-v2 bundle from
+`tests/test_pari_scope_acceptance.py`. It requires a clean committed revision,
+all eighteen declared CLI/MCP cases, the observed tool schema and invocation
+arguments, installed transport paths, and captured fixture bytes. The evaluator
+checks the independent finite reference, exact execution policy and snapshot,
+raw audit identity, published payload, receipt, ledger chain and terminal result.
+It reads only bounded relative bundle copies, never the original runner paths.
+
+```bash
+python -m scripts.qualify_pari_scope \
+  --evidence /operator/pari-acceptance \
+  --output /operator/pari-replay.json
+```
+
+`REPLAY_MATCHED` means the supplied observations are internally consistent with
+the tested implementation. It does not authenticate their origin or grant an
+approval. Trusted CI run identity and its exact commit must be checked separately.
+The checked-in replay fixture is regression test data, not qualification evidence.
+Whole-command completion is not changed by this scoped replay report.
+
+The existing tests workflow includes an independent, manual-only
+`Private Pari Scope19 qualification` job. Ordinary pull-request runs skip it;
+a skipped test or job never establishes real-engine acceptance. The job requires:
+
+- Repository variable `FSG_PARI_CI_ENABLED=1`.
+- Environment `pari-qualification`, restricted to the explicitly trusted branch
+  and `main`, without pull-request merge-ref or wildcard access.
+- Environment variable `FSG_PARI_QUALIFICATION_SHA` containing the exact selected
+  commit. A mismatch fails before asset restoration.
+- Eleven environment secrets `FSG_PARI_PART_01` through `FSG_PARI_PART_11` holding
+  ordered chunks of the base64-encoded, gzip-compressed operator engine, at most
+  48,000 characters per part. These are private asset transport, not repository
+  contents or downloadable qualification artifacts.
+
+The restoration helper limits decompression, requires the fixed engine digest,
+and creates a new private runner directory. The `pari_only=true` manual input runs this job without duplicating ordinary CI.
+The job installs the pinned runtime,
+builds an installed wheel outside the checkout, runs mandatory strict CLI/MCP
+acceptance, replays the bundle, removes the private engine and retains only
+sanitized observations for ninety days. No engine or runtime bytes enter the
+artifact upload or cache. This CI channel does not confer redistribution rights.

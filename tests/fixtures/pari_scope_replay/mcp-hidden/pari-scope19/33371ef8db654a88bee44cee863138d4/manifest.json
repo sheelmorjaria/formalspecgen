@@ -1,0 +1,196 @@
+{
+  "artifacts": [
+    {
+      "path": "run.json",
+      "sha256": "968a3c4229ea15a5eb361640380b807467c7c5a9f88ce8849427faf01232b6a2",
+      "size": 191
+    },
+    {
+      "path": "001-proof.json",
+      "sha256": "ed102ccf612e574ee49fe3803a50776ebc4fd90cc241e36aa9b4a358cbe71175",
+      "size": 7253
+    }
+  ],
+  "committed_at": "2027-01-01T14:59:07.648652+00:00",
+  "publication_guarantee": "application-write-once",
+  "run_id": "33371ef8db654a88bee44cee863138d4",
+  "schema": "formalspecgen-evidence-manifest-v1",
+  "terminal": {
+    "claim": "NO_PROOF",
+    "claim_limits": {
+      "proof": false,
+      "tests_executed": false
+    },
+    "execution_stages": [
+      {
+        "command": [
+          "/input/node",
+          "--permission",
+          "--allow-fs-read=/input",
+          "--max-old-space-size=128",
+          "/input/dispatcher.cjs",
+          "project"
+        ],
+        "enforced_policy": {
+          "filesystem": "readonly-input-bounded-tmpfs",
+          "max_file_bytes": 167772160,
+          "max_memory_bytes": 536870912,
+          "max_output_bytes": 1000000,
+          "max_processes": 32,
+          "max_temporary_bytes": 8388608,
+          "max_workspace_bytes": 8388608,
+          "network": "denied",
+          "profile": "linux-bwrap-cgroup-v2",
+          "timeout_s": 30
+        },
+        "exit_code": 0,
+        "message": "",
+        "output": "{\"input\":{\"allowed\":[\"Approved\",\"Enough\"],\"operators\":[\"Approved\",\"Enough\",\"Hold\"],\"question\":\"May the batch be issued?\",\"weights\":null,\"worlds\":[{\"bits\":\"000\",\"id\":\"W0\",\"target\":0},{\"bits\":\"001\",\"id\":\"W1\",\"target\":0},{\"bits\":\"010\",\"id\":\"W2\",\"target\":0},{\"bits\":\"011\",\"id\":\"W3\",\"target\":0},{\"bits\":\"100\",\"id\":\"W4\",\"target\":0},{\"bits\":\"101\",\"id\":\"W5\",\"target\":0},{\"bits\":\"110\",\"id\":\"W6\",\"target\":1},{\"bits\":\"111\",\"id\":\"W7\",\"target\":0}]},\"n\":8,\"yes\":1,\"no\":7,\"state\":\"ignorance\",\"probability\":null,\"visible\":[\"Approved\",\"Enough\"],\"hidden\":[\"Hold\"],\"groups\":[{\"signature\":\"00\",\"yes\":[],\"no\":[\"W0\",\"W1\"]},{\"signature\":\"01\",\"yes\":[],\"no\":[\"W2\",\"W3\"]},{\"signature\":\"10\",\"yes\":[],\"no\":[\"W4\",\"W5\"]},{\"signature\":\"11\",\"yes\":[\"W6\"],\"no\":[\"W7\"]}],\"expressible\":false,\"witness\":{\"yes\":\"W6\",\"no\":\"W7\",\"signature\":\"11\"},\"locked\":null,\"extensions\":[[\"Hold\"]],\"definitions\":[]}",
+        "output_truncated": false,
+        "policy_compliance": "ENFORCED",
+        "readonly_paths": [],
+        "requested_policy": {
+          "filesystem": "readonly-input-bounded-tmpfs",
+          "max_file_bytes": 167772160,
+          "max_memory_bytes": 536870912,
+          "max_output_bytes": 1000000,
+          "max_processes": 32,
+          "max_temporary_bytes": 8388608,
+          "max_workspace_bytes": 8388608,
+          "network": "denied",
+          "profile": "linux-bwrap-cgroup-v2",
+          "timeout_s": 30
+        },
+        "resource_events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0,
+          "pids_max": 0,
+          "sock_throttled": 0
+        },
+        "snapshot_files": [
+          {
+            "path": "captured-source.json",
+            "sha256": "738563867a478108d6218e85b571bd133303d37bef590b33c80b3dc414589e2d",
+            "size": 542
+          },
+          {
+            "path": "data.json",
+            "sha256": "18169816dc415fc07bb23102103621d83d33f76de895add4a4638b28951d214f",
+            "size": 426
+          },
+          {
+            "path": "dispatcher.cjs",
+            "sha256": "cf3c8ce9bf6ca4be17b3124b0594fbfb57c131578527f565db14f498fb5bdbf0",
+            "size": 925
+          },
+          {
+            "path": "node",
+            "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+            "size": 126595440
+          },
+          {
+            "path": "pari.cjs",
+            "sha256": "524dd1d6ddbe10449ce96f7ef3f77232d68a5ea6da692a19aa0ab1f09d8244d2",
+            "size": 1195231
+          }
+        ],
+        "snapshot_manifest_sha256": "11d58e0a91be50ba1f3513619b87263bdcea601211d540b4489ad1e3de0d0b67",
+        "status": "COMPLETED",
+        "timed_out": false,
+        "tool": "pari-scope19"
+      }
+    ],
+    "final_status": "PROJECTION_ANALYSED",
+    "inputs": {
+      "captured": {
+        "path": "hidden.json",
+        "sha256": "738563867a478108d6218e85b571bd133303d37bef590b33c80b3dc414589e2d",
+        "size": 542
+      }
+    },
+    "mcp_admission": {
+      "admission_policy_version": "mcp-admission-v3",
+      "backend": "pari-scope19",
+      "granted_effects": [
+        "evidence_publication",
+        "external_execution",
+        "workspace_read",
+        "workspace_write_new"
+      ],
+      "language": "projection",
+      "mode": "project",
+      "profile": "pari-scope19-projection-v1",
+      "profile_definition": {
+        "backends": [
+          "pari-scope19"
+        ],
+        "effects": [
+          "evidence_publication",
+          "external_execution",
+          "workspace_read",
+          "workspace_write_new"
+        ],
+        "evidence": "finite-projection-no-proof",
+        "languages": [
+          "projection"
+        ],
+        "modes": [
+          "project",
+          "replay"
+        ],
+        "name": "pari-scope19-projection-v1",
+        "output_scope": "designated-new-artifacts",
+        "providers": [],
+        "required_effects": [
+          "evidence_publication",
+          "external_execution",
+          "workspace_read",
+          "workspace_write_new"
+        ]
+      },
+      "profile_sha256": "19041633dc6d89ba4bb2ded271f8bf6431b8ffafdf92ad0d6c45e84be0d822c1",
+      "provider": null,
+      "requested_effects": [
+        "evidence_publication",
+        "external_execution",
+        "workspace_read",
+        "workspace_write_new"
+      ]
+    },
+    "request_satisfied": true,
+    "schema": "formalspecgen-multistage-evidence-v1",
+    "semantic_bindings": {
+      "claim": "NO_PROOF",
+      "generator_files": {
+        "generation_workflows.py": "9c28d6a097dd8f422d5631c55a6b793ec56e37a9c407e65840270a1c2cda9f79",
+        "pari_scope/dispatcher.cjs": "cf3c8ce9bf6ca4be17b3124b0594fbfb57c131578527f565db14f498fb5bdbf0",
+        "pari_scope/execution.py": "15405f1537e592a265268308794c28e09e5fa7ddbf7150d93fcd2ad2fe91b4e6",
+        "pari_scope/models.py": "fe5914ca08cfe99c83fed6dd2f3d84e4608d1588108e1f10b8c940f15a082920",
+        "pari_scope/reference.py": "828ba8c947a6c3db036820b05e8c0a5313f62925b0083aa9cddeadb1853a6bb1",
+        "pari_scope/workflow.py": "c623bad6bdb5c564180edf3d03c2418accdb089794715868f995d23b501aee7d"
+      },
+      "input": {
+        "path": "hidden.json",
+        "sha256": "738563867a478108d6218e85b571bd133303d37bef590b33c80b3dc414589e2d",
+        "size": 542
+      },
+      "output_sha256": "341aba1c382e5e0385362e993579a09660d94ab53008174052e225dfe07b72e2",
+      "request_sha256": "832de1c17ad9aba0ed2255ef5c0e71b0d44db6722aaa8ae327b1a1cc09aae01e",
+      "review_authenticated": false,
+      "schema": "formalspecgen-generation-receipt-v1",
+      "tests_executed": false,
+      "workflow": "pari-scope19"
+    },
+    "workflow": "pari-scope19",
+    "workflow_request": {
+      "expected_input_sha256": null,
+      "operation": "project",
+      "publish": true,
+      "source": "hidden.json"
+    }
+  }
+}

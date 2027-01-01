@@ -1,12 +1,12 @@
 """Opt-in real operator-asset qualification. A skip is never acceptance evidence."""
 
 import asyncio
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 
 import pytest
 from pipeline.pari_scope.models import example
@@ -77,8 +77,9 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
     )
     evidence.mkdir(parents=True, exist_ok=True)
     cases = []
+    schemas = {}
 
-    def check(value, interface, name, expected_status, satisfied):
+    def check(value, interface, name, expected_status, satisfied, invocation):
         assert (
             value["status"] == expected_status
             and value["request_satisfied"] is satisfied
@@ -120,6 +121,7 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
                 "interface": interface,
                 "result": value,
                 "artifacts": artifacts,
+                "invocation": invocation,
             }
         )
 
@@ -137,6 +139,14 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
         ) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()
+                tools = await session.list_tools()
+                schemas.update(
+                    {
+                        t.name: t.inputSchema
+                        for t in tools.tools
+                        if t.name == "analyse_projection"
+                    }
+                )
 
                 async def pair(name, operation, source, status, satisfied):
                     arguments = {
@@ -147,7 +157,14 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
                     response = await session.call_tool("analyse_projection", arguments)
                     assert not response.isError, response
                     remote = json.loads(response.content[0].text)
-                    check(remote, "mcp", name, status, satisfied)
+                    check(
+                        remote,
+                        "mcp",
+                        name,
+                        status,
+                        satisfied,
+                        {"tool": "analyse_projection", "arguments": arguments},
+                    )
                     process = subprocess.run(
                         [
                             python,
@@ -170,8 +187,20 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
                     assert process.returncode == (0 if satisfied else 1), (
                         process.stdout + process.stderr
                     )
-                    local = json.loads(process.stdout)["result"]
-                    check(local, "cli", name, status, satisfied)
+                    envelope = json.loads(process.stdout)
+                    local = envelope["result"]
+                    check(
+                        local,
+                        "cli",
+                        name,
+                        status,
+                        satisfied,
+                        {
+                            "command": process.args,
+                            "exit_code": process.returncode,
+                            "response": envelope,
+                        },
+                    )
                     assert local["result"].get("analysis") == remote["result"].get(
                         "analysis"
                     )
@@ -260,6 +289,14 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
                         "interface": "mcp",
                         "result": duplicate,
                         "artifacts": {},
+                        "invocation": {
+                            "tool": "analyse_projection",
+                            "arguments": {
+                                "operation": "replay",
+                                "source": "duplicate.json",
+                                "publish": True,
+                            },
+                        },
                     }
                 )
                 response = await session.call_tool(
@@ -279,13 +316,22 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
                         "interface": "mcp",
                         "result": stale,
                         "artifacts": {},
+                        "invocation": {
+                            "tool": "analyse_projection",
+                            "arguments": {
+                                "operation": "project",
+                                "source": "hidden.json",
+                                "publish": True,
+                                "expected_input_sha256": "0" * 64,
+                            },
+                        },
                     }
                 )
 
     asyncio.run(run())
     repository = Path(__file__).resolve().parents[1]
     report = {
-        "schema": "formalspecgen-pari-scope19-acceptance-v1",
+        "schema": "formalspecgen-pari-scope19-acceptance-v2",
         "revision": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=repository, text=True
         ).strip(),
@@ -297,6 +343,16 @@ def test_real_pinned_scope19_cli_mcp(tmp_path):
                 ["git", "status", "--porcelain"], cwd=repository, text=True
             ).strip()
         ),
+        "schemas": schemas,
+        "installed_python": python,
+        "installed_server": server,
+        "inputs": {
+            p.name: {
+                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                "base64": base64.b64encode(p.read_bytes()).decode(),
+            }
+            for p in workspace.glob("*.json")
+        },
         "claim": "NO_PROOF",
         "scope": "operator-provisioned-local-or-CI; no implicit qualification from skipped tests",
         "cases": cases,
