@@ -46,6 +46,7 @@ class ProjectionRequest:
             "example",
             "validate",
             "prepare",
+            "check-actions",
             "project",
             "replay",
         ):
@@ -61,11 +62,11 @@ class ProjectionRequest:
         ):
             raise ValueError("expected_input_sha256 must be an exact SHA-256 digest")
         if (
-            self.operation in ("prepare", "project", "replay")
+            self.operation in ("prepare", "check-actions", "project", "replay")
             and self.publish is not True
         ):
             raise ValueError(
-                "prepare, project and replay require immutable publication"
+                "prepare, check-actions, project and replay require immutable publication"
             )
         self.required_effects()
 
@@ -98,6 +99,10 @@ def run(request, context, *, executor=None):
             raise ValueError("captured projection input changed")
         document = db_model.decode(content)
         bounded_tree(document)
+        if request.operation == "check-actions":
+            from .action_workflow import run as check_actions
+
+            return check_actions(request, context, content, identity, document)
         if request.operation == "prepare":
             from .rules_projection import prepare
 

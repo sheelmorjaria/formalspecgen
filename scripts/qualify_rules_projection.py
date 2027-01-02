@@ -19,7 +19,17 @@ from pipeline.rules.models import parse
 from scripts.qualify_pari_scope import Bundle, check_case, require, same
 
 
-def publication(bundle, record, prefix):
+def publication(
+    bundle,
+    record,
+    prefix,
+    *,
+    expected_workflow="rules-projection",
+    expected_status="PROJECTION_PREPARED",
+    expected_satisfied=True,
+    additional_files=None,
+    generator_modules=None,
+):
     result = record["result"]
     publication = result["publication"]
     require(publication["status"] == "COMMITTED", "preparation not published")
@@ -47,9 +57,12 @@ def publication(bundle, record, prefix):
             "generated.json",
             "generation-receipt.json",
             "captured-input",
-            "projection.json",
-            "source-table.json",
-        },
+        }
+        | set(
+            additional_files
+            if additional_files is not None
+            else ("projection.json", "source-table.json")
+        ),
         "unexpected preparation artifacts",
     )
     same(
@@ -69,13 +82,13 @@ def publication(bundle, record, prefix):
         "preparation request/output differs",
     )
     require(
-        receipt["workflow"] == "rules-projection"
+        receipt["workflow"] == expected_workflow
         and receipt["claim"] == "NO_PROOF"
         and receipt["tests_executed"] is False
         and receipt["review_authenticated"] is False,
         "preparation claim differs",
     )
-    modules = (
+    modules = generator_modules or (
         "pari_scope/rules_projection.py",
         "pari_scope/models.py",
         "pari_scope/workflow.py",
@@ -114,10 +127,10 @@ def publication(bundle, record, prefix):
             "preparation ledger digest differs",
         )
     for field, value in {
-        "final_status": "PROJECTION_PREPARED",
-        "request_satisfied": True,
+        "final_status": expected_status,
+        "request_satisfied": expected_satisfied,
         "claim": "NO_PROOF",
-        "workflow": "rules-projection",
+        "workflow": expected_workflow,
         "workflow_request": result["request"],
         "execution_stages": [],
         "inputs": {"captured": receipt["input"]},
@@ -138,7 +151,7 @@ def publication(bundle, record, prefix):
     )
     require(
         proof["claim"] == "NO_PROOF"
-        and proof["status"] == "PROJECTION_PREPARED"
+        and proof["status"] == expected_status
         and proof["state"] == "PROOF"
         and proof["sequence"] == 1,
         "preparation proof state differs",
@@ -149,7 +162,7 @@ def publication(bundle, record, prefix):
         "preparation proof request differs",
     )
     require(
-        proof["details"]["workflow"] == "rules-projection"
+        proof["details"]["workflow"] == expected_workflow
         and proof["details"]["stage_count"] == 0,
         "preparation stages differ",
     )

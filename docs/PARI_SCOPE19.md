@@ -156,3 +156,10 @@ artifact upload or cache. This CI channel does not confer redistribution rights.
 specification. They use a separate non-executing profile and return a published
 projection plus a digest-bound `project` continuation. No engine or provider is
 called during preparation. See [the bridge contract and worked example](RULES_PROJECTION.md).
+
+## Preserving all declared actions
+
+For complete symbolic outcome and obligation sets, use the separate native
+[`reason check-actions` profile](COMPLETE_ACTION_PROJECTION.md). It does not
+execute Pari and does not establish actual implementation effects. Binary
+Scope19 analysis retains its original scope and qualification requirements.

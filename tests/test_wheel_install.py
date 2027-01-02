@@ -995,6 +995,15 @@ async def run():
    assert accepted['request_satisfied'] and accepted['result']['execution'] is None
    rejected=await call(following)
    assert not rejected['request_satisfied'] and rejected['status']=='TOOL_UNAVAILABLE'
+   full_spec={**spec,'schema_version':'formalspecgen-rules-action-projection-v1'}
+   full_spec.pop('outcome')
+   Path('full-spec.json').write_text(json.dumps(full_spec))
+   full=await call({'operation':'check-actions','source':'full-spec.json','publish':True})
+   assert full['request_satisfied'] and full['status']=='ACTION_PROJECTION_ANALYSED',full
+   assert not full['result']['pari_executed'] and full['result']['analysis']['finding']=='INFORMATION_LOSS'
+   assert full['result']['counterexample'] and full['result']['execution'] is None
+   assert 'external_execution' not in full['mcp_admission']['granted_effects']
+   assert local(['reason','check-actions','full-spec.json','--publish'])['result']==full['result']
    missing=await call({'operation':'project','source':'projection.json','publish':True})
    assert not missing['request_satisfied'] and missing['claim']=='NO_PROOF' and missing['status']=='TOOL_UNAVAILABLE'
    assert missing['publication']['status']=='COMMITTED'

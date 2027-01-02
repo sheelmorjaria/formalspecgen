@@ -4537,7 +4537,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for prepare/project/replay",
+            "help": "immutable artifacts; required for prepare/check-actions/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -4558,6 +4558,7 @@
               "example",
               "validate",
               "prepare",
+              "check-actions",
               "project",
               "replay"
             ],
@@ -7109,7 +7110,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "acb3b94d7fab62f56efc9dff69a780408d2ada1f24567a383c997c88bf0bf18a",
+    "inventory_sha256": "b80162289c75ce3a8c4b13cfed33774d637d148e497f7281e6d53ad6c477fa8d",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }

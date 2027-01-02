@@ -103,3 +103,10 @@ execution handoff, then replays the supplied observations. Its `REPLAY_MATCHED`
 result does not authenticate origin; trusted CI provenance is checked separately.
 A skipped private-engine test never qualifies this bridge, and no new whole-command
 completion is inferred from these scoped profiles.
+
+## Preserving all declared actions
+
+For complete symbolic outcome and obligation sets, use the separate native
+[`reason check-actions` profile](COMPLETE_ACTION_PROJECTION.md). It does not
+execute Pari and does not establish actual implementation effects. Binary
+Scope19 analysis retains its original scope and qualification requirements.

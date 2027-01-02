@@ -61,14 +61,9 @@ class Specification(Record):
         return self
 
 
-def derive(table, spec):
-    """Enumerate the entire declared grid; never choose a rule or invent an oracle."""
+def enumerate_cases(table, spec):
+    """Complete declared grid and unique row bindings, shared by both profiles."""
     actions = {a.id: a for a in table.actions}
-    if spec.outcome not in actions or actions[spec.outcome].kind != "outcome":
-        raise ValueError(
-            "selected action must be a declared outcome, not an obligation"
-        )
-    # Reuse the rule language's variable/operand/type validation for selectors.
     Table.model_validate(
         {
             **table.model_dump(mode="json"),
@@ -88,7 +83,7 @@ def derive(table, spec):
         + sum(len(r.conditions) for r in table.rules)
         + len(spec.predicates)
     )
-    worlds, bindings = [], []
+    cases = []
     for index, values in enumerate(product(*(v.values() for v in table.variables))):
         inputs = dict(zip((v.name for v in table.variables), values))
         if not all(predicate(p, inputs) for p in table.admissibility):
@@ -102,45 +97,50 @@ def derive(table, spec):
             )
         row = hits[0]
         outcome = next(a for a in row.actions if actions[a].kind == "outcome")
-        world = World(
-            id="W" + str(index),
-            bits="".join(
-                "1" if predicate(p.condition, inputs) else "0" for p in spec.predicates
-            ),
-            target=int(outcome == spec.outcome),
+        name = "W" + str(index)
+        bits = "".join(
+            "1" if predicate(p.condition, inputs) else "0" for p in spec.predicates
         )
-        worlds.append(world)
-        bindings.append(
-            {
-                "world_id": world.id,
-                "inputs": inputs,
-                "rule": row.id,
-                "outcome": outcome,
-                "declared_actions": list(row.actions),
-                "requirements": list(row.requirements),
-            }
+        binding = {
+            "world_id": name,
+            "inputs": inputs,
+            "rule": row.id,
+            "outcome": outcome,
+            "declared_actions": list(row.actions),
+            "requirements": list(row.requirements),
+        }
+        cases.append((name, bits, binding))
+    return cases, {
+        "grid_size": size,
+        "admissible_cases": len(cases),
+        "excluded_cases": size - len(cases),
+        "comparison_budget_charged": work,
+        "coverage": "EXHAUSTIVE_DECLARED_GRID",
+    }
+
+
+def derive(table, spec):
+    """Prepare the existing selected-outcome profile without changing its scope."""
+    actions = {a.id: a for a in table.actions}
+    if spec.outcome not in actions or actions[spec.outcome].kind != "outcome":
+        raise ValueError(
+            "selected action must be a declared outcome, not an obligation"
         )
-    if not worlds:
+    cases, enumeration = enumerate_cases(table, spec)
+    if not cases:
         raise ValueError("projection has no admissible cases; no decision is defined")
     model = ProjectionDocument(
         schema_version="formalspecgen-pari-scope19-input-v1",
         question=spec.question,
         operators=tuple(p.name for p in spec.predicates),
         allowed=spec.allowed,
-        worlds=tuple(worlds),
+        worlds=tuple(
+            World(id=name, bits=bits, target=int(binding["outcome"] == spec.outcome))
+            for name, bits, binding in cases
+        ),
         weights=None,
     )
-    return (
-        model,
-        bindings,
-        {
-            "grid_size": size,
-            "admissible_cases": len(worlds),
-            "excluded_cases": size - len(worlds),
-            "comparison_budget_charged": work,
-            "coverage": "EXHAUSTIVE_DECLARED_GRID",
-        },
-    )
+    return model, [binding for _, _, binding in cases], enumeration
 
 
 def prepare(request, context, content, identity, document):

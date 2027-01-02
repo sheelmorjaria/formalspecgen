@@ -7036,7 +7036,7 @@
       "cli_command": "reason",
       "proposed_mcp_tool": "analyse_projection",
       "workflow_kind": "direct",
-      "requirements": "Version-pinned finite projection profiles and explicit decision-table preparation with captured source identities. No implementation proof or authority.",
+      "requirements": "Explicit binary Scope19 queries, digest-bound rule preparation, and independently checked full symbolic outcome/obligation preservation. No implementation proof or authority.",
       "baseline_strict_mcp": "New finite-projection profiles; real engine remains operator-supplied.",
       "implementation_status": "admitted_pending_revision_bound_acceptance",
       "argument_mappings": [
@@ -7060,6 +7060,7 @@
               "example",
               "validate",
               "prepare",
+              "check-actions",
               "project",
               "replay"
             ],
@@ -7151,7 +7152,7 @@
       ],
       "completion_contract": {
         "schema": "formalspecgen-workflow-completion-v1",
-        "required_environment": "Installed wheel; operator-supplied hash-pinned Pari 0.27 engine and Node 24.21.0; provisioned bwrap and delegated cgroup-v2. Real acceptance must be explicitly required, never inferred from a skip.",
+        "required_environment": "Installed wheel with mandatory native complete-action CLI/MCP acceptance (no external engine). Scope19 project/replay separately require operator-supplied hash-pinned Pari 0.27 engine, Node 24.21.0, provisioned bwrap and delegated cgroup-v2. Real acceptance must be explicitly required, never inferred from a skip.",
         "claim_scope": "Finite declared-case projection analysis only; NO_PROOF, no operational authority, authenticated review or formal verification of the adapter.",
         "required_variants": [
           "example",
@@ -7168,7 +7169,12 @@
           "prepare",
           "rules-handoff",
           "rules-source-binding",
-          "rules-ambiguity"
+          "rules-ambiguity",
+          "complete-actions",
+          "obligation-loss",
+          "alternative-outcome-loss",
+          "source-linked-witness",
+          "empty-actions"
         ],
         "acceptance_cases": [
           {
@@ -7267,6 +7273,46 @@
             "test": "tests/test_rules_projection.py::test_linked_catalogue_is_captured_and_bound",
             "variants": [
               "rules-source-binding"
+            ]
+          },
+          {
+            "kind": "request_equivalence",
+            "test": "tests/test_complete_actions.py::test_interfaces_and_no_execution_effect",
+            "variants": [
+              "complete-actions"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_complete_actions.py::test_binary_success_does_not_preserve_obligations",
+            "variants": [
+              "obligation-loss",
+              "source-linked-witness"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_complete_actions.py::test_distinct_alternative_outcomes_are_not_collapsed",
+            "variants": [
+              "alternative-outcome-loss"
+            ]
+          },
+          {
+            "kind": "effect_enforcement",
+            "test": "tests/test_complete_actions.py::test_empty_domain_has_no_preservation_or_unreachability_claim",
+            "variants": [
+              "empty-actions"
+            ]
+          },
+          {
+            "kind": "mcp_transport",
+            "test": "tests/test_complete_action_transport.py::test_installed_complete_action_transport",
+            "variants": [
+              "complete-actions",
+              "obligation-loss",
+              "alternative-outcome-loss",
+              "source-linked-witness",
+              "empty-actions"
             ]
           }
         ]

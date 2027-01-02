@@ -54,6 +54,11 @@ def finish_generation(payload, *, request, context, input_identity, workflow, in
         modules = ("rules/models.py", "rules/example.py", "rules/analysis.py", "rules/workflow.py", "requirements/models.py")
     if workflow == "engineering":
         modules = ("engineering_workflow.py", "requirements/models.py", "rules/models.py", "rules/analysis.py", "rules/workflow.py", "diagramming/models.py", "diagramming/views.py", "diagramming/requirements.py", "diagramming/plantuml.py", "db_model.py", "domain_v2.py")
+    if workflow == "complete-action-projection":
+        modules = ("pari_scope/action_model.py", "pari_scope/action_analysis.py", "pari_scope/action_reference.py",
+                   "pari_scope/action_workflow.py", "pari_scope/models.py", "pari_scope/rules_projection.py",
+                   "pari_scope/workflow.py", "rules/models.py", "rules/analysis.py", "rules/workflow.py",
+                   "requirements/models.py", "db_model.py", "bounded_inputs.py")
     if workflow == "rules-projection":
         modules = ("pari_scope/rules_projection.py", "pari_scope/models.py", "pari_scope/workflow.py",
                    "rules/models.py", "rules/analysis.py", "rules/workflow.py", "requirements/models.py",
