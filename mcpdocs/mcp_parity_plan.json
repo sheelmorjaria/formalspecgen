@@ -3,8 +3,8 @@
   "status": "implementation_target_not_runtime_policy",
   "baseline_revision": "91c6790",
   "scope": "All built-in CLI commands plus every approved installed command plugin; recompute from target checkout before implementation.",
-  "baseline_command_count": 50,
-  "baseline_argument_declaration_count": 287,
+  "baseline_command_count": 51,
+  "baseline_argument_declaration_count": 292,
   "inventory_count_scope": "Current plan counts; field names retained for schema compatibility. Generated live inventory is authoritative.",
   "historical_baseline_counts": {"revision": "91c6790", "commands": 38, "argument_declarations": 205},
   "inventory_provenance": {
@@ -7027,6 +7027,213 @@
               "tests",
               "traceability",
               "report"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "cli_command": "reason",
+      "proposed_mcp_tool": "analyse_projection",
+      "workflow_kind": "direct",
+      "requirements": "Single version-pinned Scope19 profile: typed finite projections, independent result checking, strict external execution and immutable raw audit publication. No implementation proof or authority.",
+      "baseline_strict_mcp": "New finite-projection profiles; real engine remains operator-supplied.",
+      "implementation_status": "admitted_pending_revision_bound_acceptance",
+      "argument_mappings": [
+        {
+          "cli_flags": [
+            "operation"
+          ],
+          "proposed_mcp_field": "operation",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments.",
+          "baseline_declaration": {
+            "flags": [
+              "operation"
+            ],
+            "required": true,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [
+              "example",
+              "validate",
+              "project",
+              "replay"
+            ],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "source"
+          ],
+          "proposed_mcp_field": "source",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments.",
+          "baseline_declaration": {
+            "flags": [
+              "source"
+            ],
+            "required": false,
+            "nargs": "?",
+            "default": null,
+            "const": null,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--publish"
+          ],
+          "proposed_mcp_field": "publish",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments.",
+          "baseline_declaration": {
+            "flags": [
+              "--publish"
+            ],
+            "required": false,
+            "nargs": 0,
+            "default": false,
+            "const": true,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--expected-input-sha256"
+          ],
+          "proposed_mcp_field": "expected_input_sha256",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments.",
+          "baseline_declaration": {
+            "flags": [
+              "--expected-input-sha256"
+            ],
+            "required": false,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--json"
+          ],
+          "proposed_mcp_field": null,
+          "disposition": "structured_response",
+          "implementation_status": "verified",
+          "requirement": "Fixed projection profile; no executable path, JS, export or policy arguments.",
+          "baseline_declaration": {
+            "flags": [
+              "--json"
+            ],
+            "required": false,
+            "nargs": "?",
+            "default": null,
+            "const": "-",
+            "choices": [
+              "-"
+            ],
+            "type": null
+          }
+        }
+      ],
+      "completion_contract": {
+        "schema": "formalspecgen-workflow-completion-v1",
+        "required_environment": "Installed wheel; operator-supplied hash-pinned Pari 0.27 engine and Node 24.21.0; provisioned bwrap and delegated cgroup-v2. Real acceptance must be explicitly required, never inferred from a skip.",
+        "claim_scope": "Finite declared-case projection analysis only; NO_PROOF, no operational authority, authenticated review or formal verification of the adapter.",
+        "required_variants": [
+          "example",
+          "validate",
+          "project",
+          "replay",
+          "bounds",
+          "permissions",
+          "malformed",
+          "reference-check",
+          "raw-audit",
+          "installed-wheel",
+          "real-engine"
+        ],
+        "acceptance_cases": [
+          {
+            "kind": "request_equivalence",
+            "test": "tests/test_pari_scope.py::test_projection_interfaces",
+            "variants": [
+              "example",
+              "validate"
+            ]
+          },
+          {
+            "kind": "argument_delivery",
+            "test": "tests/test_pari_scope.py::test_projection_interfaces",
+            "variants": [
+              "example",
+              "validate"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_pari_scope.py::test_projection_interfaces",
+            "variants": [
+              "example",
+              "validate"
+            ]
+          },
+          {
+            "kind": "effect_enforcement",
+            "test": "tests/test_pari_scope.py::test_duplicate_json_identity_capture_and_permissions",
+            "variants": [
+              "bounds",
+              "permissions",
+              "malformed"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_pari_scope.py::test_reference_against_every_three_input_receiving_function",
+            "variants": [
+              "reference-check"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_pari_scope.py::test_project_publication_raw_audit_and_replay",
+            "variants": [
+              "project",
+              "replay",
+              "raw-audit"
+            ]
+          },
+          {
+            "kind": "mcp_transport",
+            "test": "tests/test_wheel_install.py::test_installed_pari_projection_interfaces",
+            "variants": [
+              "installed-wheel",
+              "example",
+              "validate",
+              "permissions",
+              "malformed"
+            ]
+          },
+          {
+            "kind": "mcp_transport",
+            "test": "tests/test_pari_scope_acceptance.py::test_real_pinned_scope19_cli_mcp",
+            "variants": [
+              "real-engine",
+              "project",
+              "replay",
+              "raw-audit"
             ]
           }
         ]

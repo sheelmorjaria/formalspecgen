@@ -2884,3 +2884,9 @@ See [Requirements Studio](docs/REQUIREMENTS_STUDIO.md), [Decision tables](docs/D
 `formalspecgen capabilities verify --json -` and MCP `describe_capabilities` now include a versioned `judge_registry`. It separates nine existing v1 routes from twenty proposed language profiles. Every proposed profile is registration-only, has a `NO_PROOF` ceiling and grants no execution permission. Existing Java, Rust, C and C++ verification and the native claim policy remain unchanged.
 
 The explicit language/backend/mode key prevents an ESBMC Python proposal from inheriting the existing C++ claim. Native Dafny, SPARK, Python, Go and database judges still require separate adapter, dependency, normalization, policy and CI qualification. See [judge profiles and migration boundaries](docs/JUDGE_PROFILES.md).
+
+### Finite projection analysis with Pari Scope19
+
+`formalspecgen reason` and MCP `analyse_projection` share a version-pinned, bounded profile for explicit finite binary decisions. Example/validate are non-executing; project/replay require strict execution and new immutable artifacts. Independent checks validate opposing witnesses, minimal vocabulary extensions and definitions. All outcomes remain `NO_PROOF`, with no operational authority.
+
+The Pari engine is operator-supplied and is not bundled. Runtime/engine byte pins, exact raw-audit preservation, duplicate-JSON rejection, scope limits and qualification requirements are documented in [the Scope19 guide](docs/PARI_SCOPE19.md). A skipped real-engine acceptance test does not qualify the profile; current software-verification policy and native-core claims are unchanged.

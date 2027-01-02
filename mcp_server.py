@@ -511,6 +511,25 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
     return {**run(request, context), "mcp_admission": admission.summary()}
 
 
+def analyse_projection(operation: str, source: str | None = None, publish: bool = False,
+                       expected_input_sha256: str | None = None) -> dict[str, Any]:
+    """One fixed finite-projection profile; runtime and engine paths are operator configuration."""
+    from pipeline.pari_scope.workflow import ProjectionRequest, run
+    from pipeline.generation_workflows import failure
+    try:
+        request = ProjectionRequest(operation, source, publish, expected_input_sha256)
+        admission = authorize_mcp_invocation("analyse_projection", mode=operation, language="projection",
+            backend="pari-scope19" if operation in ("project", "replay") else "builtin-projection",
+            effects=request.required_effects())
+        if not admission.admitted:
+            return admission.rejection()
+        context = WorkflowContext.for_mcp(admission, request.required_effects(),
+            output_root=_designated_mcp_output_root() if publish else None)
+        return {**run(request, context), "mcp_admission": admission.summary()}
+    except (ValueError, OSError, RuntimeError) as exc:
+        return failure(exc)
+
+
 def engineering_workflow(operation: str, source: str, rules: str | None = None,
                          database: str | None = None, domain: str | None = None,
                          publish: bool = False) -> dict[str, Any]:

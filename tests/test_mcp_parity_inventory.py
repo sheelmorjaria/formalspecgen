@@ -38,7 +38,7 @@ def test_v2_promotion_coordinator_does_not_complete_v1_v2_command():
     assert promotion['adapter']['status']=='approval_coordinator_v2_partial'
     assert set(promotion['adapter']['stage_schemas'])=={'request','inspect','complete'}
     assert not promotion['workflow_completion']['complete']
-    assert manifest['metrics']['commands_with_admitted_profile']==24
+    assert manifest['metrics']['commands_with_admitted_profile']==25
     domain=next(c for c in manifest['command_mappings'] if c['cli_command']=='domain')
     assert domain['adapter']['status']=='session_adapter_v2_partial'
     assert set(domain['adapter']['stage_schemas'])=={'start','inspect','continue','finalize'}
@@ -64,11 +64,11 @@ def test_live_builtin_inventory_matches_every_planned_declaration():
     assert manifest["inventory_complete"] is True
     assert manifest["issues"] == []
     assert manifest["metrics"] == {
-        "discovered_commands": 50,
-        "mapped_commands": 50,
-        "discovered_argument_declarations": 287,
-        "mapped_argument_declarations": 287,
-        "commands_with_admitted_profile": 24,
+        "discovered_commands": 51,
+        "mapped_commands": 51,
+        "discovered_argument_declarations": 292,
+        "mapped_argument_declarations": 292,
+        "commands_with_admitted_profile": 25,
         "complete_workflow_commands": 0,
     }
     assert manifest["full_workflow_parity_complete"] is False

@@ -940,3 +940,52 @@ print('installed judge discovery and language binding passed')
 '''
     result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=90)
     assert result.returncode==0,(result.stdout+result.stderr)[-6000:]
+
+
+def test_installed_pari_projection_interfaces(installed_wheel):
+    """Real installed transport; no private engine is bundled or inferred as ready."""
+    target,empty,environment=installed_wheel
+    script=r'''
+import asyncio,json,os,subprocess,sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+import pipeline.pari_scope.workflow as workflow
+import pipeline.pari_scope.execution as execution
+assert Path(workflow.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']).resolve())
+assert Path(execution.__file__).with_name('dispatcher.cjs').is_file()
+assert not any(p.name in ('pari.cjs','node') for p in Path(os.environ['PYTHONPATH']).rglob('*') if p.is_file())
+env={k:v for k,v in os.environ.items() if k not in ('FORMALSPECGEN_PARI_ENGINE','FORMALSPECGEN_PARI_NODE','NODE_OPTIONS','NODE_PATH')}
+def local(args):
+ p=subprocess.run([sys.executable,'-m','pipeline.cli',*args,'--json','-'],env=env,capture_output=True,text=True,timeout=30)
+ result=json.loads(p.stdout)['result'];assert p.returncode==(0 if result['request_satisfied'] else 1),p.stderr
+ return result
+async def run():
+ async with stdio_client(StdioServerParameters(command=sys.executable,args=['-u','-m','mcp_server'],env=env)) as (reader,writer):
+  async with ClientSession(reader,writer) as session:
+   await session.initialize()
+   tools=(await session.list_tools()).tools;tool=next(t for t in tools if t.name=='analyse_projection')
+   assert set(tool.inputSchema['properties'])=={'operation','source','publish','expected_input_sha256'}
+   async def call(args):
+    response=await session.call_tool('analyse_projection',args);assert not response.isError,response
+    return json.loads(response.content[0].text)
+   example=await call({'operation':'example'});assert example['request_satisfied'] and example['claim']=='NO_PROOF'
+   assert local(['reason','example'])=={k:v for k,v in example.items() if k!='mcp_admission'}
+   Path('projection.json').write_text(json.dumps(example['result']['model']))
+   validated=await call({'operation':'validate','source':'projection.json'})
+   assert local(['reason','validate','projection.json'])=={k:v for k,v in validated.items() if k!='mcp_admission'}
+   assert validated['result']['execution'] is None and not validated['result']['invocation_authorized']
+   missing=await call({'operation':'project','source':'projection.json','publish':True})
+   assert not missing['request_satisfied'] and missing['claim']=='NO_PROOF' and missing['status']=='TOOL_UNAVAILABLE'
+   assert missing['publication']['status']=='COMMITTED'
+   for args in [{'operation':'project','source':'projection.json'}, {'operation':'validate','source':'../escape.json'},
+                {'operation':'validate','source':'projection.json','expected_input_sha256':'0'*64}]:
+    assert not (await call(args))['request_satisfied']
+   Path('duplicate.json').write_text('{"input":{},"canAct":true,"canAct":false}')
+   rejected=await call({'operation':'replay','source':'duplicate.json','publish':True})
+   assert not rejected['request_satisfied'] and 'Duplicate JSON' in rejected['message']
+asyncio.run(run())
+print('installed projection interfaces passed without private engine assets')
+'''
+    result=subprocess.run([sys.executable,'-c',script],cwd=empty,env=environment,capture_output=True,text=True,timeout=120)
+    assert result.returncode==0,(result.stdout+result.stderr)[-7000:]

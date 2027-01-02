@@ -1545,6 +1545,22 @@ _GENERIC_DATA.append({
         "output_scope": "designated-new-artifacts", "evidence": "candidate-report-no-proof"},),
 })
 
+_GENERIC_DATA.append({
+    "name": "analyse_projection", "description": "Bounded Scope19 finite projections with isolated operator-supplied Pari.",
+    "cli_command": "reason", "mcp_tool": "analyse_projection", "mcp_isolation": "strict-execution",
+    "epistemic_boundary": "Finite declared-case analysis only; no implementation proof, authenticated review or operational authority.",
+    "mcp_profiles": (
+        {"name": "projection-input-v1", "modes": ("example", "validate"),
+         "languages": ("projection",), "backends": ("builtin-projection",),
+         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "output_scope": "designated-new-artifacts", "evidence": "projection-input-no-proof"},
+        {"name": "pari-scope19-projection-v1", "modes": ("project", "replay"),
+         "languages": ("projection",), "backends": ("pari-scope19",),
+         "effects": ("workspace_read", "external_execution", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read", "external_execution", "workspace_write_new", "evidence_publication"),
+         "output_scope": "designated-new-artifacts", "evidence": "finite-projection-no-proof"},),
+})
+
 CAPABILITIES: tuple[CapabilitySpec, ...] = tuple(
     _capability(item) for item in _GENERIC_DATA
 )
