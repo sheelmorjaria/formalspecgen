@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "2897c511e3636d8c9892c4c87bb1a0b4921eb2a8e56014193cd196943a968082",
+  "plan_sha256": "4084172aaeebf39f1dc3943dd4b1b476904c14b729f0d65a711e47f2fbfe83f1",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -147,6 +147,7 @@
               "example",
               "validate",
               "prepare",
+              "check-actions",
               "project",
               "replay"
             ],
@@ -188,7 +189,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for prepare/project/replay",
+            "help": "immutable artifacts; required for prepare/check-actions/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -5918,7 +5919,7 @@
     ],
     "command_count": 51,
     "argument_declaration_count": 292,
-    "sha256": "acb3b94d7fab62f56efc9dff69a780408d2ada1f24567a383c997c88bf0bf18a"
+    "sha256": "b80162289c75ce3a8c4b13cfed33774d637d148e497f7281e6d53ad6c477fa8d"
   },
   "metrics": {
     "discovered_commands": 51,
@@ -13876,7 +13877,7 @@
       "cli_command": "reason",
       "target_mcp_tool": "analyse_projection",
       "workflow_kind": "direct",
-      "requirements": "Version-pinned finite projection profiles and explicit decision-table preparation with captured source identities. No implementation proof or authority.",
+      "requirements": "Explicit binary Scope19 queries, digest-bound rule preparation, and independently checked full symbolic outcome/obligation preservation. No implementation proof or authority.",
       "origin": "builtin",
       "plugin_id": null,
       "arguments": [
@@ -13940,7 +13941,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for prepare/project/replay",
+            "help": "immutable artifacts; required for prepare/check-actions/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -13961,6 +13962,7 @@
               "example",
               "validate",
               "prepare",
+              "check-actions",
               "project",
               "replay"
             ],
@@ -14022,6 +14024,31 @@
             "providers": [],
             "output_scope": "designated-new-artifacts",
             "evidence": "projection-input-no-proof"
+          },
+          {
+            "name": "complete-action-projection-v1",
+            "modes": [
+              "check-actions"
+            ],
+            "languages": [
+              "projection"
+            ],
+            "backends": [
+              "builtin-action-projection"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "complete-symbolic-action-sets-no-proof",
+            "required_effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ]
           },
           {
             "name": "decision-table-projection-v1",
@@ -14135,10 +14162,14 @@
         "missing_mcp_fields": [],
         "unverified_argument_mappings": [],
         "required_variants": [
+          "alternative-outcome-loss",
           "bounds",
+          "complete-actions",
+          "empty-actions",
           "example",
           "installed-wheel",
           "malformed",
+          "obligation-loss",
           "permissions",
           "prepare",
           "project",
@@ -14149,6 +14180,7 @@
           "rules-ambiguity",
           "rules-handoff",
           "rules-source-binding",
+          "source-linked-witness",
           "validate"
         ],
         "covered_variants": [],
@@ -19411,5 +19443,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "273b51116e7619266e2e84b7d160fda18d4a0de0ab1442ab130ae7e5d10bdf1c"
+  "sha256": "d55235cc9dc8e664f1ac4824e214273ce09d8ec1be290448e8a4e8b90d747b66"
 }

@@ -1,0 +1,33 @@
+{
+  "allowed": [
+    "CanReserve"
+  ],
+  "catalogue": {
+    "path": "catalogue.json",
+    "sha256": "44bc1157a8fb1274977e9bae2b51dfb045700393c7c3d218183437d43efde50d"
+  },
+  "predicates": [
+    {
+      "condition": {
+        "field": "reason",
+        "operator": "eq",
+        "value": 1
+      },
+      "name": "CanReserve"
+    },
+    {
+      "condition": {
+        "field": "reason",
+        "operator": "eq",
+        "value": 0
+      },
+      "name": "StockRefusal"
+    }
+  ],
+  "question": "Are all declared actions preserved?",
+  "schema_version": "formalspecgen-rules-action-projection-v1",
+  "table": {
+    "path": "table.json",
+    "sha256": "7413c08f3c46e92fc004a287171358e0789643f7988d02dc768502eae2b0683c"
+  }
+}

@@ -1546,7 +1546,7 @@ _GENERIC_DATA.append({
 })
 
 _GENERIC_DATA.append({
-    "name": "analyse_projection", "description": "Bounded Scope19 finite projections with isolated operator-supplied Pari.",
+    "name": "analyse_projection", "description": "Finite full-action checks and binary Scope19 projections with isolated operator-supplied Pari.",
     "cli_command": "reason", "mcp_tool": "analyse_projection", "mcp_isolation": "strict-execution",
     "epistemic_boundary": "Finite declared-case analysis only; no implementation proof, authenticated review or operational authority.",
     "mcp_profiles": (
@@ -1554,6 +1554,11 @@ _GENERIC_DATA.append({
          "languages": ("projection",), "backends": ("builtin-projection",),
          "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
          "output_scope": "designated-new-artifacts", "evidence": "projection-input-no-proof"},
+        {"name": "complete-action-projection-v1", "modes": ("check-actions",),
+         "languages": ("projection",), "backends": ("builtin-action-projection",),
+         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "output_scope": "designated-new-artifacts", "evidence": "complete-symbolic-action-sets-no-proof"},
         {"name": "decision-table-projection-v1", "modes": ("prepare",),
          "languages": ("projection",), "backends": ("builtin-rules-projection",),
          "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),

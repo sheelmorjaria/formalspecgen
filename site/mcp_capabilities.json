@@ -4004,7 +4004,7 @@
       "name": "analyse_projection",
       "mcp_tool": "analyse_projection",
       "cli_command": "reason",
-      "description": "Bounded Scope19 finite projections with isolated operator-supplied Pari.",
+      "description": "Finite full-action checks and binary Scope19 projections with isolated operator-supplied Pari.",
       "isolation": "strict-execution",
       "catalogue": "cli-and-mcp",
       "static_input_schema": {
@@ -4067,6 +4067,32 @@
           "output_scope": "designated-new-artifacts",
           "evidence": "projection-input-no-proof",
           "profile_sha256": "391e1151bbfaa965b120e7aed5a39a10628deb614640182f62e0bf4992e5b939"
+        },
+        {
+          "name": "complete-action-projection-v1",
+          "modes": [
+            "check-actions"
+          ],
+          "languages": [
+            "projection"
+          ],
+          "backends": [
+            "builtin-action-projection"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "complete-symbolic-action-sets-no-proof",
+          "required_effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "profile_sha256": "735dd213482afc970e75e9a7580d3a62cfc3fd8272614fe9867177a948acc3cd"
         },
         {
           "name": "decision-table-projection-v1",

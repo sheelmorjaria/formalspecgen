@@ -2901,3 +2901,14 @@ retains source-case bindings, and returns an exact request for the separately
 permissioned Pari analysis. Preparation itself runs no judge or provider and
 retains `NO_PROOF`. See the [bridge guide](docs/RULES_PROJECTION.md) and
 [declared inventory example](examples/rules-projection/spec.json).
+
+### Complete outcomes and obligations
+
+`formalspecgen reason check-actions spec.json --publish --json -` compares every
+declared outcome and obligation across up to 256 finite cases. MCP uses
+`analyse_projection(operation="check-actions", source="spec.json", publish=True)`.
+This native profile returns source-linked counterexamples and independently
+checked audits without executing Pari or an implementation. All results remain
+`NO_PROOF`; action sets do not establish actual effects or authenticated review.
+See the [complete-action guide](docs/COMPLETE_ACTION_PROJECTION.md) and
+[worked example](examples/complete-actions/spec.json).

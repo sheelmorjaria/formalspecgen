@@ -513,13 +513,19 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
 
 def analyse_projection(operation: str, source: str | None = None, publish: bool = False,
                        expected_input_sha256: str | None = None) -> dict[str, Any]:
-    """One fixed finite-projection profile; runtime and engine paths are operator configuration."""
+    """Operations: example, validate, prepare, check-actions, project, replay.
+
+    prepare consumes a rules-projection-v1 specification; check-actions consumes
+    a rules-action-projection-v1 specification and compares every symbolic outcome
+    and obligation without executing a judge. project/replay use isolated Pari.
+    Every result remains NO_PROOF and grants no operational authority.
+    """
     from pipeline.pari_scope.workflow import ProjectionRequest, run
     from pipeline.generation_workflows import failure
     try:
         request = ProjectionRequest(operation, source, publish, expected_input_sha256)
         admission = authorize_mcp_invocation("analyse_projection", mode=operation, language="projection",
-            backend="pari-scope19" if operation in ("project", "replay") else "builtin-rules-projection" if operation == "prepare" else "builtin-projection",
+            backend="pari-scope19" if operation in ("project", "replay") else "builtin-rules-projection" if operation == "prepare" else "builtin-action-projection" if operation == "check-actions" else "builtin-projection",
             effects=request.required_effects())
         if not admission.admitted:
             return admission.rejection()

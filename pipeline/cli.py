@@ -2546,9 +2546,9 @@ def build_parser(
     common.add_argument("--model")
 
     reason = sub.add_parser("reason", help="bounded finite projection analysis; no implementation proof")
-    reason.add_argument("operation", choices=["example", "validate", "prepare", "project", "replay"])
+    reason.add_argument("operation", choices=["example", "validate", "prepare", "check-actions", "project", "replay"])
     reason.add_argument("source", nargs="?")
-    reason.add_argument("--publish", action="store_true", help="immutable artifacts; required for prepare/project/replay")
+    reason.add_argument("--publish", action="store_true", help="immutable artifacts; required for prepare/check-actions/project/replay")
     reason.add_argument("--expected-input-sha256", help="bind the exact captured source or raw audit bytes")
     reason.add_argument("--json", nargs="?", const="-", choices=["-"])
 

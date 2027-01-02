@@ -453,6 +453,8 @@ jobs:
           echo "FORMALSPECGEN_PROMOTION_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python" >> "$GITHUB_ENV"
           server=$("$RUNNER_TEMP/promotion-install/bin/python" -I -c 'import mcp_server; print(mcp_server.__file__)')
           echo "FORMALSPECGEN_PROMOTION_ACCEPTANCE_SERVER=$server" >> "$GITHUB_ENV"
+          echo "FORMALSPECGEN_ACTION_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python" >> "$GITHUB_ENV"
+          echo "FORMALSPECGEN_ACTION_ACCEPTANCE_SERVER=$server" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/promotion-install/bin/python" scripts/provision_approval_acceptance.py \
             --root "$RUNNER_TEMP/formalspecgen-approval-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Run mandatory real sandbox acceptance
@@ -468,6 +470,8 @@ jobs:
           FORMALSPECGEN_DOMAIN_SESSION_ACCEPTANCE_DIR: ${{ runner.temp }}/domain-session-acceptance
           FORMALSPECGEN_REQUIRE_REVIEWED_JAVA_ACCEPTANCE: "1"
           FORMALSPECGEN_REQUIRE_DOMAIN_VALIDATION_ACCEPTANCE: "1"
+          FORMALSPECGEN_REQUIRE_ACTION_ACCEPTANCE: "1"
+          FORMALSPECGEN_ACTION_ACCEPTANCE_DIR: ${{ runner.temp }}/complete-action-acceptance
         run: |
           # Enter the delegated parent first. Moving between sibling cgroups
           # requires write access at their common ancestor; descendants can
@@ -484,7 +488,8 @@ jobs:
             tests/test_domain_promotion_acceptance.py \
             tests/test_domain_session_transport.py \
             tests/test_domain_validation_workflow.py \
-            tests/test_agentic_transport_acceptance.py
+            tests/test_agentic_transport_acceptance.py \
+            tests/test_complete_action_transport.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: diagram-acceptance-${{ github.sha }}
@@ -545,11 +550,23 @@ jobs:
           path: ${{ runner.temp }}/semgrep-acceptance/*.json
           if-no-files-found: error
           retention-days: 1
+      - name: Qualify complete-action projection observations
+        run: python -m scripts.qualify_complete_actions --evidence "$RUNNER_TEMP/complete-action-acceptance" --output "$RUNNER_TEMP/complete-action-acceptance/replay.json"
+      - name: Retain source-linked complete-action observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: complete-action-qualification-${{ github.sha }}
+          path: ${{ runner.temp }}/complete-action-acceptance/
+          if-no-files-found: warn
+          retention-days: 90
       - name: Produce provisioned MCP workflow acceptance evidence
         env:
           FORMALSPECGEN_REQUIRE_MCP_TRANSPORT_ACCEPTANCE: "1"
           FORMALSPECGEN_REQUIRE_INSTALLED_MCP_ACCEPTANCE: "1"
           FORMALSPECGEN_REQUIRE_DOMAIN_VALIDATION_ACCEPTANCE: "1"
+          FORMALSPECGEN_REQUIRE_ACTION_ACCEPTANCE: "1"
+          FORMALSPECGEN_ACTION_ACCEPTANCE_DIR: ${{ runner.temp }}/complete-action-acceptance
         run: |
           echo "$$" | sudo tee "$FORMALSPECGEN_CGROUP_ROOT/runner/cgroup.procs" >/dev/null
           exec python scripts/run_mcp_acceptance.py \
@@ -713,11 +730,16 @@ jobs:
         env:
           FORMALSPECGEN_REQUIRE_PARI_ACCEPTANCE: "1"
           FORMALSPECGEN_PARI_ACCEPTANCE_DIR: ${{ runner.temp }}/pari-acceptance
+          FORMALSPECGEN_REQUIRE_ACTION_ACCEPTANCE: "1"
         run: |
           echo "$$" | sudo tee "$FORMALSPECGEN_CGROUP_ROOT/runner/cgroup.procs" >/dev/null
-          python -m pytest tests/test_pari_scope_acceptance.py --no-cov -q
+          export FORMALSPECGEN_ACTION_ACCEPTANCE_PYTHON="$FORMALSPECGEN_PARI_ACCEPTANCE_PYTHON"
+          export FORMALSPECGEN_ACTION_ACCEPTANCE_SERVER="$FORMALSPECGEN_PARI_ACCEPTANCE_SERVER"
+          export FORMALSPECGEN_ACTION_ACCEPTANCE_DIR="$RUNNER_TEMP/pari-acceptance/complete-actions"
+          python -m pytest tests/test_pari_scope_acceptance.py tests/test_complete_action_transport.py --no-cov -q
           python -m scripts.qualify_pari_scope --evidence "$RUNNER_TEMP/pari-acceptance" --output "$RUNNER_TEMP/pari-acceptance/replay.json"
           python -m scripts.qualify_rules_projection --evidence "$RUNNER_TEMP/pari-acceptance/rules-handoff" --output "$RUNNER_TEMP/pari-acceptance/rules-handoff/replay.json"
+          python -m scripts.qualify_complete_actions --evidence "$RUNNER_TEMP/pari-acceptance/complete-actions" --output "$RUNNER_TEMP/pari-acceptance/complete-actions/replay.json"
       - name: Remove private engine bytes
         if: always()
         run: |
