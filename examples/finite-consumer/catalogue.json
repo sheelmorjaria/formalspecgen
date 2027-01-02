@@ -1,0 +1,36 @@
+{
+  "documents": [
+    {
+      "id": "DOC-ORDERS",
+      "text": "Stock refusals require a notification. Authorization refusals require a review.",
+      "title": "Order rules"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-STOCK",
+      "source_refs": [
+        {
+          "document_id": "DOC-ORDERS",
+          "end": 38,
+          "quote": "Stock refusals require a notification.",
+          "start": 0
+        }
+      ],
+      "text": "Stock refusals require a notification."
+    },
+    {
+      "id": "REQ-AUTH",
+      "source_refs": [
+        {
+          "document_id": "DOC-ORDERS",
+          "end": 79,
+          "quote": "Authorization refusals require a review.",
+          "start": 39
+        }
+      ],
+      "text": "Authorization refusals require a review."
+    }
+  ],
+  "title": "Declined orders"
+}

@@ -1,0 +1,84 @@
+{
+  "actions": [
+    {
+      "id": "ACTION-reserve",
+      "kind": "outcome",
+      "label": "Reserve"
+    },
+    {
+      "id": "ACTION-refuse",
+      "kind": "outcome",
+      "label": "Refuse"
+    },
+    {
+      "id": "ACTION-notify",
+      "kind": "obligation",
+      "label": "Notify stock team"
+    },
+    {
+      "id": "ACTION-review",
+      "kind": "obligation",
+      "label": "Request authorization review"
+    }
+  ],
+  "catalogue_sha256": "44bc1157a8fb1274977e9bae2b51dfb045700393c7c3d218183437d43efde50d",
+  "id": "RULESET-ORDERS",
+  "rules": [
+    {
+      "actions": [
+        "ACTION-refuse",
+        "ACTION-notify"
+      ],
+      "conditions": [
+        {
+          "field": "reason",
+          "operator": "eq",
+          "value": 0
+        }
+      ],
+      "id": "RULE-STOCK",
+      "requirements": [
+        "REQ-STOCK"
+      ]
+    },
+    {
+      "actions": [
+        "ACTION-reserve"
+      ],
+      "conditions": [
+        {
+          "field": "reason",
+          "operator": "eq",
+          "value": 1
+        }
+      ],
+      "id": "RULE-ACCEPT"
+    },
+    {
+      "actions": [
+        "ACTION-refuse",
+        "ACTION-review"
+      ],
+      "conditions": [
+        {
+          "field": "reason",
+          "operator": "eq",
+          "value": 2
+        }
+      ],
+      "id": "RULE-AUTH",
+      "requirements": [
+        "REQ-AUTH"
+      ]
+    }
+  ],
+  "title": "Order decisions",
+  "variables": [
+    {
+      "kind": "int",
+      "maximum": 2,
+      "minimum": 0,
+      "name": "reason"
+    }
+  ]
+}

@@ -66,8 +66,8 @@ def test_live_builtin_inventory_matches_every_planned_declaration():
     assert manifest["metrics"] == {
         "discovered_commands": 51,
         "mapped_commands": 51,
-        "discovered_argument_declarations": 292,
-        "mapped_argument_declarations": 292,
+        "discovered_argument_declarations": 294,
+        "mapped_argument_declarations": 294,
         "commands_with_admitted_profile": 25,
         "complete_workflow_commands": 0,
     }

@@ -1288,7 +1288,7 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
     try:
         if args.command == "reason":
             from .pari_scope.workflow import ProjectionRequest, run
-            request = ProjectionRequest(args.operation, args.source, args.publish, args.expected_input_sha256)
+            request = ProjectionRequest(args.operation, args.source, args.publish, args.expected_input_sha256, args.consumer, args.expected_consumer_sha256)
         elif args.command == "engineering":
             from .engineering_workflow import EngineeringRequest, run
             request = EngineeringRequest(args.operation, args.source, args.rules, args.database, args.domain, args.publish)
@@ -2546,10 +2546,12 @@ def build_parser(
     common.add_argument("--model")
 
     reason = sub.add_parser("reason", help="bounded finite projection analysis; no implementation proof")
-    reason.add_argument("operation", choices=["example", "validate", "prepare", "check-actions", "project", "replay"])
+    reason.add_argument("operation", choices=["example", "validate", "prepare", "check-actions", "generate-consumer", "test-consumer", "project", "replay"])
     reason.add_argument("source", nargs="?")
-    reason.add_argument("--publish", action="store_true", help="immutable artifacts; required for prepare/check-actions/project/replay")
+    reason.add_argument("--publish", action="store_true", help="immutable artifacts; required for prepare/check-actions/generate-consumer/test-consumer/project/replay")
     reason.add_argument("--expected-input-sha256", help="bind the exact captured source or raw audit bytes")
+    reason.add_argument("--consumer", help="test-consumer only: captured CommonJS implementation")
+    reason.add_argument("--expected-consumer-sha256", help="test-consumer requires the exact implementation digest")
     reason.add_argument("--json", nargs="?", const="-", choices=["-"])
 
     engineering = sub.add_parser("engineering", help="candidate model tests, traceability and reports")

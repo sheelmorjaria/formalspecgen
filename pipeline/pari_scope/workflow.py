@@ -40,6 +40,8 @@ class ProjectionRequest:
     source: str | None = None
     publish: bool = False
     expected_input_sha256: str | None = None
+    consumer: str | None = None
+    expected_consumer_sha256: str | None = None
 
     def __post_init__(self):
         if self.operation not in (
@@ -47,6 +49,8 @@ class ProjectionRequest:
             "validate",
             "prepare",
             "check-actions",
+            "generate-consumer",
+            "test-consumer",
             "project",
             "replay",
         ):
@@ -62,21 +66,33 @@ class ProjectionRequest:
         ):
             raise ValueError("expected_input_sha256 must be an exact SHA-256 digest")
         if (
-            self.operation in ("prepare", "check-actions", "project", "replay")
+            self.operation in ("prepare", "check-actions", "generate-consumer", "test-consumer", "project", "replay")
             and self.publish is not True
         ):
             raise ValueError(
-                "prepare, check-actions, project and replay require immutable publication"
+                "prepare, check-actions, generate-consumer, test-consumer, project and replay require immutable publication"
             )
+        if self.operation == "test-consumer":
+            check_path(self.consumer)
+            if not isinstance(self.expected_consumer_sha256, str) or not re.fullmatch(
+                r"[a-f0-9]{64}", self.expected_consumer_sha256
+            ):
+                raise ValueError("test-consumer requires an exact consumer SHA-256")
+        elif self.consumer is not None or self.expected_consumer_sha256 is not None:
+            raise ValueError("consumer arguments are only allowed for test-consumer")
         self.required_effects()
 
     def required_effects(self):
         return effects(self.source, self.publish) + (
-            ("external_execution",) if self.operation in ("project", "replay") else ()
+            ("external_execution",) if self.operation in ("project", "replay", "test-consumer") else ()
         )
 
     def as_dict(self):
-        return asdict(self)
+        value = asdict(self)
+        if self.operation != "test-consumer":
+            value.pop("consumer")
+            value.pop("expected_consumer_sha256")
+        return value
 
 
 def run(request, context, *, executor=None):
@@ -99,6 +115,10 @@ def run(request, context, *, executor=None):
             raise ValueError("captured projection input changed")
         document = db_model.decode(content)
         bounded_tree(document)
+        if request.operation in ("generate-consumer", "test-consumer"):
+            from .consumer_workflow import run as run_consumer
+
+            return run_consumer(request, context, content, identity, document, executor=executor)
         if request.operation == "check-actions":
             from .action_workflow import run as check_actions
 

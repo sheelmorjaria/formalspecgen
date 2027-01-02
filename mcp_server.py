@@ -512,20 +512,23 @@ def inspect_project(manifest: str, operation: str = "validate", target: str | No
 
 
 def analyse_projection(operation: str, source: str | None = None, publish: bool = False,
-                       expected_input_sha256: str | None = None) -> dict[str, Any]:
-    """Operations: example, validate, prepare, check-actions, project, replay.
+                       expected_input_sha256: str | None = None, consumer: str | None = None,
+                       expected_consumer_sha256: str | None = None) -> dict[str, Any]:
+    """Operations: example, validate, prepare, check-actions, generate-consumer, test-consumer, project, replay.
 
     prepare consumes a rules-projection-v1 specification; check-actions consumes
     a rules-action-projection-v1 specification and compares every symbolic outcome
     and obligation without executing a judge. project/replay use isolated Pari.
+    generate-consumer emits deterministic CommonJS; test-consumer requires its
+    captured path/digest and isolated execution, comparing every declared input.
     Every result remains NO_PROOF and grants no operational authority.
     """
     from pipeline.pari_scope.workflow import ProjectionRequest, run
     from pipeline.generation_workflows import failure
     try:
-        request = ProjectionRequest(operation, source, publish, expected_input_sha256)
+        request = ProjectionRequest(operation, source, publish, expected_input_sha256, consumer, expected_consumer_sha256)
         admission = authorize_mcp_invocation("analyse_projection", mode=operation, language="projection",
-            backend="pari-scope19" if operation in ("project", "replay") else "builtin-rules-projection" if operation == "prepare" else "builtin-action-projection" if operation == "check-actions" else "builtin-projection",
+            backend="pari-scope19" if operation in ("project", "replay") else "builtin-rules-projection" if operation == "prepare" else "builtin-action-projection" if operation == "check-actions" else "builtin-consumer-generator" if operation == "generate-consumer" else "finite-consumer-node" if operation == "test-consumer" else "builtin-projection",
             effects=request.required_effects())
         if not admission.admitted:
             return admission.rejection()
