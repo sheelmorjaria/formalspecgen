@@ -450,11 +450,13 @@ jobs:
           python -m venv --system-site-packages "$RUNNER_TEMP/promotion-install"
           "$RUNNER_TEMP/promotion-install/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/promotion-wheel/*.whl
           "$RUNNER_TEMP/promotion-install/bin/python" -I -c 'import pipeline, sys; assert pipeline.__file__.startswith(sys.prefix + "/"), pipeline.__file__'
-          echo "FORMALSPECGEN_PROMOTION_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python" >> "$GITHUB_ENV"
           server=$("$RUNNER_TEMP/promotion-install/bin/python" -I -c 'import mcp_server; print(mcp_server.__file__)')
-          echo "FORMALSPECGEN_PROMOTION_ACCEPTANCE_SERVER=$server" >> "$GITHUB_ENV"
-          echo "FORMALSPECGEN_ACTION_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python" >> "$GITHUB_ENV"
-          echo "FORMALSPECGEN_ACTION_ACCEPTANCE_SERVER=$server" >> "$GITHUB_ENV"
+          {
+            echo "FORMALSPECGEN_PROMOTION_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python"
+            echo "FORMALSPECGEN_PROMOTION_ACCEPTANCE_SERVER=$server"
+            echo "FORMALSPECGEN_ACTION_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python"
+            echo "FORMALSPECGEN_ACTION_ACCEPTANCE_SERVER=$server"
+          } >> "$GITHUB_ENV"
           "$RUNNER_TEMP/promotion-install/bin/python" scripts/provision_approval_acceptance.py \
             --root "$RUNNER_TEMP/formalspecgen-approval-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Run mandatory real sandbox acceptance
