@@ -31,6 +31,8 @@ def publication(
     generator_modules=None,
     expected_stages=None,
     expected_tests_executed=False,
+    nested_files=False,
+    captured_input_required=True,
 ):
     stages = [] if expected_stages is None else expected_stages
     result = record["result"]
@@ -49,8 +51,9 @@ def publication(
             and len(raw) == binding["size"],
             "preparation artifact mismatch",
         )
-        require(Path(key).name not in files, "duplicate preparation artifact")
-        files[Path(key).name] = raw
+        name = Path(*Path(key).parts[2:]).as_posix() if nested_files else Path(key).name
+        require(name not in files, "duplicate preparation artifact")
+        files[name] = raw
     require(
         set(files)
         == {
@@ -59,8 +62,8 @@ def publication(
             "001-proof.json",
             "generated.json",
             "generation-receipt.json",
-            "captured-input",
         }
+        | ({"captured-input"} if captured_input_required else set())
         | set(
             additional_files
             if additional_files is not None

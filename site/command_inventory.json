@@ -4,7 +4,7 @@
   "plan_baseline_revision": "91c6790",
   "scope": "Generated live CLI inventory and static admission view; revision-bound completion requires CI acceptance evidence.",
   "command_count": 51,
-  "argument_declaration_count": 294,
+  "argument_declaration_count": 296,
   "commands_with_admitted_profile": 25,
   "commands_complete_without_ci_evidence": 0,
   "inventory_complete": true,
@@ -2617,6 +2617,28 @@
         {
           "cli": {
             "flags": [
+              "--consumer-evidence"
+            ],
+            "dest": "consumer_evidence",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "report only: retained finite-consumer manifest",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "consumer_evidence",
+          "disposition": "direct",
+          "requirement": "Report-only retained finite-consumer manifest, captured without following recorded paths."
+        },
+        {
+          "cli": {
+            "flags": [
               "--database"
             ],
             "dest": "database",
@@ -2657,6 +2679,28 @@
           "mcp_field": "domain",
           "disposition": "direct",
           "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--expected-consumer-evidence-sha256"
+            ],
+            "dest": "expected_consumer_evidence_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "report requires the accepted manifest digest",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_consumer_evidence_sha256",
+          "disposition": "direct",
+          "requirement": "Mandatory caller-accepted manifest byte identity when consumer evidence is supplied."
         },
         {
           "cli": {
@@ -7156,7 +7200,7 @@
   ],
   "provenance": {
     "inventory_schema": "formalspecgen-live-cli-inventory-v1",
-    "inventory_sha256": "72ef63e82ec2152bec6fe30d635714cff45e4bc063a9340e73df354359f86dc5",
+    "inventory_sha256": "ea5b26d50c388f5d51033989ead38bfed076d4c98414156c4f446faa13bdc40f",
     "plugin_abi": "formalspecgen.cli-command-plugin.v1"
   }
 }

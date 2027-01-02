@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "b80c1c0f22c0c3b02cf717be8124f17a0c7a8c8add4eaeb98d449a7e3cbf03ad",
+  "plan_sha256": "af2bb95fe8af60f060e638b5975dba0d5bc79cd6bf626e7cd876b0e2a12948cd",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -363,6 +363,40 @@
             "type": null,
             "action": "store",
             "help": null,
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--consumer-evidence"
+            ],
+            "dest": "consumer_evidence",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "report only: retained finite-consumer manifest",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--expected-consumer-evidence-sha256"
+            ],
+            "dest": "expected_consumer_evidence_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "report requires the accepted manifest digest",
             "hidden": false,
             "metavar": null
           },
@@ -5954,14 +5988,14 @@
       }
     ],
     "command_count": 51,
-    "argument_declaration_count": 294,
-    "sha256": "72ef63e82ec2152bec6fe30d635714cff45e4bc063a9340e73df354359f86dc5"
+    "argument_declaration_count": 296,
+    "sha256": "ea5b26d50c388f5d51033989ead38bfed076d4c98414156c4f446faa13bdc40f"
   },
   "metrics": {
     "discovered_commands": 51,
     "mapped_commands": 51,
-    "discovered_argument_declarations": 294,
-    "mapped_argument_declarations": 294,
+    "discovered_argument_declarations": 296,
+    "mapped_argument_declarations": 296,
     "commands_with_admitted_profile": 25,
     "complete_workflow_commands": 0
   },
@@ -10581,10 +10615,32 @@
       "cli_command": "engineering",
       "target_mcp_tool": "engineering_workflow",
       "workflow_kind": "direct",
-      "requirements": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim.",
+      "requirements": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim. Report-only ingestion of accepted retained finite-consumer manifests with input binding, no new execution and no producer authentication.",
       "origin": "builtin",
       "plugin_id": null,
       "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--consumer-evidence"
+            ],
+            "dest": "consumer_evidence",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "report only: retained finite-consumer manifest",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "consumer_evidence",
+          "disposition": "direct",
+          "requirement": "Report-only retained finite-consumer manifest, captured without following recorded paths."
+        },
         {
           "cli": {
             "flags": [
@@ -10628,6 +10684,28 @@
           "mcp_field": "domain",
           "disposition": "direct",
           "requirement": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--expected-consumer-evidence-sha256"
+            ],
+            "dest": "expected_consumer_evidence_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "report requires the accepted manifest digest",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_consumer_evidence_sha256",
+          "disposition": "direct",
+          "requirement": "Mandatory caller-accepted manifest byte identity when consumer evidence is supplied."
         },
         {
           "cli": {
@@ -10773,6 +10851,29 @@
             "required_effects": [
               "workspace_read"
             ]
+          },
+          {
+            "name": "engineering-consumer-evidence-v1",
+            "modes": [
+              "report"
+            ],
+            "languages": [
+              "engineering"
+            ],
+            "backends": [
+              "builtin-engineering-evidence"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "replayed-retained-consumer-report-no-proof",
+            "required_effects": [
+              "workspace_read"
+            ]
           }
         ],
         "compatibility_aliases": []
@@ -10820,6 +10921,20 @@
             "default": false,
             "annotation": "bool",
             "keyword_only": false
+          },
+          {
+            "name": "consumer_evidence",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_consumer_evidence_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
           }
         ],
         "field_names": [
@@ -10828,23 +10943,29 @@
           "rules",
           "database",
           "domain",
-          "publish"
+          "publish",
+          "consumer_evidence",
+          "expected_consumer_evidence_sha256"
         ]
       },
       "workflow_completion": {
         "status": "incomplete",
         "complete": false,
         "mapped_mcp_fields": [
+          "consumer_evidence",
           "database",
           "domain",
+          "expected_consumer_evidence_sha256",
           "operation",
           "publish",
           "rules",
           "source"
         ],
         "observed_mcp_fields": [
+          "consumer_evidence",
           "database",
           "domain",
+          "expected_consumer_evidence_sha256",
           "operation",
           "publish",
           "rules",
@@ -10854,6 +10975,12 @@
         "unverified_argument_mappings": [],
         "required_variants": [
           "report",
+          "retained-consumer-report",
+          "retained-incomplete",
+          "retained-integrity",
+          "retained-mismatch",
+          "retained-no-execution",
+          "retained-source-binding",
           "tests",
           "traceability"
         ],
@@ -10862,7 +10989,6 @@
         "acceptance_cases": [],
         "transport_observation": null,
         "blockers": [
-          "required_acceptance_cases_not_declared",
           "runner_acceptance_evidence_missing",
           "required_acceptance_cases_missing_or_unpassed",
           "workflow_variants_incomplete"
@@ -19603,5 +19729,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "a6edc755e0e109afef4328c5db7813130b8e29a9db7e9166cd85cb58e7c8af1e"
+  "sha256": "00a6371b654fbb6ad2b6cca02c4561c5250b409a5d6e3940057df7d4f53bf48c"
 }

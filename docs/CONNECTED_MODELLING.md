@@ -28,3 +28,12 @@ Reports include model test specifications, traceability, use-case/activity/seque
 6. Inspect the retained tests, declared links, views and claim limits. Use separate admitted verification workflows for execution evidence; this report does not establish verification applicability or sufficiency.
 
 Admission and local validation do not mark these workflows CI-qualified complete. Exact-revision transport and provisioned rendering evidence remain separate gates.
+
+## Retained consumer evidence
+
+Report mode can now accept a digest-bound consumer manifest through
+`--consumer-evidence` and `--expected-consumer-evidence-sha256`, with explicit
+`--rules`. This separately replays retained finite evidence without executing
+tests in the report. Model plans remain unexecuted; disagreements, incomplete
+runs, source bindings and claim limits remain explicit. See
+[Engineering evidence reports](ENGINEERING_EVIDENCE_REPORTS.md).

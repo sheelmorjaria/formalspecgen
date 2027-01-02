@@ -1537,12 +1537,17 @@ _GENERIC_DATA.append({
 _GENERIC_DATA.append({
     "name": "engineering_workflow", "description": "Connected candidate tests, traceability and engineering reports.",
     "cli_command": "engineering", "mcp_tool": "engineering_workflow", "mcp_isolation": "non-executing",
-    "epistemic_boundary": "Declared associations and unexecuted test expectations; no semantic equivalence or proof.",
+    "epistemic_boundary": "Declared associations and separately replayed retained runtime evidence; no new execution, producer authentication or proof.",
     "mcp_profiles": ({"name": "candidate-engineering-v1", "modes": ("tests", "traceability", "report"),
         "languages": ("engineering",), "backends": ("builtin-engineering",),
         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
         "required_effects": ("workspace_read",),
-        "output_scope": "designated-new-artifacts", "evidence": "candidate-report-no-proof"},),
+        "output_scope": "designated-new-artifacts", "evidence": "candidate-report-no-proof"},
+        {"name": "engineering-consumer-evidence-v1", "modes": ("report",),
+         "languages": ("engineering",), "backends": ("builtin-engineering-evidence",),
+         "effects": ("workspace_read", "workspace_write_new", "evidence_publication"),
+         "required_effects": ("workspace_read",), "output_scope": "designated-new-artifacts",
+         "evidence": "replayed-retained-consumer-report-no-proof"},),
 })
 
 _GENERIC_DATA.append({
