@@ -2912,3 +2912,14 @@ checked audits without executing Pari or an implementation. All results remain
 `NO_PROOF`; action sets do not establish actual effects or authenticated review.
 See the [complete-action guide](docs/COMPLETE_ACTION_PROJECTION.md) and
 [worked example](examples/complete-actions/spec.json).
+
+### Execute finite consumers against the source table
+
+`reason generate-consumer` emits deterministic CommonJS from a preserved action
+projection and returns a digest-bound `test-consumer` continuation. Testing runs
+the captured implementation under strict Node isolation against every declared
+input, keeping the independent oracle outside the execution snapshot. Missing
+obligations produce source-linked mismatches. All results remain `NO_PROOF`;
+returned identifiers do not establish external effects or authenticated review.
+See the [consumer guide](docs/FINITE_CONSUMER.md) and
+[curated walkthrough](examples/finite-consumer/README.md).

@@ -29,7 +29,10 @@ def publication(
     expected_satisfied=True,
     additional_files=None,
     generator_modules=None,
+    expected_stages=None,
+    expected_tests_executed=False,
 ):
+    stages = [] if expected_stages is None else expected_stages
     result = record["result"]
     publication = result["publication"]
     require(publication["status"] == "COMMITTED", "preparation not published")
@@ -84,7 +87,7 @@ def publication(
     require(
         receipt["workflow"] == expected_workflow
         and receipt["claim"] == "NO_PROOF"
-        and receipt["tests_executed"] is False
+        and receipt["tests_executed"] is expected_tests_executed
         and receipt["review_authenticated"] is False,
         "preparation claim differs",
     )
@@ -132,18 +135,20 @@ def publication(
         "claim": "NO_PROOF",
         "workflow": expected_workflow,
         "workflow_request": result["request"],
-        "execution_stages": [],
+        "execution_stages": stages,
         "inputs": {"captured": receipt["input"]},
         "semantic_bindings": receipt,
-        "claim_limits": {"proof": False, "tests_executed": False},
+        "claim_limits": {"proof": False, "tests_executed": expected_tests_executed},
     }.items():
         same(terminal[field], value, "preparation terminal differs: " + field)
     same(
         proof["evidence"],
         {
             "inputs": terminal["inputs"],
-            "stages": [],
-            "stage_output_sha256": [],
+            "stages": stages,
+            "stage_output_sha256": [
+                sha256(str(s.get("output", "")).encode("utf-8")) for s in stages
+            ],
             "semantic_bindings": receipt,
             "claim_limits": terminal["claim_limits"],
         },
@@ -163,7 +168,7 @@ def publication(
     )
     require(
         proof["details"]["workflow"] == expected_workflow
-        and proof["details"]["stage_count"] == 0,
+        and proof["details"]["stage_count"] == len(stages),
         "preparation stages differ",
     )
     require(

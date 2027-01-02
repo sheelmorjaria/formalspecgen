@@ -21,50 +21,53 @@ from .action_analysis import analyse
 from .action_reference import check
 
 
+def source_case(case, bits, actions, catalogue):
+    requirements = {r.id: r for r in catalogue.requirements} if catalogue else {}
+    documents = {d.id: d for d in catalogue.documents} if catalogue else {}
+    refs = []
+    for rid in case["requirements"]:
+        requirement = requirements[rid]
+        refs.append(
+            {
+                "requirement": rid,
+                "text": requirement.text,
+                "origin": requirement.origin,
+                "sources": [
+                    {
+                        **r.model_dump(mode="json"),
+                        "document_text_sha256": sha256(
+                            documents[r.document_id].text.encode("utf-8")
+                        ),
+                        "span_unit": "UNICODE_CODE_POINTS",
+                    }
+                    for r in requirement.source_refs
+                ],
+            }
+        )
+    return {
+        **case,
+        "bits": bits,
+        "required_actions": [
+            actions[a].model_dump(mode="json") for a in sorted(case["declared_actions"])
+        ],
+        "requirement_sources": refs,
+    }
+
+
 def counterexample(witness, bindings, model, catalogue, identities):
     if witness is None:
         return None
     worlds = {w.id: w for w in model.worlds}
     cases = {c["world_id"]: c for c in bindings}
     actions = {a.id: a for a in model.actions}
-    requirements = {r.id: r for r in catalogue.requirements} if catalogue else {}
-    documents = {d.id: d for d in catalogue.documents} if catalogue else {}
-
-    def linked(name):
-        case = cases[name]
-        refs = []
-        for rid in case["requirements"]:
-            requirement = requirements[rid]
-            refs.append(
-                {
-                    "requirement": rid,
-                    "text": requirement.text,
-                    "origin": requirement.origin,
-                    "sources": [
-                        {
-                            **r.model_dump(mode="json"),
-                            "document_text_sha256": sha256(
-                                documents[r.document_id].text.encode("utf-8")
-                            ),
-                            "span_unit": "UNICODE_CODE_POINTS",
-                        }
-                        for r in requirement.source_refs
-                    ],
-                }
-            )
-        return {
-            **case,
-            "bits": worlds[name].bits,
-            "required_actions": [
-                actions[a].model_dump(mode="json") for a in worlds[name].outputs
-            ],
-            "requirement_sources": refs,
-        }
-
     return {
         "signature": witness["signature"],
-        "left": linked(witness["left"]),
-        "right": linked(witness["right"]),
+        "left": source_case(
+            cases[witness["left"]], worlds[witness["left"]].bits, actions, catalogue
+        ),
+        "right": source_case(
+            cases[witness["right"]], worlds[witness["right"]].bits, actions, catalogue
+        ),
         "different_outcomes": [
             actions[a].model_dump(mode="json") for a in witness["different_outcomes"]
         ],
@@ -76,12 +79,11 @@ def counterexample(witness, bindings, model, catalogue, identities):
     }
 
 
-def run(request, context, content, identity, document):
-    spec = Specification.model_validate(document)
+def capture_model(spec, context, content, identity, *, max_sources=2):
     limit = min(MAX_INPUT, context.resource_budget.get("max_input_bytes", MAX_INPUT))
     if len(content) > limit:
         raise ValueError("complete-action input budget exceeded")
-    budget = CaptureBudget(limit - len(content), 2)
+    budget = CaptureBudget(limit - len(content), max_sources)
     identities = {"specification": identity}
     artifacts = {}
 
@@ -101,7 +103,7 @@ def run(request, context, content, identity, document):
         if spec.catalogue
         else None
     )
-    binding = bind(table, catalogue, identities.get("catalogue"))
+    bind(table, catalogue, identities.get("catalogue"))
     cases, enumeration = enumerate_cases(table, spec)
     model = Projection(
         schema_version="formalspecgen-action-projection-input-v1",
@@ -116,6 +118,14 @@ def run(request, context, content, identity, document):
     )
     bindings = [case for _, _, case in cases]
     artifacts["action-projection.json"] = encoded(model.model_dump(mode="json"))
+    return table, catalogue, model, bindings, enumeration, identities, artifacts, budget
+
+
+def run(request, context, content, identity, document):
+    spec = Specification.model_validate(document)
+    table, catalogue, model, bindings, enumeration, identities, artifacts, _ = (
+        capture_model(spec, context, content, identity)
+    )
     payload = {
         "profile": PROFILE,
         "claim": "NO_PROOF",
@@ -126,7 +136,7 @@ def run(request, context, content, identity, document):
         "actual_effects_checked": False,
         "pari_executed": False,
         "execution": None,
-        "binding": binding,
+        "binding": "DIGEST_BOUND_DECLARATIONS" if catalogue else "UNBOUND",
         "inputs": identities,
         "table_status": table.status,
         "model": model.model_dump(mode="json"),

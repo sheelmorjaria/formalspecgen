@@ -6,7 +6,7 @@ Do not edit it by hand.
 ## Inventory
 
 - Commands mapped: 51 / 51
-- Argument declarations mapped: 292 / 292
+- Argument declarations mapped: 294 / 294
 - Commands with at least one admitted invocation profile: 25 / 51
 - Complete command workflows: 0 / 51
 - Inventory drift: none
@@ -43,7 +43,7 @@ Do not edit it by hand.
 | `project` | `inspect_project` | `direct` | `admitted` | `incomplete` | 5 |
 | `promote-domain` | `promote_domain` | `human_approval` | `approval_coordinator_v2_partial` | `incomplete` | 9 |
 | `prove-equivalence` | `prove_equivalence` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 4 |
-| `reason` | `analyse_projection` | `direct` | `admitted` | `incomplete` | 5 |
+| `reason` | `analyse_projection` | `direct` | `admitted` | `incomplete` | 7 |
 | `remediate` | `remediate_code` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 6 |
 | `requirements` | `requirements_workflow` | `direct` | `admitted` | `incomplete` | 6 |
 | `reverify` | `reverify_composition` | `direct_or_task` | `adapter_present_not_admitted` | `incomplete` | 4 |

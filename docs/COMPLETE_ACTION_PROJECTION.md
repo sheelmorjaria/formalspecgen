@@ -116,3 +116,9 @@ receipts, independently reconstructed cases, source-linked witnesses and the
 finite reference result. Its replay establishes internal consistency, not the
 origin of a bundle. CI provenance must be checked separately. Whole-command
 completion remains dependent on the full declared `reason` workflow contract.
+
+## Execute the receiving consumer
+
+The separate [finite consumer workflow](FINITE_CONSUMER.md) generates a receiver
+and compares its actual returned identifiers against an independent table oracle
+in strict isolation. It preserves this profile's finite/proof/authority limits.

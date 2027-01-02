@@ -5,10 +5,10 @@ documentation validation, not formal verification or revision-bound acceptance e
 
 ## Checked publication inputs
 
-- `index.html` SHA-256: `d3f5802508807b1e56ecb2fefc89bd0cdc7a244bd0326f2b9a81a1953517c333`
-- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `b5529fbfdd221936ae74f33365bfcefd3f893c59dc60002c1241fe5264b84c2b`
-- `command_inventory.json` SHA-256: `7a726b85908970b45c70dad211213bed43715591bebf166b58b4e5a89456c3d0`
-- `mcp_capabilities.json` SHA-256: `300b023364d2f80c0e0750b19dd09be6a7d5b670617f3675b7e76117c987364c`
+- `index.html` SHA-256: `e58ad71093226ddc0783ca0f2fb215e9dcd3d4a8ec1f0b1978b312f86a39f2c4`
+- `FORMALSPECGEN_USER_GUIDE.html` SHA-256: `3f405aa9600d24cc171560e63d4ee4cef99f12fa8690b308568bb47115e14d47`
+- `command_inventory.json` SHA-256: `1bd9d4f10c0fb6e0c839239d96f5774ae36cfdcb5dfa96f69035b56c5ab92a52`
+- `mcp_capabilities.json` SHA-256: `e17113eb6f830263e2d66d58ebd9e059a5883d13c5abf3aae30084af5f707bb2`
 - Parsed HTML element IDs: 28
 - Same-page fragment links checked: 22
 - Missing same-page targets: none

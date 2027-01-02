@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "4084172aaeebf39f1dc3943dd4b1b476904c14b729f0d65a711e47f2fbfe83f1",
+  "plan_sha256": "b80c1c0f22c0c3b02cf717be8124f17a0c7a8c8add4eaeb98d449a7e3cbf03ad",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -148,6 +148,8 @@
               "validate",
               "prepare",
               "check-actions",
+              "generate-consumer",
+              "test-consumer",
               "project",
               "replay"
             ],
@@ -189,7 +191,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for prepare/check-actions/project/replay",
+            "help": "immutable artifacts; required for prepare/check-actions/generate-consumer/test-consumer/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -207,6 +209,40 @@
             "type": null,
             "action": "store",
             "help": "bind the exact captured source or raw audit bytes",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--consumer"
+            ],
+            "dest": "consumer",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "test-consumer only: captured CommonJS implementation",
+            "hidden": false,
+            "metavar": null
+          },
+          {
+            "flags": [
+              "--expected-consumer-sha256"
+            ],
+            "dest": "expected_consumer_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "test-consumer requires the exact implementation digest",
             "hidden": false,
             "metavar": null
           },
@@ -5918,14 +5954,14 @@
       }
     ],
     "command_count": 51,
-    "argument_declaration_count": 292,
-    "sha256": "b80162289c75ce3a8c4b13cfed33774d637d148e497f7281e6d53ad6c477fa8d"
+    "argument_declaration_count": 294,
+    "sha256": "72ef63e82ec2152bec6fe30d635714cff45e4bc063a9340e73df354359f86dc5"
   },
   "metrics": {
     "discovered_commands": 51,
     "mapped_commands": 51,
-    "discovered_argument_declarations": 292,
-    "mapped_argument_declarations": 292,
+    "discovered_argument_declarations": 294,
+    "mapped_argument_declarations": 294,
     "commands_with_admitted_profile": 25,
     "complete_workflow_commands": 0
   },
@@ -13877,10 +13913,54 @@
       "cli_command": "reason",
       "target_mcp_tool": "analyse_projection",
       "workflow_kind": "direct",
-      "requirements": "Explicit binary Scope19 queries, digest-bound rule preparation, and independently checked full symbolic outcome/obligation preservation. No implementation proof or authority.",
+      "requirements": "Explicit binary Scope19 queries, digest-bound rule preparation, and independently checked full symbolic outcome/obligation preservation. No implementation proof or authority. Deterministic consumer generation and isolated returned-action conformance over every declared finite input.",
       "origin": "builtin",
       "plugin_id": null,
       "arguments": [
+        {
+          "cli": {
+            "flags": [
+              "--consumer"
+            ],
+            "dest": "consumer",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "test-consumer only: captured CommonJS implementation",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "consumer",
+          "disposition": "direct",
+          "requirement": "Captured CommonJS source for test-consumer only."
+        },
+        {
+          "cli": {
+            "flags": [
+              "--expected-consumer-sha256"
+            ],
+            "dest": "expected_consumer_sha256",
+            "positional": false,
+            "required": false,
+            "default": null,
+            "choices": [],
+            "nargs": null,
+            "const": null,
+            "type": null,
+            "action": "store",
+            "help": "test-consumer requires the exact implementation digest",
+            "hidden": false,
+            "metavar": null
+          },
+          "mcp_field": "expected_consumer_sha256",
+          "disposition": "direct",
+          "requirement": "Exact accepted consumer byte identity; mandatory for test-consumer."
+        },
         {
           "cli": {
             "flags": [
@@ -13941,7 +14021,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for prepare/check-actions/project/replay",
+            "help": "immutable artifacts; required for prepare/check-actions/generate-consumer/test-consumer/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -13963,6 +14043,8 @@
               "validate",
               "prepare",
               "check-actions",
+              "generate-consumer",
+              "test-consumer",
               "project",
               "replay"
             ],
@@ -14024,6 +14106,58 @@
             "providers": [],
             "output_scope": "designated-new-artifacts",
             "evidence": "projection-input-no-proof"
+          },
+          {
+            "name": "finite-consumer-generation-v1",
+            "modes": [
+              "generate-consumer"
+            ],
+            "languages": [
+              "projection"
+            ],
+            "backends": [
+              "builtin-consumer-generator"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "generated-consumer-no-proof",
+            "required_effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ]
+          },
+          {
+            "name": "finite-consumer-node-v1",
+            "modes": [
+              "test-consumer"
+            ],
+            "languages": [
+              "projection"
+            ],
+            "backends": [
+              "finite-consumer-node"
+            ],
+            "effects": [
+              "evidence_publication",
+              "external_execution",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "isolated-returned-action-conformance-no-proof",
+            "required_effects": [
+              "evidence_publication",
+              "external_execution",
+              "workspace_read",
+              "workspace_write_new"
+            ]
           },
           {
             "name": "complete-action-projection-v1",
@@ -14135,25 +14269,45 @@
             "default": null,
             "annotation": "str | None",
             "keyword_only": false
+          },
+          {
+            "name": "consumer",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_consumer_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
           }
         ],
         "field_names": [
           "operation",
           "source",
           "publish",
-          "expected_input_sha256"
+          "expected_input_sha256",
+          "consumer",
+          "expected_consumer_sha256"
         ]
       },
       "workflow_completion": {
         "status": "incomplete",
         "complete": false,
         "mapped_mcp_fields": [
+          "consumer",
+          "expected_consumer_sha256",
           "expected_input_sha256",
           "operation",
           "publish",
           "source"
         ],
         "observed_mcp_fields": [
+          "consumer",
+          "expected_consumer_sha256",
           "expected_input_sha256",
           "operation",
           "publish",
@@ -14165,6 +14319,12 @@
           "alternative-outcome-loss",
           "bounds",
           "complete-actions",
+          "consumer-continuation",
+          "consumer-execution-identity",
+          "consumer-generation",
+          "consumer-obligation-loss",
+          "consumer-oracle",
+          "consumer-resources",
           "empty-actions",
           "example",
           "installed-wheel",
@@ -19443,5 +19603,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "d55235cc9dc8e664f1ac4824e214273ce09d8ec1be290448e8a4e8b90d747b66"
+  "sha256": "a6edc755e0e109afef4328c5db7813130b8e29a9db7e9166cd85cb58e7c8af1e"
 }

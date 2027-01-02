@@ -4036,13 +4036,29 @@
             "default": null,
             "annotation": "str | None",
             "keyword_only": false
+          },
+          {
+            "name": "consumer",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_consumer_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
           }
         ],
         "field_names": [
           "operation",
           "source",
           "publish",
-          "expected_input_sha256"
+          "expected_input_sha256",
+          "consumer",
+          "expected_consumer_sha256"
         ]
       },
       "profiles": [
@@ -4067,6 +4083,60 @@
           "output_scope": "designated-new-artifacts",
           "evidence": "projection-input-no-proof",
           "profile_sha256": "391e1151bbfaa965b120e7aed5a39a10628deb614640182f62e0bf4992e5b939"
+        },
+        {
+          "name": "finite-consumer-generation-v1",
+          "modes": [
+            "generate-consumer"
+          ],
+          "languages": [
+            "projection"
+          ],
+          "backends": [
+            "builtin-consumer-generator"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "generated-consumer-no-proof",
+          "required_effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "profile_sha256": "a8139437204f8d0a54e04a9cf3f64df6fa9e66687a95f956a92ed11a51279042"
+        },
+        {
+          "name": "finite-consumer-node-v1",
+          "modes": [
+            "test-consumer"
+          ],
+          "languages": [
+            "projection"
+          ],
+          "backends": [
+            "finite-consumer-node"
+          ],
+          "effects": [
+            "evidence_publication",
+            "external_execution",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "isolated-returned-action-conformance-no-proof",
+          "required_effects": [
+            "evidence_publication",
+            "external_execution",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "profile_sha256": "577c05170a44cbf7911a23e26a94e3bf300f8d4ce73f80eff1e5289e5c98bc74"
         },
         {
           "name": "complete-action-projection-v1",
