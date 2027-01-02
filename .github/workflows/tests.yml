@@ -717,6 +717,7 @@ jobs:
           echo "$$" | sudo tee "$FORMALSPECGEN_CGROUP_ROOT/runner/cgroup.procs" >/dev/null
           python -m pytest tests/test_pari_scope_acceptance.py --no-cov -q
           python -m scripts.qualify_pari_scope --evidence "$RUNNER_TEMP/pari-acceptance" --output "$RUNNER_TEMP/pari-acceptance/replay.json"
+          python -m scripts.qualify_rules_projection --evidence "$RUNNER_TEMP/pari-acceptance/rules-handoff" --output "$RUNNER_TEMP/pari-acceptance/rules-handoff/replay.json"
       - name: Remove private engine bytes
         if: always()
         run: |

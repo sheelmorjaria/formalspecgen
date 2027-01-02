@@ -1,0 +1,39 @@
+{
+  "schema_version": "formalspecgen-rules-projection-v1",
+  "question": "May stock be reserved?",
+  "table": {
+    "path": "table.json",
+    "sha256": "279e4cfa8640d5f66ab86c82dc14f4f4f03adfa1c89172d01af11f57a49c944f"
+  },
+  "outcome": "ACTION-reserve",
+  "predicates": [
+    {
+      "name": "Authenticated",
+      "condition": {
+        "field": "authenticated",
+        "operator": "eq",
+        "value": true
+      }
+    },
+    {
+      "name": "Positive",
+      "condition": {
+        "field": "quantity",
+        "operator": "gt",
+        "value": 0
+      }
+    },
+    {
+      "name": "Enough",
+      "condition": {
+        "field": "quantity",
+        "operator": "le",
+        "other_field": "stock"
+      }
+    }
+  ],
+  "allowed": [
+    "Authenticated",
+    "Positive"
+  ]
+}

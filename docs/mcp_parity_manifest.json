@@ -4,7 +4,7 @@
   "admission_policy_version": "mcp-admission-v3",
   "plan_schema": "formalspecgen-full-mcp-parity-plan-v1",
   "plan_baseline_revision": "91c6790",
-  "plan_sha256": "a5414b42776f6ff4d81cca9baeaf798a8d6496c9f3bdb1768f9d6fbb61a41150",
+  "plan_sha256": "2897c511e3636d8c9892c4c87bb1a0b4921eb2a8e56014193cd196943a968082",
   "completion_policy": {
     "principle": "admission_is_not_workflow_completion",
     "required_acceptance_kinds": [
@@ -146,6 +146,7 @@
             "choices": [
               "example",
               "validate",
+              "prepare",
               "project",
               "replay"
             ],
@@ -187,7 +188,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for project/replay",
+            "help": "immutable artifacts; required for prepare/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -5917,7 +5918,7 @@
     ],
     "command_count": 51,
     "argument_declaration_count": 292,
-    "sha256": "812d875c7e3ea4e7c3a5a911c9d01ff1f054d5edf086784a288fb4a795b633b1"
+    "sha256": "acb3b94d7fab62f56efc9dff69a780408d2ada1f24567a383c997c88bf0bf18a"
   },
   "metrics": {
     "discovered_commands": 51,
@@ -13875,7 +13876,7 @@
       "cli_command": "reason",
       "target_mcp_tool": "analyse_projection",
       "workflow_kind": "direct",
-      "requirements": "Single version-pinned Scope19 profile: typed finite projections, independent result checking, strict external execution and immutable raw audit publication. No implementation proof or authority.",
+      "requirements": "Version-pinned finite projection profiles and explicit decision-table preparation with captured source identities. No implementation proof or authority.",
       "origin": "builtin",
       "plugin_id": null,
       "arguments": [
@@ -13939,7 +13940,7 @@
             "const": true,
             "type": null,
             "action": "store_true",
-            "help": "immutable artifacts; required for project/replay",
+            "help": "immutable artifacts; required for prepare/project/replay",
             "hidden": false,
             "metavar": null
           },
@@ -13959,6 +13960,7 @@
             "choices": [
               "example",
               "validate",
+              "prepare",
               "project",
               "replay"
             ],
@@ -14020,6 +14022,31 @@
             "providers": [],
             "output_scope": "designated-new-artifacts",
             "evidence": "projection-input-no-proof"
+          },
+          {
+            "name": "decision-table-projection-v1",
+            "modes": [
+              "prepare"
+            ],
+            "languages": [
+              "projection"
+            ],
+            "backends": [
+              "builtin-rules-projection"
+            ],
+            "effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ],
+            "providers": [],
+            "output_scope": "designated-new-artifacts",
+            "evidence": "declared-outcome-projection-no-proof",
+            "required_effects": [
+              "evidence_publication",
+              "workspace_read",
+              "workspace_write_new"
+            ]
           },
           {
             "name": "pari-scope19-projection-v1",
@@ -14113,11 +14140,15 @@
           "installed-wheel",
           "malformed",
           "permissions",
+          "prepare",
           "project",
           "raw-audit",
           "real-engine",
           "reference-check",
           "replay",
+          "rules-ambiguity",
+          "rules-handoff",
+          "rules-source-binding",
           "validate"
         ],
         "covered_variants": [],
@@ -19380,5 +19411,5 @@
   "issues": [],
   "inventory_complete": true,
   "full_workflow_parity_complete": false,
-  "sha256": "b93af4a49e9bdee13373a6eeaa1e3d4a9797259e5e2c49130612cb36daa9d98d"
+  "sha256": "273b51116e7619266e2e84b7d160fda18d4a0de0ab1442ab130ae7e5d10bdf1c"
 }

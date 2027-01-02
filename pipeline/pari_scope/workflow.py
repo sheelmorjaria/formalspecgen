@@ -42,7 +42,13 @@ class ProjectionRequest:
     expected_input_sha256: str | None = None
 
     def __post_init__(self):
-        if self.operation not in ("example", "validate", "project", "replay"):
+        if self.operation not in (
+            "example",
+            "validate",
+            "prepare",
+            "project",
+            "replay",
+        ):
             raise ValueError("unsupported projection operation")
         if self.operation == "example":
             if self.source is not None or self.expected_input_sha256 is not None:
@@ -54,8 +60,13 @@ class ProjectionRequest:
             or not re.fullmatch(r"[a-f0-9]{64}", self.expected_input_sha256)
         ):
             raise ValueError("expected_input_sha256 must be an exact SHA-256 digest")
-        if self.operation in ("project", "replay") and self.publish is not True:
-            raise ValueError("project and replay require immutable publication")
+        if (
+            self.operation in ("prepare", "project", "replay")
+            and self.publish is not True
+        ):
+            raise ValueError(
+                "prepare, project and replay require immutable publication"
+            )
         self.required_effects()
 
     def required_effects(self):
@@ -87,6 +98,10 @@ def run(request, context, *, executor=None):
             raise ValueError("captured projection input changed")
         document = db_model.decode(content)
         bounded_tree(document)
+        if request.operation == "prepare":
+            from .rules_projection import prepare
+
+            return prepare(request, context, content, identity, document)
         if request.operation == "replay":
             check_audit(document)
             model = ScopeInput.model_validate(document["input"])

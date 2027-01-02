@@ -65,7 +65,20 @@ class Bundle:
             return capture(relative.name, directory, self.context, self.budget)
 
 
-def check_case(case, bundle):
+def generator_files():
+    root = Path(__file__).resolve().parents[1] / "pipeline"
+    modules = (
+        "pari_scope/models.py",
+        "pari_scope/reference.py",
+        "pari_scope/execution.py",
+        "pari_scope/workflow.py",
+        "pari_scope/dispatcher.cjs",
+        "generation_workflows.py",
+    )
+    return {p: sha256((root / p).read_bytes()) for p in modules}
+
+
+def check_case(case, bundle, *, expected_request=None):
     interface, name = case["interface"], case["name"]
     require((interface, name) in CASES, "unexpected case")
     result = case["result"]
@@ -99,7 +112,8 @@ def check_case(case, bundle):
     operation = "replay" if name in {"replay", "key-order"} else "project"
     same(
         request,
-        {
+        expected_request
+        or {
             "operation": operation,
             "source": {"replay": "audit.json", "key-order": "sorted.json"}.get(
                 name, name + ".json"
@@ -177,17 +191,9 @@ def check_case(case, bundle):
         "captured input mismatch",
     )
     source_root = Path(__file__).resolve().parents[1] / "pipeline"
-    modules = (
-        "pari_scope/models.py",
-        "pari_scope/reference.py",
-        "pari_scope/execution.py",
-        "pari_scope/workflow.py",
-        "pari_scope/dispatcher.cjs",
-        "generation_workflows.py",
-    )
     same(
         receipt["generator_files"],
-        {p: sha256((source_root / p).read_bytes()) for p in modules},
+        generator_files(),
         "implementation identity mismatch",
     )
     observation = payload["execution"]
