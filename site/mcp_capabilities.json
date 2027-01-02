@@ -3960,6 +3960,20 @@
             "default": false,
             "annotation": "bool",
             "keyword_only": false
+          },
+          {
+            "name": "consumer_evidence",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
+          },
+          {
+            "name": "expected_consumer_evidence_sha256",
+            "required": false,
+            "default": null,
+            "annotation": "str | None",
+            "keyword_only": false
           }
         ],
         "field_names": [
@@ -3968,7 +3982,9 @@
           "rules",
           "database",
           "domain",
-          "publish"
+          "publish",
+          "consumer_evidence",
+          "expected_consumer_evidence_sha256"
         ]
       },
       "profiles": [
@@ -3997,6 +4013,30 @@
             "workspace_read"
           ],
           "profile_sha256": "5a2325da011179c5d3258dfb00759afa7e691d746b34744b3c829c2a274e668f"
+        },
+        {
+          "name": "engineering-consumer-evidence-v1",
+          "modes": [
+            "report"
+          ],
+          "languages": [
+            "engineering"
+          ],
+          "backends": [
+            "builtin-engineering-evidence"
+          ],
+          "effects": [
+            "evidence_publication",
+            "workspace_read",
+            "workspace_write_new"
+          ],
+          "providers": [],
+          "output_scope": "designated-new-artifacts",
+          "evidence": "replayed-retained-consumer-report-no-proof",
+          "required_effects": [
+            "workspace_read"
+          ],
+          "profile_sha256": "499149b71a9ec13a9fbdb0f87fcd52e13df476ebea68ef70f92628ea7b8e36eb"
         }
       ]
     },

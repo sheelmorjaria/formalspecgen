@@ -29,6 +29,8 @@ class EngineeringRequest:
     database: str | None = None
     domain: str | None = None
     publish: bool = False
+    consumer_evidence: str | None = None
+    expected_consumer_evidence_sha256: str | None = None
 
     def __post_init__(self):
         if self.operation not in ("tests", "traceability", "report"):
@@ -37,13 +39,33 @@ class EngineeringRequest:
         for path in (self.rules, self.database, self.domain):
             if path is not None:
                 check_path(path)
+        if self.consumer_evidence is not None:
+            import re
+
+            check_path(self.consumer_evidence)
+            if self.operation != "report" or self.rules is None:
+                raise ValueError(
+                    "consumer evidence requires report mode and explicit rules"
+                )
+            if not isinstance(
+                self.expected_consumer_evidence_sha256, str
+            ) or not re.fullmatch(
+                r"[a-f0-9]{64}", self.expected_consumer_evidence_sha256
+            ):
+                raise ValueError("consumer evidence requires its exact manifest digest")
+        elif self.expected_consumer_evidence_sha256 is not None:
+            raise ValueError("expected consumer evidence digest requires a manifest")
         self.required_effects()
 
     def required_effects(self):
         return effects(self.source, self.publish)
 
     def as_dict(self):
-        return asdict(self)
+        value = asdict(self)
+        if self.consumer_evidence is None:
+            value.pop("consumer_evidence")
+            value.pop("expected_consumer_evidence_sha256")
+        return value
 
 
 def build(catalogue, documents, identities):
@@ -306,7 +328,16 @@ def markdown(payload):
         "",
         *("- " + text(x) for x in payload["limitations"]),
     ]
-    return "\n".join(lines) + "\n"
+    report = "\n".join(lines) + "\n"
+    if payload.get("retained_consumer") is not None:
+        from .engineering_report import markdown as retained_markdown
+
+        report = report.replace(
+            "Claim: NO_PROOF. Tests: NOT_EXECUTED. Verification evidence: NOT_SUPPLIED.",
+            "Claim: NO_PROOF. Model test plans: NOT_EXECUTED by this report. Retained consumer evidence: included separately below.",
+        )
+        report += retained_markdown(payload["retained_consumer"])
+    return report
 
 
 def run(request, context):
@@ -354,6 +385,18 @@ def run(request, context):
         for node in payload["traceability"]["nodes"]:
             if node["id"].startswith("rules:"):
                 node["pointer"] = rule_prefix + node["pointer"]
+    if request.consumer_evidence is not None:
+        from .engineering_evidence import capture_bundle
+        from .engineering_report import attach
+
+        summary, recorded, inventory, retained = capture_bundle(
+            request, context, identities
+        )
+        identities["consumer_evidence"] = inventory["manifest.json"]
+        identities["consumer_evidence_payload"] = inventory["generated.json"]
+        identities["consumer_bundle"] = inventory
+        artifacts.update(retained)
+        attach(payload, summary, recorded, identities)
     report = markdown(payload)
     if request.operation == "tests":
         payload = {
@@ -374,5 +417,10 @@ def run(request, context):
         input_identity=identities,
         workflow="engineering",
         generated_artifacts=artifacts,
-        status="CANDIDATE_ENGINEERING_PACKAGE",
+        status="ENGINEERING_EVIDENCE_REPORT"
+        if request.consumer_evidence is not None
+        else "CANDIDATE_ENGINEERING_PACKAGE",
+        max_publication_bytes=24_000_000
+        if request.consumer_evidence is not None
+        else 5_000_000,
     )

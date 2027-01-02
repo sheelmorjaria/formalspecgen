@@ -541,14 +541,15 @@ def analyse_projection(operation: str, source: str | None = None, publish: bool 
 
 def engineering_workflow(operation: str, source: str, rules: str | None = None,
                          database: str | None = None, domain: str | None = None,
-                         publish: bool = False) -> dict[str, Any]:
-    """Connect captured candidate models without executing tests or granting review."""
+                         publish: bool = False, consumer_evidence: str | None = None,
+                         expected_consumer_evidence_sha256: str | None = None) -> dict[str, Any]:
+    """Connect candidate models and optionally replay retained consumer evidence; no new execution or review authority."""
     from pipeline.engineering_workflow import EngineeringRequest, run
     from pipeline.generation_workflows import failure
     try:
-        request = EngineeringRequest(operation, source, rules, database, domain, publish)
+        request = EngineeringRequest(operation, source, rules, database, domain, publish, consumer_evidence, expected_consumer_evidence_sha256)
         admission = authorize_mcp_invocation("engineering_workflow", mode=operation, language="engineering",
-            backend="builtin-engineering", effects=request.required_effects())
+            backend="builtin-engineering-evidence" if consumer_evidence is not None else "builtin-engineering", effects=request.required_effects())
         if not admission.admitted:
             return admission.rejection()
         context = WorkflowContext.for_mcp(admission, request.required_effects(),

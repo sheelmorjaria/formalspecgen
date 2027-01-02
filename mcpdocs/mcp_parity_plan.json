@@ -4,7 +4,7 @@
   "baseline_revision": "91c6790",
   "scope": "All built-in CLI commands plus every approved installed command plugin; recompute from target checkout before implementation.",
   "baseline_command_count": 51,
-  "baseline_argument_declaration_count": 294,
+  "baseline_argument_declaration_count": 296,
   "inventory_count_scope": "Current plan counts; field names retained for schema compatibility. Generated live inventory is authoritative.",
   "historical_baseline_counts": {"revision": "91c6790", "commands": 38, "argument_declarations": 205},
   "inventory_provenance": {
@@ -6832,7 +6832,7 @@
       "cli_command": "engineering",
       "proposed_mcp_tool": "engineering_workflow",
       "workflow_kind": "direct",
-      "requirements": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim.",
+      "requirements": "Declared linkage and generated views/test specifications; no verification or semantic correspondence claim. Report-only ingestion of accepted retained finite-consumer manifests with input binding, no new execution and no producer authentication.",
       "baseline_strict_mcp": "New bounded modelling profiles",
       "implementation_status": "admitted_pending_revision_bound_acceptance",
       "argument_mappings": [
@@ -6962,6 +6962,46 @@
         },
         {
           "cli_flags": [
+            "--consumer-evidence"
+          ],
+          "proposed_mcp_field": "consumer_evidence",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Report-only retained finite-consumer manifest, captured without following recorded paths.",
+          "baseline_declaration": {
+            "flags": [
+              "--consumer-evidence"
+            ],
+            "required": false,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
+            "--expected-consumer-evidence-sha256"
+          ],
+          "proposed_mcp_field": "expected_consumer_evidence_sha256",
+          "disposition": "direct",
+          "implementation_status": "verified",
+          "requirement": "Mandatory caller-accepted manifest byte identity when consumer evidence is supplied.",
+          "baseline_declaration": {
+            "flags": [
+              "--expected-consumer-evidence-sha256"
+            ],
+            "required": false,
+            "nargs": null,
+            "default": null,
+            "const": null,
+            "choices": [],
+            "type": null
+          }
+        },
+        {
+          "cli_flags": [
             "--json"
           ],
           "proposed_mcp_field": null,
@@ -6990,7 +7030,13 @@
         "required_variants": [
           "tests",
           "traceability",
-          "report"
+          "report",
+          "retained-consumer-report",
+          "retained-mismatch",
+          "retained-incomplete",
+          "retained-source-binding",
+          "retained-integrity",
+          "retained-no-execution"
         ],
         "acceptance_cases": [
           {
@@ -7027,6 +7073,48 @@
               "tests",
               "traceability",
               "report"
+            ]
+          },
+          {
+            "kind": "request_equivalence",
+            "test": "tests/test_engineering_evidence.py::test_cli_mcp_same_report_without_execution_permissions",
+            "variants": [
+              "retained-consumer-report",
+              "retained-no-execution"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_engineering_evidence.py::test_retained_disagreements_and_incomplete_runs_are_not_hidden",
+            "variants": [
+              "retained-mismatch",
+              "retained-incomplete"
+            ]
+          },
+          {
+            "kind": "effect_enforcement",
+            "test": "tests/test_engineering_evidence.py::test_only_exact_report_source_bytes_can_use_the_retained_bindings",
+            "variants": [
+              "retained-source-binding"
+            ]
+          },
+          {
+            "kind": "result_equivalence",
+            "test": "tests/test_engineering_evidence.py::test_fully_rehashed_semantic_contradictions_are_rejected",
+            "variants": [
+              "retained-integrity"
+            ]
+          },
+          {
+            "kind": "mcp_transport",
+            "test": "tests/test_engineering_report_transport.py::test_installed_engineering_evidence_report",
+            "variants": [
+              "retained-consumer-report",
+              "retained-mismatch",
+              "retained-incomplete",
+              "retained-source-binding",
+              "retained-integrity",
+              "retained-no-execution"
             ]
           }
         ]

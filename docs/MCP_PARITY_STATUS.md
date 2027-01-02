@@ -6,7 +6,7 @@ Do not edit it by hand.
 ## Inventory
 
 - Commands mapped: 51 / 51
-- Argument declarations mapped: 294 / 294
+- Argument declarations mapped: 296 / 296
 - Commands with at least one admitted invocation profile: 25 / 51
 - Complete command workflows: 0 / 51
 - Inventory drift: none
@@ -32,7 +32,7 @@ Do not edit it by hand.
 | `document-code` | `document_code` | `direct_or_task` | `admitted` | `incomplete` | 7 |
 | `domain` | `elicit_domain` | `resumable` | `session_adapter_v2_partial` | `incomplete` | 8 |
 | `draft` | `draft_contract` | `resumable` | `reviewed_java_profile_partial` | `incomplete` | 16 |
-| `engineering` | `engineering_workflow` | `direct` | `admitted` | `incomplete` | 7 |
+| `engineering` | `engineering_workflow` | `direct` | `admitted` | `incomplete` | 9 |
 | `evidence` | `inspect_evidence` | `direct` | `admitted` | `incomplete` | 7 |
 | `generate-traceability-matrix` | `generate_traceability_matrix` | `direct` | `admitted` | `incomplete` | 5 |
 | `implement` | `implement_code` | `direct_or_task` | `reviewed_java_profile_partial` | `incomplete` | 23 |

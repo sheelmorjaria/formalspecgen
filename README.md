@@ -2923,3 +2923,12 @@ obligations produce source-linked mismatches. All results remain `NO_PROOF`;
 returned identifiers do not establish external effects or authenticated review.
 See the [consumer guide](docs/FINITE_CONSUMER.md) and
 [curated walkthrough](examples/finite-consumer/README.md).
+
+### Include retained consumer results in engineering reports
+
+`engineering report` accepts `--consumer-evidence` and its mandatory
+`--expected-consumer-evidence-sha256`. It replays the retained run, requires exact
+requirements/rules byte bindings, and adds separately labelled observed-case
+links, mismatches and unresolved assumptions. The report executes no tests and
+retains `NO_PROOF`; integrity does not authenticate the producer or authorize
+evidence reuse. See [the reporting guide](docs/ENGINEERING_EVIDENCE_REPORTS.md).

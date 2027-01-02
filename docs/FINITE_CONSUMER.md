@@ -136,3 +136,10 @@ and policy identities, source-linked mismatches, receipts and ledger bindings.
 Offline replay checks internal consistency; it does not authenticate a bundle's
 origin. Trusted CI provenance remains a separate requirement. Whole-command parity
 is unchanged by this additional profile.
+
+## Report the retained result
+
+Pass the returned publication manifest and accepted digest to an
+[engineering evidence report](ENGINEERING_EVIDENCE_REPORTS.md). That operation
+checks captured input bindings and retained findings; it runs no consumer and
+grants no authenticity, approval or evidence-reuse authority.

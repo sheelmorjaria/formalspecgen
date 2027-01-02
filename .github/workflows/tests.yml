@@ -463,6 +463,8 @@ jobs:
             echo "FORMALSPECGEN_ACTION_ACCEPTANCE_SERVER=$server"
             echo "FORMALSPECGEN_CONSUMER_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python"
             echo "FORMALSPECGEN_CONSUMER_ACCEPTANCE_SERVER=$server"
+            echo "FORMALSPECGEN_REPORT_ACCEPTANCE_PYTHON=$RUNNER_TEMP/promotion-install/bin/python"
+            echo "FORMALSPECGEN_REPORT_ACCEPTANCE_SERVER=$server"
           } >> "$GITHUB_ENV"
           "$RUNNER_TEMP/promotion-install/bin/python" scripts/provision_approval_acceptance.py \
             --root "$RUNNER_TEMP/formalspecgen-approval-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -483,6 +485,8 @@ jobs:
           FORMALSPECGEN_ACTION_ACCEPTANCE_DIR: ${{ runner.temp }}/complete-action-acceptance
           FORMALSPECGEN_REQUIRE_CONSUMER_ACCEPTANCE: "1"
           FORMALSPECGEN_CONSUMER_ACCEPTANCE_DIR: ${{ runner.temp }}/finite-consumer-acceptance
+          FORMALSPECGEN_REQUIRE_REPORT_ACCEPTANCE: "1"
+          FORMALSPECGEN_REPORT_ACCEPTANCE_DIR: ${{ runner.temp }}/engineering-report-acceptance
         run: |
           # Enter the delegated parent first. Moving between sibling cgroups
           # requires write access at their common ancestor; descendants can
@@ -501,7 +505,8 @@ jobs:
             tests/test_domain_validation_workflow.py \
             tests/test_agentic_transport_acceptance.py \
             tests/test_complete_action_transport.py \
-            tests/test_finite_consumer_transport.py
+            tests/test_finite_consumer_transport.py \
+            tests/test_engineering_report_transport.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: diagram-acceptance-${{ github.sha }}
@@ -580,6 +585,16 @@ jobs:
         with:
           name: finite-consumer-qualification-${{ github.sha }}
           path: ${{ runner.temp }}/finite-consumer-acceptance/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Qualify retained engineering report observations
+        run: python -m scripts.qualify_engineering_report --evidence "$RUNNER_TEMP/engineering-report-acceptance" --output "$RUNNER_TEMP/engineering-report-acceptance/replay.json"
+      - name: Retain engineering report acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: engineering-report-qualification-${{ github.sha }}
+          path: ${{ runner.temp }}/engineering-report-acceptance/
           if-no-files-found: warn
           retention-days: 90
       - name: Produce provisioned MCP workflow acceptance evidence
@@ -763,11 +778,16 @@ jobs:
           export FORMALSPECGEN_CONSUMER_ACCEPTANCE_PYTHON="$FORMALSPECGEN_PARI_ACCEPTANCE_PYTHON"
           export FORMALSPECGEN_CONSUMER_ACCEPTANCE_SERVER="$FORMALSPECGEN_PARI_ACCEPTANCE_SERVER"
           export FORMALSPECGEN_CONSUMER_ACCEPTANCE_DIR="$RUNNER_TEMP/pari-acceptance/finite-consumers"
-          python -m pytest tests/test_pari_scope_acceptance.py tests/test_complete_action_transport.py tests/test_finite_consumer_transport.py --no-cov -q
+          export FORMALSPECGEN_REQUIRE_REPORT_ACCEPTANCE=1
+          export FORMALSPECGEN_REPORT_ACCEPTANCE_PYTHON="$FORMALSPECGEN_PARI_ACCEPTANCE_PYTHON"
+          export FORMALSPECGEN_REPORT_ACCEPTANCE_SERVER="$FORMALSPECGEN_PARI_ACCEPTANCE_SERVER"
+          export FORMALSPECGEN_REPORT_ACCEPTANCE_DIR="$RUNNER_TEMP/pari-acceptance/engineering-reports"
+          python -m pytest tests/test_pari_scope_acceptance.py tests/test_complete_action_transport.py tests/test_finite_consumer_transport.py tests/test_engineering_report_transport.py --no-cov -q
           python -m scripts.qualify_pari_scope --evidence "$RUNNER_TEMP/pari-acceptance" --output "$RUNNER_TEMP/pari-acceptance/replay.json"
           python -m scripts.qualify_rules_projection --evidence "$RUNNER_TEMP/pari-acceptance/rules-handoff" --output "$RUNNER_TEMP/pari-acceptance/rules-handoff/replay.json"
           python -m scripts.qualify_complete_actions --evidence "$RUNNER_TEMP/pari-acceptance/complete-actions" --output "$RUNNER_TEMP/pari-acceptance/complete-actions/replay.json"
           python -m scripts.qualify_finite_consumer --evidence "$RUNNER_TEMP/pari-acceptance/finite-consumers" --output "$RUNNER_TEMP/pari-acceptance/finite-consumers/replay.json"
+          python -m scripts.qualify_engineering_report --evidence "$RUNNER_TEMP/pari-acceptance/engineering-reports" --output "$RUNNER_TEMP/pari-acceptance/engineering-reports/replay.json"
       - name: Remove private engine bytes
         if: always()
         run: |

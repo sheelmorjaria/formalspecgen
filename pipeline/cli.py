@@ -1291,7 +1291,7 @@ def command_generation(args: argparse.Namespace, ui: TerminalUI) -> int:
             request = ProjectionRequest(args.operation, args.source, args.publish, args.expected_input_sha256, args.consumer, args.expected_consumer_sha256)
         elif args.command == "engineering":
             from .engineering_workflow import EngineeringRequest, run
-            request = EngineeringRequest(args.operation, args.source, args.rules, args.database, args.domain, args.publish)
+            request = EngineeringRequest(args.operation, args.source, args.rules, args.database, args.domain, args.publish, args.consumer_evidence, args.expected_consumer_evidence_sha256)
         elif args.command == "rules":
             from .rules.workflow import RulesRequest, run
             request = RulesRequest(args.operation, args.source, args.catalogue, args.max_cases,
@@ -2560,6 +2560,8 @@ def build_parser(
     engineering.add_argument("--rules")
     engineering.add_argument("--database")
     engineering.add_argument("--domain")
+    engineering.add_argument("--consumer-evidence", help="report only: retained finite-consumer manifest")
+    engineering.add_argument("--expected-consumer-evidence-sha256", help="report requires the accepted manifest digest")
     engineering.add_argument("--publish", action="store_true")
     engineering.add_argument("--json", nargs="?", const="-", choices=["-"])
 

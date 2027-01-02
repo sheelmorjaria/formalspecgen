@@ -20,7 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-GUIDE_SHA256 = "e58ad71093226ddc0783ca0f2fb215e9dcd3d4a8ec1f0b1978b312f86a39f2c4"
+GUIDE_SHA256 = "4a474bb5e2a1836e184880a47fcd4cb0dec215c51f7b0ac31b9ec8d8ba559dd9"
 ARCHIVED_GUIDE_SHA256 = \
     "59a55b2d8479014d01c988c79100d2968397c8d49122bba167e993d920ceaf55"
 
@@ -38,7 +38,7 @@ def test_current_guide_and_generated_companions_are_current():
     decoded = json.loads(inventory)
     assert decoded["schema"] == "formalspecgen-guide-command-inventory-v2"
     assert decoded["command_count"] == 51
-    assert decoded["argument_declaration_count"] == 294
+    assert decoded["argument_declaration_count"] == 296
     assert decoded["commands_with_admitted_profile"] == 25
     assert decoded["commands_complete_without_ci_evidence"] == 0
     strict = json.loads(capabilities)
