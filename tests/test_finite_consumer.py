@@ -485,7 +485,7 @@ def synthetic_consumer_evidence(workspace, runtime, monkeypatch):
             if name == "missing-review":
                 out[2] = ["ACTION-refuse"]
             executor = Executor(
-                "" if name == "invalid" else output(out),
+                "" if name in ("invalid", "timeout") else output(out),
                 mutate=(
                     lambda o: replace(
                         o, status="TIMEOUT", exit_code=124, timed_out=True
